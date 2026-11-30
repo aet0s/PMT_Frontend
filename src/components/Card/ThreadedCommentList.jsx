@@ -122,12 +122,12 @@ export default function ThreadedCommentList({
           if (existing) return prevComments;
           newlyAdded = true;
           return [
-            ...prevComments,
             {
               ...newComment,
               replies: newComment.replies || [],
               reply_count: newComment.reply_count || 0
-            }
+            },
+            ...prevComments
           ];
         }
 
@@ -265,12 +265,12 @@ export default function ThreadedCommentList({
           const existing = prevComments.some((c) => Number(c.id) === commentId);
           if (existing) return prevComments;
           return [
-            ...prevComments,
             {
               ...newComment,
               replies: [],
               reply_count: 0
-            }
+            },
+            ...prevComments
           ];
         }
 

@@ -501,7 +501,9 @@ export default function RichTextEditor({ initialValue = '', cardTitle = '', onSa
             )}
           </div>
         }
-        size="xl"
+        size="fullscreen"
+        zIndex="z-[60]"
+        bodyClassName="p-0 bg-surface"
         footer={
           <div className="flex items-center justify-end w-full">
             <button
@@ -514,14 +516,14 @@ export default function RichTextEditor({ initialValue = '', cardTitle = '', onSa
           </div>
         }
       >
-        <div className="max-h-[68vh] overflow-y-auto p-5 bg-surface border border-border rounded-xl">
+        <div className="w-full min-h-full px-6 py-6 sm:px-12 sm:py-8 bg-surface">
           {editor && editor.getHTML() && editor.getHTML() !== '<p></p>' ? (
             <div
-              className="prose prose-sm sm:prose-base max-w-none text-text-primary"
+              className="prose prose-sm sm:prose-base max-w-none w-full text-text-primary"
               dangerouslySetInnerHTML={{ __html: editor.getHTML() }}
             />
           ) : (
-            <p className="text-sm text-text-muted italic py-8 text-center">
+            <p className="text-sm text-text-muted italic py-12 text-center">
               No content entered yet.
             </p>
           )}
