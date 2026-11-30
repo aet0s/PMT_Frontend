@@ -81,7 +81,7 @@ function CommentBodyRenderer({ text, mentions = [], boardMembers = [], onMention
   }
 
   return (
-    <p className="text-xs text-text-primary leading-relaxed whitespace-pre-wrap break-words">
+    <p className="min-w-0 flex-1 text-xs text-text-primary leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
       {parts.map((p, i) => (typeof p === 'string' ? <span key={i}>{p}</span> : p))}
     </p>
   );
@@ -238,7 +238,7 @@ export default function CommentItem({
           </div>
 
           {/* Comment Body */}
-          <div className="flex items-start justify-between gap-2">
+          <div className="flex items-start justify-between gap-2 min-w-0">
             <CommentBodyRenderer
               text={comment.body}
               mentions={comment.mentions || []}
