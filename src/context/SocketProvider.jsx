@@ -111,6 +111,11 @@ export function SocketProvider({ children }) {
     }
   }, [mutes, soundEnabled]);
 
+  const playSoundRef = useRef(playNotificationSound);
+  playSoundRef.current = playNotificationSound;
+  const toastRef = useRef(toastContext);
+  toastRef.current = toastContext;
+
   // Fetch summary (total unread, by_board unread map, by_category map, mutes, preferences)
   const fetchSummary = useCallback(async () => {
     if (!user?.id) return;
@@ -235,6 +240,8 @@ export function SocketProvider({ children }) {
       const PERSONAL_EVENTS = new Set([
         'card.assigned',
         'card.unassigned',
+        'card.submitted_for_review',
+        'card.changes_requested',
         'comment.mention',
         'comment.added',
         'comment.reply',
@@ -247,7 +254,7 @@ export function SocketProvider({ children }) {
       const isPersonal = PERSONAL_EVENTS.has(evType);
 
       if (isPersonal) {
-        playNotificationSound(notification);
+        playSoundRef.current?.(notification);
 
         let toastTitle = notification.title;
         if (!toastTitle) {
@@ -256,11 +263,13 @@ export function SocketProvider({ children }) {
           else if (evType === 'comment.mention') toastTitle = 'Mention';
           else if (evType === 'comment.added') toastTitle = 'New Comment';
           else if (evType === 'card.assigned') toastTitle = 'Task Assigned';
+          else if (evType === 'card.submitted_for_review') toastTitle = 'Submitted for Review';
+          else if (evType === 'card.changes_requested') toastTitle = 'Returned from Review';
           else toastTitle = 'Notification';
         }
 
         try {
-          toastContext?.show?.({
+          toastRef.current?.show?.({
             type: notification.priority === 'urgent' ? 'error' : 'info',
             title: toastTitle,
             message: notification.message
