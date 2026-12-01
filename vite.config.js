@@ -180,7 +180,8 @@ export default defineConfig(({ mode }) => {
     test: {
       globals: true,
       environment: 'jsdom',
-      setupFiles: './src/test/setup.js'
+      setupFiles: './src/test/setup.js',
+      exclude: ['**/node_modules/**', '**/dist/**', '**/e2e/**']
     },
     server: {
       host: '0.0.0.0',
