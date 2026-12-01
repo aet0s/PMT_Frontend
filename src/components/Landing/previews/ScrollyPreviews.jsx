@@ -90,7 +90,7 @@ export function CollaboratePreview() {
           <span className="w-6 h-6 rounded-full bg-primary text-white text-[10px] font-semibold flex items-center justify-center border-2 border-surface">
             AM
           </span>
-          <span className="w-6 h-6 rounded-full bg-success text-white text-[10px] font-semibold flex items-center justify-center border-2 border-surface">
+          <span className="w-6 h-6 rounded-full bg-success-tint text-success-text text-[10px] font-semibold flex items-center justify-center border border-success/30">
             RK
           </span>
         </div>

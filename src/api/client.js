@@ -460,9 +460,14 @@ async function handleApiResponse(response, url, options, isRetry) {
       }
       if (typeof window !== 'undefined') {
         const publicPaths = ['/login', '/register', '/invite', '/forgot-password', '/reset-password'];
-        const isPublicPage = publicPaths.some((p) => window.location.pathname.startsWith(p));
+        const isPublicPage =
+          window.location.pathname === '/' ||
+          publicPaths.some((p) => window.location.pathname.startsWith(p));
         if (!isPublicPage && window.location.pathname !== '/login') {
-          window.location.href = '/login';
+          const nextPath = encodeURIComponent(
+            window.location.pathname + window.location.search + window.location.hash
+          );
+          window.location.href = `/login?next=${nextPath}`;
         }
       }
     }

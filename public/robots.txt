@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /w/
+Disallow: /b/
+Disallow: /account
+Disallow: /profile
+Disallow: /invite
+Disallow: /api/
+
+Sitemap: https://pmtmgmt.solarman.in/sitemap.xml
