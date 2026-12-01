@@ -11,18 +11,18 @@ export default function LandingFooter({ onNavigateSection }) {
   };
 
   return (
-    <footer className="bg-surface-muted border-t border-border py-12">
-      <div className="max-w-[1200px] mx-auto px-6">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-8 border-b border-border">
+    <footer className="bg-landing-ink-elevated text-landing-ink-text border-t border-landing-ink-border py-12">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-10">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-8 border-b border-landing-ink-border">
           <a
             href="#top"
             onClick={(e) => handleAnchor(e, '#top')}
-            className="inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg py-1"
+            className="inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-cyan-bright rounded-xl py-1"
           >
-            <span className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center text-white shrink-0">
-              <TaskFlowLogoMark size={14} />
+            <span className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white shrink-0">
+              <TaskFlowLogoMark size={15} />
             </span>
-            <span className="text-[18px] leading-[26px] font-semibold text-text-primary">
+            <span className="text-[18px] leading-[26px] font-bold text-landing-ink-text">
               {LANDING_SITE_CONFIG.brandName}
             </span>
           </a>
@@ -33,20 +33,20 @@ export default function LandingFooter({ onNavigateSection }) {
                 key={item.href}
                 href={item.href}
                 onClick={(e) => handleAnchor(e, item.href)}
-                className="text-[14px] leading-[22px] text-text-secondary hover:text-text-primary py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                className="text-[14px] leading-[22px] text-landing-ink-muted hover:text-landing-ink-text py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-cyan-bright rounded"
               >
                 {item.label}
               </a>
             ))}
             <Link
               to="/login"
-              className="text-[14px] leading-[22px] text-text-secondary hover:text-text-primary py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+              className="text-[14px] leading-[22px] text-landing-ink-muted hover:text-landing-ink-text py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-cyan-bright rounded"
             >
               Sign in
             </Link>
             <Link
               to="/register"
-              className="text-[14px] leading-[20px] font-medium text-primary-text hover:underline py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+              className="text-[14px] leading-[20px] font-semibold text-landing-cyan-bright hover:underline py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-cyan-bright rounded"
             >
               Get started
             </Link>
@@ -54,21 +54,21 @@ export default function LandingFooter({ onNavigateSection }) {
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <p className="text-[14px] leading-[22px] text-text-muted">
+          <p className="text-[14px] leading-[22px] text-landing-ink-muted">
             © {LANDING_SITE_CONFIG.companyName}
           </p>
           <div className="flex items-center gap-6">
             <a
               href={LANDING_SITE_CONFIG.privacyHref}
               onClick={(e) => handleAnchor(e, LANDING_SITE_CONFIG.privacyHref)}
-              className="text-[14px] leading-[22px] text-text-muted hover:text-text-primary py-1.5"
+              className="text-[14px] leading-[22px] text-landing-ink-muted hover:text-landing-ink-text py-1.5"
             >
               Privacy
             </a>
             <a
               href={LANDING_SITE_CONFIG.termsHref}
               onClick={(e) => handleAnchor(e, LANDING_SITE_CONFIG.termsHref)}
-              className="text-[14px] leading-[22px] text-text-muted hover:text-text-primary py-1.5"
+              className="text-[14px] leading-[22px] text-landing-ink-muted hover:text-landing-ink-text py-1.5"
             >
               Terms
             </a>

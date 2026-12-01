@@ -12,27 +12,39 @@ export default function Faq({ reducedMotion }) {
   };
 
   return (
-    <section id="faq" className="bg-surface-muted border-y border-border py-16 lg:py-[120px]">
-      <div className="max-w-[1200px] mx-auto px-6">
+    <section id="faq" className="bg-surface py-20 lg:py-32">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           <div className="lg:col-span-4">
-            <h2 className="text-[28px] leading-[34px] tracking-[-0.5px] lg:text-[40px] lg:leading-[48px] lg:tracking-[-1.0px] font-bold text-text-primary text-balance">
-              Frequently asked <span className="font-light">questions</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-tint border border-primary/20 mb-4">
+              <span className="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true" />
+              <span className="text-[11px] leading-[16px] tracking-[0.08em] uppercase font-semibold text-primary-text">
+                Common Questions
+              </span>
+            </div>
+            <h2 className="text-[32px] leading-[38px] tracking-[-0.025em] sm:text-[48px] sm:leading-[54px] lg:text-[52px] lg:leading-[58px] font-bold text-text-primary text-balance">
+              Frequently asked <span className="font-light landing-gradient-text">questions</span>
             </h2>
-            <p className="text-[16px] leading-[26px] font-normal text-text-secondary mt-3">
+            <p className="text-[17px] leading-[27px] font-normal text-text-secondary mt-3">
               Answers to common operational, access, and security questions.
             </p>
           </div>
 
           <div className="lg:col-span-8">
-            <div className="border border-border rounded-2xl bg-surface divide-y divide-border overflow-hidden">
+            <div className="border border-border rounded-3xl bg-surface divide-y divide-border overflow-hidden landing-shadow-soft">
               {FAQ_ITEMS.map((item) => {
                 const isOpen = openId === item.id;
                 const triggerId = `${item.id}-trigger`;
                 const panelId = `${item.id}-panel`;
 
                 return (
-                  <div key={item.id}>
+                  <div
+                    key={item.id}
+                    className={`relative transition-colors ${isOpen ? 'bg-landing-wash-blue/45' : 'bg-surface'}`}
+                  >
+                    {isOpen && (
+                      <span className="absolute left-0 top-0 bottom-0 w-1 bg-primary" aria-hidden="true" />
+                    )}
                     <h3>
                       <button
                         type="button"
@@ -40,17 +52,21 @@ export default function Faq({ reducedMotion }) {
                         aria-expanded={isOpen}
                         aria-controls={panelId}
                         onClick={() => toggle(item.id)}
-                        className="w-full flex items-center justify-between gap-4 px-6 py-5 min-h-[44px] text-left hover:bg-surface-muted transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+                        className="w-full flex items-center justify-between gap-4 px-6 sm:px-8 py-6 min-h-[56px] text-left hover:bg-landing-wash-blue/35 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
                       >
                         <span className="text-[18px] leading-[26px] font-semibold text-text-primary">
                           {item.question}
                         </span>
-                        <ChevronDown
-                          className={`w-5 h-5 text-text-muted shrink-0 transition-transform duration-150 ${
-                            isOpen ? 'rotate-180' : ''
+                        <span
+                          className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                            isOpen ? 'bg-primary text-white' : 'bg-surface-muted text-text-muted'
                           }`}
-                          aria-hidden="true"
-                        />
+                        >
+                          <ChevronDown
+                            className={`w-4 h-4 transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`}
+                            aria-hidden="true"
+                          />
+                        </span>
                       </button>
                     </h3>
 
@@ -66,7 +82,7 @@ export default function Faq({ reducedMotion }) {
                           transition={{ duration: reducedMotion ? 0 : 0.2, ease: [0.2, 0, 0, 1] }}
                           className="overflow-hidden"
                         >
-                          <div className="px-6 pb-5">
+                          <div className="px-6 sm:px-8 pb-6">
                             <p className="text-[16px] leading-[26px] text-text-secondary">
                               {item.answer}
                             </p>

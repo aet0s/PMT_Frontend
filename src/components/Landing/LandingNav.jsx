@@ -1,7 +1,7 @@
 // client/src/components/Landing/LandingNav.jsx
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { LANDING_SITE_CONFIG, NAV_LINKS } from '../../lib/landingConfig';
 
@@ -24,8 +24,18 @@ export function TaskFlowLogoMark({ size = 16 }) {
 
 export default function LandingNav({ onNavigateSection, reducedMotion }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 16);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
     if (!mobileOpen) return undefined;
     const onKeyDown = (e) => {
       if (e.key === 'Escape') setMobileOpen(false);
@@ -37,23 +47,27 @@ export default function LandingNav({ onNavigateSection, reducedMotion }) {
   const handleAnchorClick = (e, href) => {
     e.preventDefault();
     setMobileOpen(false);
-    if (onNavigateSection) {
-      onNavigateSection(href);
-    }
+    onNavigateSection?.(href);
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-surface border-b border-border">
-      <div className="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between gap-2 sm:gap-6">
+    <header
+      className={`sticky top-0 z-40 border-b transition-colors duration-200 ${
+        scrolled
+          ? 'bg-landing-wash-blue border-primary/15 landing-shadow-soft'
+          : 'bg-surface border-border'
+      }`}
+    >
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-10 h-[72px] flex items-center justify-between gap-4">
         <a
           href="#top"
           onClick={(e) => handleAnchorClick(e, '#top')}
-          className="inline-flex items-center gap-2.5 py-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
+          className="inline-flex items-center gap-2.5 py-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl"
         >
-          <span className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white shrink-0">
-            <TaskFlowLogoMark size={16} />
+          <span className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-white shrink-0 landing-shadow-primary">
+            <TaskFlowLogoMark size={18} />
           </span>
-          <span className="text-[18px] leading-[26px] tracking-[-0.2px] font-semibold text-text-primary">
+          <span className="text-[19px] leading-[26px] tracking-[-0.3px] font-bold text-text-primary">
             {LANDING_SITE_CONFIG.brandName}
           </span>
         </a>
@@ -64,25 +78,26 @@ export default function LandingNav({ onNavigateSection, reducedMotion }) {
               key={item.href}
               href={item.href}
               onClick={(e) => handleAnchorClick(e, item.href)}
-              className="text-[14px] leading-[20px] font-medium text-text-secondary hover:text-text-primary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-1"
+              className="text-[15px] leading-[22px] font-medium text-text-secondary hover:text-primary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg px-2 py-1.5"
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        <div className="hidden md:flex items-center gap-4 shrink-0">
+        <div className="hidden md:flex items-center gap-3 shrink-0">
           <Link
             to="/login"
-            className="text-[14px] leading-[20px] font-medium text-text-secondary hover:text-text-primary px-3 py-2.5 shrink-0 whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
+            className="text-[15px] leading-[22px] font-medium text-text-primary hover:text-primary px-4 py-2.5 shrink-0 whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl"
           >
             Sign in
           </Link>
           <Link
             to="/register"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-[14px] leading-[20px] font-medium shrink-0 whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-[15px] leading-[22px] font-semibold shrink-0 whitespace-nowrap landing-shadow-primary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
-            Get started
+            <span>Get started</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </div>
 
@@ -92,7 +107,7 @@ export default function LandingNav({ onNavigateSection, reducedMotion }) {
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={mobileOpen}
           aria-controls="mobile-nav-drawer"
-          className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg bg-surface hover:bg-surface-muted text-text-primary border border-border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+          className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl bg-surface hover:bg-primary-tint text-text-primary border border-border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
         >
           {mobileOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
         </button>
@@ -114,7 +129,7 @@ export default function LandingNav({ onNavigateSection, reducedMotion }) {
                 key={item.href}
                 href={item.href}
                 onClick={(e) => handleAnchorClick(e, item.href)}
-                className="block px-3 py-3 min-h-[44px] rounded-lg text-[14px] leading-[20px] font-medium text-text-primary hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="block px-3 py-3 min-h-[44px] rounded-xl text-[15px] leading-[22px] font-medium text-text-primary hover:bg-primary-tint hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {item.label}
               </a>
@@ -123,14 +138,14 @@ export default function LandingNav({ onNavigateSection, reducedMotion }) {
               <Link
                 to="/login"
                 onClick={() => setMobileOpen(false)}
-                className="block w-full text-center px-5 py-3 min-h-[44px] rounded-lg bg-surface border border-border text-[14px] leading-[20px] font-medium text-text-primary hover:bg-surface-muted"
+                className="block w-full text-center px-5 py-3 min-h-[44px] rounded-xl bg-surface border border-border text-[15px] font-medium text-text-primary hover:bg-surface-muted"
               >
                 Sign in
               </Link>
               <Link
                 to="/register"
                 onClick={() => setMobileOpen(false)}
-                className="block w-full text-center px-5 py-3 min-h-[44px] rounded-lg bg-primary hover:bg-primary-hover text-white text-[14px] leading-[20px] font-medium"
+                className="block w-full text-center px-5 py-3 min-h-[44px] rounded-xl bg-primary hover:bg-primary-hover text-white text-[15px] font-semibold landing-shadow-primary"
               >
                 Get started
               </Link>

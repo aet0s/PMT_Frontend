@@ -119,6 +119,25 @@
   --border: var(--color-border);
   --input: var(--color-border);
   --ring: var(--color-border-focus);
+
+  /* Landing V2 Tokens (marketing page only) */
+  --color-landing-ink: #0B1230;
+  --color-landing-ink-elevated: #111B42;
+  --color-landing-ink-card: #162252;
+  --color-landing-ink-border: #2B3D82;
+  --color-landing-ink-text: #F8FAFC;
+  --color-landing-ink-muted: #CBD5E1;
+  --color-landing-blue-bright: #3B82F6;
+  --color-landing-indigo: #4F46E5;
+  --color-landing-cyan: #0E7490;
+  --color-landing-cyan-bright: #06B6D4;
+  --color-landing-wash-blue: #F0F6FF;
+  --color-landing-wash-indigo: #F1F2FE;
+  --color-landing-wash-cyan: #ECFAFD;
+  --color-landing-wash-mint: #ECFBF4;
+  --color-landing-wash-amber: #FEF8EB;
+  --color-landing-wash-lilac: #F5F1FD;
+  --color-landing-wash-slate: #EEF3FA;
 }
 
 .dark,
@@ -239,6 +258,25 @@
   --border: var(--color-border);
   --input: var(--color-border);
   --ring: var(--color-border-focus);
+
+  /* Landing V2 Tokens (marketing page only) */
+  --color-landing-ink: #0B1230;
+  --color-landing-ink-elevated: #111B42;
+  --color-landing-ink-card: #162252;
+  --color-landing-ink-border: #2B3D82;
+  --color-landing-ink-text: #F8FAFC;
+  --color-landing-ink-muted: #CBD5E1;
+  --color-landing-blue-bright: #3B82F6;
+  --color-landing-indigo: #4F46E5;
+  --color-landing-cyan: #0E7490;
+  --color-landing-cyan-bright: #06B6D4;
+  --color-landing-wash-blue: #F0F6FF;
+  --color-landing-wash-indigo: #F1F2FE;
+  --color-landing-wash-cyan: #ECFAFD;
+  --color-landing-wash-mint: #ECFBF4;
+  --color-landing-wash-amber: #FEF8EB;
+  --color-landing-wash-lilac: #F5F1FD;
+  --color-landing-wash-slate: #EEF3FA;
 }
 
 @theme {
@@ -346,6 +384,25 @@
   --color-board-dot-stone: var(--color-board-dot-stone);
   --color-board-dot-peach: var(--color-board-dot-peach);
   --color-board-dot-lilac: var(--color-board-dot-lilac);
+
+  /* Landing V2 Tokens */
+  --color-landing-ink: var(--color-landing-ink);
+  --color-landing-ink-elevated: var(--color-landing-ink-elevated);
+  --color-landing-ink-card: var(--color-landing-ink-card);
+  --color-landing-ink-border: var(--color-landing-ink-border);
+  --color-landing-ink-text: var(--color-landing-ink-text);
+  --color-landing-ink-muted: var(--color-landing-ink-muted);
+  --color-landing-blue-bright: var(--color-landing-blue-bright);
+  --color-landing-indigo: var(--color-landing-indigo);
+  --color-landing-cyan: var(--color-landing-cyan);
+  --color-landing-cyan-bright: var(--color-landing-cyan-bright);
+  --color-landing-wash-blue: var(--color-landing-wash-blue);
+  --color-landing-wash-indigo: var(--color-landing-wash-indigo);
+  --color-landing-wash-cyan: var(--color-landing-wash-cyan);
+  --color-landing-wash-mint: var(--color-landing-wash-mint);
+  --color-landing-wash-amber: var(--color-landing-wash-amber);
+  --color-landing-wash-lilac: var(--color-landing-wash-lilac);
+  --color-landing-wash-slate: var(--color-landing-wash-slate);
 
   /* Subtle Shadows */
   --shadow-2xs: 0 1px 2px rgba(0, 0, 0, 0.04);
@@ -926,15 +983,72 @@ html.reduce-motion [id^="card-"]:hover,
 /* Landing Page Utilities (strictly token-backed, no hexes or blur filters) */
 /* -------------------------------------------------------------------------- */
 .landing-shadow-soft {
-  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 24px rgba(37, 99, 235, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .landing-shadow-float {
-  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.07), 0 2px 8px rgba(15, 23, 42, 0.04);
+  box-shadow:
+    0 4px 12px rgba(15, 23, 42, 0.05),
+    0 24px 56px rgba(37, 99, 235, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.landing-shadow-primary {
+  box-shadow:
+    0 4px 14px rgba(37, 99, 235, 0.28),
+    0 12px 32px rgba(79, 70, 229, 0.18);
+}
+
+.landing-shadow-ink {
+  box-shadow:
+    0 24px 64px rgba(5, 10, 32, 0.45),
+    0 0 0 1px rgba(59, 130, 246, 0.18);
 }
 
 .landing-hero-glow {
-  background: radial-gradient(circle at 60% 45%, var(--color-primary-tint) 0%, transparent 72%);
+  background:
+    radial-gradient(circle at 65% 40%, rgba(37, 99, 235, 0.20) 0%, transparent 58%),
+    radial-gradient(circle at 35% 65%, rgba(79, 70, 229, 0.16) 0%, transparent 55%),
+    radial-gradient(circle at 80% 72%, rgba(6, 182, 212, 0.14) 0%, transparent 50%);
+}
+
+.landing-ink-glow {
+  background:
+    radial-gradient(ellipse 65% 55% at 70% 45%, rgba(37, 99, 235, 0.22) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 45% at 25% 75%, rgba(79, 70, 229, 0.18) 0%, transparent 60%);
+}
+
+.landing-dot-grid {
+  background-image: radial-gradient(rgba(37, 99, 235, 0.16) 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, black 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, black 40%, transparent 100%);
+}
+
+.landing-ink-grid {
+  background-image:
+    linear-gradient(to right, rgba(59, 130, 246, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.08) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 35%, transparent 100%);
+}
+
+.landing-gradient-text {
+  background-image: linear-gradient(120deg, var(--color-primary) 0%, var(--color-landing-indigo) 55%, var(--color-landing-cyan) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.landing-gradient-text-ink {
+  background-image: linear-gradient(120deg, var(--color-landing-blue-bright) 0%, var(--color-landing-cyan-bright) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .landing-spotlight-tile {

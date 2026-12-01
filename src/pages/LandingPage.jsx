@@ -43,7 +43,7 @@ export default function LandingPage() {
         <BentoGrid reducedMotion={reducedMotion} />
         <RolesSection />
         <SecuritySection />
-        <HowItWorks />
+        <HowItWorks reducedMotion={reducedMotion} />
         <Faq reducedMotion={reducedMotion} />
         <FinalCta />
       </main>

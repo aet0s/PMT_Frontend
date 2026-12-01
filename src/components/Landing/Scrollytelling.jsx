@@ -1,6 +1,6 @@
 // client/src/components/Landing/Scrollytelling.jsx
-// Pinned 5-step scrollytelling section on >= md when motion is allowed.
-// Unpins and renders cleanly as stacked/interactive cards below md or when reducedMotion is active.
+// Deep Ink (#0B1230) pinned 5-step scrollytelling section on >= md when motion is allowed.
+// Single pinned instance, zero overlaps, clean unpin; stacked cards on mobile or reduced motion.
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -33,9 +33,11 @@ export default function Scrollytelling({ reducedMotion }) {
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: el,
-        start: 'top top+=64',
-        end: '+=1600',
+        start: 'top top+=72',
+        end: '+=1500',
         pin: true,
+        pinType: 'transform',
+        pinSpacing: true,
         scrub: 0.6,
         anticipatePin: 1,
         onUpdate: (self) => {
@@ -54,21 +56,31 @@ export default function Scrollytelling({ reducedMotion }) {
     <section
       id="scrollytelling"
       ref={sectionRef}
-      className="bg-surface py-16 lg:py-[120px]"
+      className="relative bg-landing-ink text-landing-ink-text py-16 lg:py-14 overflow-hidden"
     >
-      <div className="max-w-[1200px] mx-auto px-6">
-        <div className="max-w-2xl mb-10 lg:mb-14">
-          <h2 className="text-[28px] leading-[34px] tracking-[-0.5px] lg:text-[40px] lg:leading-[48px] lg:tracking-[-1.0px] font-bold text-text-primary text-balance">
-            From plan to <span className="font-light">delivery</span>
+      {/* Ink atmospheric glow + subtle grid */}
+      <div className="absolute inset-0 landing-ink-grid pointer-events-none" aria-hidden="true" />
+      <div className="absolute inset-0 landing-ink-glow pointer-events-none" aria-hidden="true" />
+
+      <div className="relative z-10 max-w-[1280px] mx-auto px-6 lg:px-10">
+        <div className="max-w-2xl mb-10">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-landing-ink-card border border-landing-ink-border mb-4">
+            <span className="w-1.5 h-1.5 rounded-full bg-landing-cyan-bright" aria-hidden="true" />
+            <span className="text-[11px] leading-[16px] tracking-[0.08em] uppercase font-semibold text-landing-ink-muted">
+              5-Stage Delivery Workflow
+            </span>
+          </div>
+          <h2 className="text-[32px] leading-[38px] tracking-[-0.025em] sm:text-[48px] sm:leading-[54px] lg:text-[56px] lg:leading-[62px] font-bold text-landing-ink-text text-balance">
+            From plan to <span className="font-light landing-gradient-text-ink">delivery</span>
           </h2>
-          <p className="text-[16px] leading-[26px] font-normal text-text-secondary mt-3">
+          <p className="text-[17px] leading-[27px] font-normal text-landing-ink-muted mt-3">
             Every project moves through a structured sequence with clear ownership at each stage.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Left Column: 5 Steps with Thin Progress Line */}
-          <div className="lg:col-span-5 relative pl-6 border-l border-border space-y-4 sm:space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Left Column: 5 Compact Steps with Glowing Progress Rail */}
+          <div className="lg:col-span-5 relative pl-6 border-l border-landing-ink-border space-y-3">
             {STORY_STEPS.map((step, index) => {
               const isActive = index === activeStep;
               return (
@@ -77,36 +89,36 @@ export default function Scrollytelling({ reducedMotion }) {
                   type="button"
                   onClick={() => setActiveStep(index)}
                   aria-current={isActive ? 'step' : undefined}
-                  className="w-full text-left relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl cursor-pointer"
+                  className="w-full text-left relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-blue-bright rounded-2xl cursor-pointer"
                 >
                   <span
-                    className={`absolute -left-[25px] w-2.5 h-2.5 rounded-full transition-colors ${
+                    className={`absolute -left-[25px] top-4 w-2.5 h-2.5 rounded-full transition-colors ${
                       isActive
-                        ? 'top-3 bg-primary ring-4 ring-primary-tint'
-                        : 'top-5 bg-border-strong group-hover:bg-primary'
+                        ? 'bg-landing-cyan-bright ring-4 ring-landing-blue-bright/30'
+                        : 'bg-landing-ink-border group-hover:bg-landing-blue-bright'
                     }`}
                     aria-hidden="true"
                   />
                   <div
-                    className={`p-4 rounded-xl border transition-colors ${
+                    className={`px-4 py-3 rounded-2xl border transition-all duration-150 ${
                       isActive
-                        ? 'bg-primary-tint border-primary'
-                        : 'bg-surface border-border hover:bg-surface-muted'
+                        ? 'bg-landing-ink-card border-landing-blue-bright/70 landing-shadow-ink'
+                        : 'bg-landing-ink-elevated/60 border-landing-ink-border/60 opacity-75 hover:opacity-100'
                     }`}
                   >
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-3">
                       <span
-                        className={`text-[12px] leading-[16px] font-medium tabular-nums ${
-                          isActive ? 'text-primary-text' : 'text-text-muted'
+                        className={`text-[13px] leading-[18px] font-bold tabular-nums ${
+                          isActive ? 'text-landing-cyan-bright' : 'text-landing-ink-muted'
                         }`}
                       >
-                        {step.number}
+                        0{step.number}
                       </span>
-                      <h3 className="text-[18px] leading-[26px] tracking-[-0.2px] font-semibold text-text-primary">
+                      <h3 className="text-[17px] leading-[24px] tracking-[-0.2px] font-semibold text-landing-ink-text">
                         {step.title}
                       </h3>
                     </div>
-                    <p className="text-[14px] leading-[22px] font-normal text-text-secondary mt-1">
+                    <p className="text-[14px] leading-[20px] font-normal text-landing-ink-muted mt-1">
                       {step.description}
                     </p>
                   </div>
@@ -115,18 +127,20 @@ export default function Scrollytelling({ reducedMotion }) {
             })}
           </div>
 
-          {/* Right Column: Product Preview Panel */}
+          {/* Right Column: Large Product Preview Panel */}
           <div className="lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span className="text-[12px] leading-[16px] font-medium text-text-muted">
+              <span className="text-[13px] leading-[18px] font-medium text-landing-ink-muted">
                 {currentStep.caption}
               </span>
-              <span className="text-[12px] leading-[16px] font-medium text-text-muted px-2.5 py-0.5 rounded-full bg-surface-muted border border-border">
+              <span className="text-[12px] leading-[16px] font-medium text-landing-ink-muted px-3 py-1 rounded-full bg-landing-ink-card border border-landing-ink-border">
                 {shouldPin ? 'Scroll-linked workflow' : 'Interactive workflow'}
               </span>
             </div>
 
-            <ScrollyStepPreview stepIndex={activeStep} reducedMotion={reducedMotion} />
+            <div className="min-h-[460px]">
+              <ScrollyStepPreview stepIndex={activeStep} reducedMotion={reducedMotion} />
+            </div>
           </div>
         </div>
       </div>
