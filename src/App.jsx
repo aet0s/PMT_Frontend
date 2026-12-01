@@ -25,6 +25,7 @@ import { getWorkspaces } from './api/workspaces';
 import { getBoard } from './api/boards';
 import { safeLazy } from './lib/safeLazy';
 
+const LandingPage = safeLazy(() => import('./pages/LandingPage'), 'LandingPage');
 const LoginPage = safeLazy(() => import('./pages/LoginPage'), 'LoginPage');
 const RegisterPage = safeLazy(() => import('./pages/RegisterPage'), 'RegisterPage');
 const ForgotPasswordPage = safeLazy(() => import('./pages/ForgotPasswordPage'), 'ForgotPasswordPage');
@@ -104,6 +105,25 @@ function PublicAuthRoute({ children }) {
   }
 
   return children;
+}
+
+// Root route: guests see LandingPage immediately when no session hint exists; signed-in users go to their workspace
+function HomeRoute() {
+  const { user, loading } = useAuth();
+  let hasSessionHint = false;
+  try {
+    hasSessionHint = localStorage.getItem('taskflow_has_session') === '1';
+  } catch {}
+
+  if (user) {
+    return <RootRedirect />;
+  }
+
+  if (loading && hasSessionHint) {
+    return <LoadingScreen />;
+  }
+
+  return <LandingPage />;
 }
 
 // Root redirect to last visited workspace or first available workspace
@@ -307,11 +327,7 @@ const router = createBrowserRouter([
         : []),
       {
         path: '/',
-        element: (
-          <ProtectedRoute>
-            <RootRedirect />
-          </ProtectedRoute>
-        )
+        element: <HomeRoute />
       },
       {
         path: '/account',
