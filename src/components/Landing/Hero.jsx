@@ -1,250 +1,180 @@
 // client/src/components/Landing/Hero.jsx
-import React, { useEffect, useRef, useState, Suspense } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowDown, Check } from 'lucide-react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ShieldCheck, History, Shield, ArrowDown } from 'lucide-react';
 import { safeLazy } from '../../lib/safeLazy';
 import { useSplitText } from '../../hooks/useSplitText';
+import { useWebGLCapable } from '../../hooks/useWebGLCapable';
 import HeroPoster from './HeroPoster';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const HeroScene = safeLazy(() => import('./HeroScene'), 'HeroScene');
 
-const HERO_CAPTIONS = [
-  'Role-based access control',
-  'Two-factor authentication',
-  'Company data isolation',
-  'Real-time board sync'
-];
-
-export default function Hero({ reducedMotion = false, webglCapable = false, onScrollCue }) {
-  const heroRef = useRef(null);
+export default function Hero({ reducedMotion, onNavigateSection }) {
+  const sectionRef = useRef(null);
   const headlineRef = useRef(null);
-  const gridLayerRef = useRef(null);
-  const visualLayerRef = useRef(null);
-  const floatCardRef = useRef(null);
-
-  const [mount3D, setMount3D] = useState(false);
+  const webglCapable = useWebGLCapable(reducedMotion);
+  const [mountScene, setMountScene] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
-  const [weightSettled, setWeightSettled] = useState(reducedMotion);
 
-  const headlineText = 'Structured execution for teams that ship on schedule.';
+  useSplitText(headlineRef, !reducedMotion);
 
-  useSplitText(headlineRef, {
-    text: headlineText,
-    reducedMotion,
-    stagger: 0.016,
-    duration: 0.72,
-    delay: 0.05
-  });
-
-  // Trigger variable font-weight shift after initial reveal
   useEffect(() => {
-    if (reducedMotion) {
-      setWeightSettled(true);
-      return undefined;
-    }
-    const timer = setTimeout(() => setWeightSettled(true), 420);
-    return () => clearTimeout(timer);
-  }, [reducedMotion]);
-
-  // Idle-load the Three.js chunk only on capable devices after hero text is visible
-  useEffect(() => {
-    if (!webglCapable || reducedMotion) {
-      setMount3D(false);
+    if (!webglCapable) {
+      setMountScene(false);
       setSceneReady(false);
       return undefined;
     }
 
     let cancelled = false;
-    const schedule = window.requestIdleCallback || ((cb) => setTimeout(cb, 250));
-    const cancelSchedule = window.cancelIdleCallback || clearTimeout;
+    const triggerMount = () => {
+      if (!cancelled) setMountScene(true);
+    };
 
-    const handle = schedule(() => {
-      if (!cancelled) {
-        setMount3D(true);
-      }
-    });
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(triggerMount, { timeout: 600 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(id);
+      };
+    }
 
+    const timer = setTimeout(triggerMount, 180);
     return () => {
       cancelled = true;
-      cancelSchedule(handle);
+      clearTimeout(timer);
     };
-  }, [webglCapable, reducedMotion]);
-
-  // Multi-layer scroll parallax in Hero
-  useEffect(() => {
-    if (reducedMotion || !heroRef.current) return undefined;
-
-    const ctx = gsap.context(() => {
-      if (gridLayerRef.current) {
-        gsap.to(gridLayerRef.current, {
-          yPercent: 14,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: heroRef.current,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.5
-          }
-        });
-      }
-      if (visualLayerRef.current) {
-        gsap.to(visualLayerRef.current, {
-          yPercent: -8,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: heroRef.current,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.5
-          }
-        });
-      }
-      if (floatCardRef.current) {
-        gsap.to(floatCardRef.current, {
-          yPercent: -18,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: heroRef.current,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.6
-          }
-        });
-      }
-    }, heroRef);
-
-    return () => ctx.revert();
-  }, [reducedMotion]);
+  }, [webglCapable]);
 
   return (
     <section
-      id="top"
-      ref={heroRef}
-      aria-labelledby="hero-heading"
-      className="relative overflow-hidden bg-surface pt-28 pb-20 sm:pt-32 sm:pb-24 lg:pt-36 lg:pb-28 border-b border-border"
+      ref={sectionRef}
+      className="relative bg-surface pt-10 pb-12 lg:pt-24 lg:pb-16 overflow-hidden"
     >
-      {/* Layer 1: Subtle architectural grid background */}
-      <div
-        ref={gridLayerRef}
-        aria-hidden="true"
-        className="landing-grid-bg absolute inset-0 opacity-45 pointer-events-none"
-      />
-
-      <div className="relative max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left Column: Typography & CTAs */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-tint border border-primary/20 text-primary-text text-xs font-semibold tracking-wide">
-              <span>Enterprise Project Management</span>
+      <div className="max-w-[1200px] mx-auto px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          {/* Left Column: Copy & Actions */}
+          <div className="lg:col-span-7 relative z-10">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-primary-tint border border-border mb-5 lg:mb-6">
+              <span className="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true" />
+              <span className="text-[12px] leading-[16px] tracking-[0.1px] font-medium text-primary-text">
+                Enterprise Project Management
+              </span>
             </div>
 
             <h1
-              id="hero-heading"
               ref={headlineRef}
               tabIndex={-1}
-              className="text-text-primary font-semibold tracking-[-0.035em] leading-[1.04] focus:outline-none"
-              style={{ fontSize: 'clamp(2.35rem, 5vw, 4.25rem)' }}
+              aria-label="Plan, track and deliver work with full visibility."
+              className="text-[32px] leading-[38px] tracking-[-0.8px] lg:text-[76px] lg:leading-[80px] lg:tracking-[-2.2px] font-bold text-text-primary text-balance focus:outline-none"
             >
-              Structured execution for teams that{' '}
-              <span
-                className="landing-weight-shift text-primary"
-                data-settled={weightSettled ? 'true' : 'false'}
-              >
-                ship on schedule.
-              </span>
+              Plan, track and{' '}
+              <span className="font-light landing-weight-shift">deliver</span> work with{' '}
+              <span className="font-light landing-weight-shift">full visibility.</span>
             </h1>
 
-            <p className="text-base sm:text-lg text-text-secondary leading-relaxed max-w-2xl">
-              Plan work on Kanban boards, track daily progress across five fixed states, enforce
-              role-based permissions, and maintain a complete audit trail in one workspace.
+            <p className="text-[16px] leading-[26px] lg:text-[18px] lg:leading-[28px] font-normal text-text-secondary mt-4 lg:mt-6 max-w-xl text-pretty">
+              One workspace for projects, daily progress and team access, built for organizations that need control.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 mt-7 lg:mt-8">
               <Link
                 to="/register"
-                className="min-h-[44px] inline-flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary-hover text-white font-semibold text-sm rounded-xl shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 min-h-[44px] rounded-lg bg-primary hover:bg-primary-hover text-white text-[14px] leading-[20px] font-medium shrink-0 whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
-                <span>Get started</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                Get started
               </Link>
               <Link
                 to="/login"
-                className="min-h-[44px] inline-flex items-center justify-center px-5 py-3 bg-surface hover:bg-surface-muted text-text-primary border border-border font-semibold text-sm rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 min-h-[44px] rounded-lg bg-surface hover:bg-surface-muted text-text-primary border border-border text-[14px] leading-[20px] font-medium shrink-0 whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 Sign in
               </Link>
             </div>
 
-            {/* Verified Capability Captions */}
-            <ul className="pt-3 flex flex-wrap gap-x-6 gap-y-2 text-xs sm:text-sm text-text-muted">
-              {HERO_CAPTIONS.map((item) => (
-                <li key={item} className="inline-flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
+            {/* Quiet capability labels */}
+            <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-2.5 mt-7 lg:mt-10 pt-5 lg:pt-6 border-t border-border">
+              <div className="inline-flex items-center gap-2 text-text-muted">
+                <ShieldCheck className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                <span className="text-[12px] leading-[16px] tracking-[0.1px] font-medium">Role-based access</span>
+              </div>
+              <div className="inline-flex items-center gap-2 text-text-muted">
+                <History className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                <span className="text-[12px] leading-[16px] tracking-[0.1px] font-medium">Audit trail</span>
+              </div>
+              <div className="inline-flex items-center gap-2 text-text-muted">
+                <Shield className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                <span className="text-[12px] leading-[16px] tracking-[0.1px] font-medium">Two-factor sign-in</span>
+              </div>
+            </div>
           </div>
 
-          {/* Right Column: 3D Scene / SVG Poster + Floating UI Fragment */}
-          <div className="lg:col-span-5 relative">
-            <div
-              ref={visualLayerRef}
-              className="relative aspect-[560/440] w-full max-w-[540px] mx-auto rounded-2xl border border-border bg-surface-muted/60 p-3 sm:p-4 shadow-xs overflow-hidden"
-            >
-              {/* Static SVG Poster (always present initially & as fallback) */}
-              <div
-                className={`w-full h-full transition-opacity duration-500 ${
-                  sceneReady ? 'opacity-0 pointer-events-none' : 'opacity-100'
-                }`}
-              >
-                <HeroPoster className="w-full h-full" />
-              </div>
+          {/* Right Column: Isometric Poster + Lazy WebGL Scene + Floating UI Fragments */}
+          <div className="lg:col-span-5 relative min-h-[380px] sm:min-h-[420px] flex items-center justify-center landing-hero-glow rounded-2xl">
+            <HeroPoster hiddenForWebGL={sceneReady} />
 
-              {/* Lazy Three.js Canvas */}
-              {mount3D && (
-                <div
-                  className={`absolute inset-0 transition-opacity duration-500 ${
-                    sceneReady ? 'opacity-100' : 'opacity-0'
-                  }`}
-                >
-                  <Suspense fallback={null}>
-                    <HeroScene heroRef={heroRef} onReady={() => setSceneReady(true)} />
-                  </Suspense>
-                </div>
-              )}
+            {mountScene && webglCapable && (
+              <Suspense fallback={null}>
+                <HeroScene
+                  heroSectionRef={sectionRef}
+                  onReady={() => setSceneReady(true)}
+                  onFallback={() => setMountScene(false)}
+                />
+              </Suspense>
+            )}
 
-              {/* Parallax Floating Fragment Card */}
-              <div
-                ref={floatCardRef}
-                className="hidden sm:flex items-center gap-2.5 absolute bottom-4 left-4 bg-surface border border-border rounded-xl px-3.5 py-2.5 shadow-sm"
-              >
-                <span className="w-2 h-2 rounded-full bg-status-done shrink-0" aria-hidden="true" />
-                <div className="text-xs">
-                  <div className="font-semibold text-text-primary">Daily Tracker synced</div>
-                  <div className="text-text-muted">5 operational states · Live audit</div>
-                </div>
+            {/* Floating UI Fragment 1: Task Card with Blue Label Chip */}
+            <div className="absolute top-6 left-2 sm:left-4 bg-surface border border-border rounded-xl p-3.5 landing-shadow-float w-56 z-20 pointer-events-none">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <span className="text-[11px] leading-[14px] tracking-[0.2px] font-medium px-2 py-0.5 rounded-full bg-primary-tint text-primary-text">
+                  Infrastructure
+                </span>
+                <span className="text-[11px] leading-[14px] tracking-[0.2px] font-medium text-text-muted tabular-nums">
+                  TF-204
+                </span>
               </div>
+              <p className="text-[14px] leading-[20px] font-medium text-text-primary">API gateway migration</p>
+              <p className="text-[12px] leading-[16px] font-medium text-text-muted mt-1 tabular-nums">Due Dec 14</p>
+            </div>
+
+            {/* Floating UI Fragment 2: Blocked Red Status Chip */}
+            <div className="hidden sm:inline-flex absolute top-1/2 -translate-y-4 right-0 sm:right-2 bg-surface border border-border rounded-full px-3 py-1.5 landing-shadow-float items-center gap-2 z-20 pointer-events-none">
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-danger-tint text-text-primary">
+                <span className="w-1.5 h-1.5 rounded-full bg-danger" aria-hidden="true" />
+                <span className="text-[12px] leading-[16px] font-medium">Blocked</span>
+              </span>
+              <span className="text-[12px] leading-[16px] font-medium text-text-secondary">Needs sign-off</span>
+            </div>
+
+            {/* Floating UI Fragment 3: Tiny Avatar Stack */}
+            <div className="absolute bottom-6 sm:bottom-8 left-4 sm:left-10 bg-surface border border-border rounded-xl px-3.5 py-2.5 landing-shadow-float flex items-center gap-3 z-20 pointer-events-none">
+              <div className="flex -space-x-1.5" aria-hidden="true">
+                <span className="w-6 h-6 rounded-full bg-primary-tint border-2 border-surface flex items-center justify-center text-[10px] font-semibold text-primary-text">
+                  AK
+                </span>
+                <span className="w-6 h-6 rounded-full bg-surface-muted border-2 border-surface flex items-center justify-center text-[10px] font-semibold text-text-secondary">
+                  RM
+                </span>
+                <span className="w-6 h-6 rounded-full bg-surface-muted border-2 border-surface flex items-center justify-center text-[10px] font-semibold text-text-muted">
+                  SP
+                </span>
+              </div>
+              <span className="text-[12px] leading-[16px] font-medium text-text-secondary">Delivery team active</span>
             </div>
           </div>
         </div>
 
-        {/* Subtle Scroll Cue */}
-        <div className="mt-12 flex justify-start">
+        {/* Subtle Scroll Indicator */}
+        <div className="mt-10 lg:mt-14 flex items-center justify-center">
           <a
-            href="#product"
+            href="#capabilities"
             onClick={(e) => {
               e.preventDefault();
-              onScrollCue?.('#product');
+              onNavigateSection?.('#capabilities');
             }}
-            className="inline-flex items-center gap-2 text-xs font-medium text-text-muted hover:text-text-primary transition-colors py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded-lg"
+            className="inline-flex items-center gap-2 text-text-muted hover:text-text-primary transition-colors duration-150 px-3 py-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Explore workflow</span>
+            <span className="text-[12px] leading-[16px] tracking-[0.1px] font-medium">Scroll to explore</span>
+            <ArrowDown className="w-4 h-4" aria-hidden="true" />
           </a>
         </div>
       </div>

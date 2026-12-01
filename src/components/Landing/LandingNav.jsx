@@ -1,195 +1,141 @@
 // client/src/components/Landing/LandingNav.jsx
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Trello, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { NAV_LINKS, LANDING_CONFIG } from '../../lib/landingConfig';
+import { LANDING_SITE_CONFIG, NAV_LINKS } from '../../lib/landingConfig';
 
-export default function LandingNav({ onNavigate, reducedMotion = false }) {
-  const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
+export function TaskFlowLogoMark({ size = 16 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <rect x="2" y="2.5" width="3.2" height="11" rx="1" fill="currentColor" />
+      <rect x="6.4" y="2.5" width="3.2" height="7.5" rx="1" fill="currentColor" fillOpacity="0.85" />
+      <rect x="10.8" y="2.5" width="3.2" height="9.5" rx="1" fill="currentColor" fillOpacity="0.7" />
+    </svg>
+  );
+}
+
+export default function LandingNav({ onNavigateSection, reducedMotion }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const lastScrollY = useRef(0);
-  const menuButtonRef = useRef(null);
-  const drawerRef = useRef(null);
 
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY || 0;
-      setScrolled(y > 16);
-      if (y > 96 && y > lastScrollY.current + 6 && !mobileOpen) {
-        setHidden(true);
-      } else if (y < lastScrollY.current - 6 || y <= 48) {
-        setHidden(false);
-      }
-      lastScrollY.current = y;
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [mobileOpen]);
-
-  // Focus trap and Escape handling for accessible mobile menu
-  useEffect(() => {
+  React.useEffect(() => {
     if (!mobileOpen) return undefined;
-
-    const prevFocused = document.activeElement;
-    const drawer = drawerRef.current;
-    if (drawer) {
-      const firstFocusable = drawer.querySelector('a, button');
-      firstFocusable?.focus();
-    }
-
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setMobileOpen(false);
-        menuButtonRef.current?.focus();
-        return;
-      }
-      if (e.key === 'Tab' && drawer) {
-        const focusables = drawer.querySelectorAll('a[href], button:not([disabled])');
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
+      if (e.key === 'Escape') setMobileOpen(false);
     };
-
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      if (prevFocused && typeof prevFocused.focus === 'function' && !mobileOpen) {
-        prevFocused.focus();
-      }
-    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileOpen]);
 
   const handleAnchorClick = (e, href) => {
     e.preventDefault();
     setMobileOpen(false);
-    if (onNavigate) {
-      onNavigate(href);
-    } else {
-      const target = document.querySelector(href);
-      target?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+    if (onNavigateSection) {
+      onNavigateSection(href);
     }
   };
 
   return (
-    <header
-      className={`fixed top-0 inset-x-0 z-40 bg-surface transition-transform duration-300 ${
-        scrolled ? 'border-b border-border shadow-2xs' : 'border-b border-transparent'
-      } ${hidden && !reducedMotion ? '-translate-y-full' : 'translate-y-0'}`}
-    >
-      <div className="max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-10 h-16 flex items-center justify-between gap-4">
-        {/* Brand */}
+    <header className="sticky top-0 z-40 bg-surface border-b border-border">
+      <div className="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between gap-2 sm:gap-6">
         <a
           href="#top"
           onClick={(e) => handleAnchorClick(e, '#top')}
-          className="inline-flex items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus py-1 pr-2"
+          className="inline-flex items-center gap-2.5 py-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
         >
-          <span className="w-8 h-8 rounded-xl bg-primary text-white flex items-center justify-center shadow-xs shrink-0">
-            <Trello className="w-4.5 h-4.5" aria-hidden="true" />
+          <span className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white shrink-0">
+            <TaskFlowLogoMark size={16} />
           </span>
-          <span className="font-bold text-base tracking-tight text-text-primary">
-            {LANDING_CONFIG.productName}
+          <span className="text-[18px] leading-[26px] tracking-[-0.2px] font-semibold text-text-primary">
+            {LANDING_SITE_CONFIG.brandName}
           </span>
         </a>
 
-        {/* Desktop Nav */}
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
-          {NAV_LINKS.map((link) => (
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-8">
+          {NAV_LINKS.map((item) => (
             <a
-              key={link.href}
-              href={link.href}
-              onClick={(e) => handleAnchorClick(e, link.href)}
-              className="px-3 py-2 text-sm font-medium text-text-secondary hover:text-text-primary rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              key={item.href}
+              href={item.href}
+              onClick={(e) => handleAnchorClick(e, item.href)}
+              className="text-[14px] leading-[20px] font-medium text-text-secondary hover:text-text-primary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-1"
             >
-              {link.label}
+              {item.label}
             </a>
           ))}
         </nav>
 
-        {/* Desktop Actions */}
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-4 shrink-0">
           <Link
             to="/login"
-            className="px-3.5 py-2 text-sm font-medium text-text-secondary hover:text-text-primary rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus min-h-[44px] inline-flex items-center"
+            className="text-[14px] leading-[20px] font-medium text-text-secondary hover:text-text-primary px-3 py-2.5 shrink-0 whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
           >
             Sign in
           </Link>
           <Link
             to="/register"
-            className="px-4 py-2 text-sm font-semibold bg-primary hover:bg-primary-hover text-white rounded-xl shadow-2xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 min-h-[44px] inline-flex items-center"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-[14px] leading-[20px] font-medium shrink-0 whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             Get started
           </Link>
         </div>
 
-        {/* Mobile Menu Toggle */}
         <button
-          ref={menuButtonRef}
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-controls="landing-mobile-menu"
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="md:hidden touch-target inline-flex items-center justify-center rounded-xl border border-border bg-surface text-text-primary hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-nav-drawer"
+          className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg bg-surface hover:bg-surface-muted text-text-primary border border-border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
         >
           {mobileOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
         </button>
       </div>
 
-      {/* Mobile Drawer */}
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {mobileOpen && (
-          <motion.div
-            id="landing-mobile-menu"
-            ref={drawerRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Mobile Navigation"
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-            transition={{ duration: reducedMotion ? 0 : 0.2, ease: 'easeOut' }}
-            className="md:hidden border-b border-border bg-surface px-5 py-4 space-y-2 shadow-sm"
+          <motion.nav
+            id="mobile-nav-drawer"
+            aria-label="Mobile navigation"
+            initial={reducedMotion ? false : { opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={reducedMotion ? undefined : { opacity: 0, height: 0 }}
+            transition={{ duration: reducedMotion ? 0 : 0.2, ease: [0.2, 0, 0, 1] }}
+            className="md:hidden overflow-hidden border-t border-border bg-surface px-5 py-4 space-y-1"
           >
-            <nav aria-label="Mobile Primary" className="flex flex-col space-y-1">
-              {NAV_LINKS.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={(e) => handleAnchorClick(e, link.href)}
-                  className="px-3 py-3 text-sm font-medium text-text-secondary hover:text-text-primary hover:bg-surface-muted rounded-xl min-h-[44px] flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-                >
-                  {link.label}
-                </a>
-              ))}
-            </nav>
-            <div className="pt-3 border-t border-border flex flex-col gap-2">
+            {NAV_LINKS.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={(e) => handleAnchorClick(e, item.href)}
+                className="block px-3 py-3 min-h-[44px] rounded-lg text-[14px] leading-[20px] font-medium text-text-primary hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                {item.label}
+              </a>
+            ))}
+            <div className="pt-3 mt-2 border-t border-border space-y-2.5">
               <Link
                 to="/login"
                 onClick={() => setMobileOpen(false)}
-                className="w-full min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 text-sm font-medium text-text-primary border border-border rounded-xl hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="block w-full text-center px-5 py-3 min-h-[44px] rounded-lg bg-surface border border-border text-[14px] leading-[20px] font-medium text-text-primary hover:bg-surface-muted"
               >
                 Sign in
               </Link>
               <Link
                 to="/register"
                 onClick={() => setMobileOpen(false)}
-                className="w-full min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold bg-primary hover:bg-primary-hover text-white rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="block w-full text-center px-5 py-3 min-h-[44px] rounded-lg bg-primary hover:bg-primary-hover text-white text-[14px] leading-[20px] font-medium"
               >
                 Get started
               </Link>
             </div>
-          </motion.div>
+          </motion.nav>
         )}
       </AnimatePresence>
     </header>

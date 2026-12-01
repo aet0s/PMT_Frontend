@@ -1,8 +1,6 @@
 // client/src/pages/LandingPage.jsx
-import React, { useEffect } from 'react';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import React from 'react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
-import { useWebGLCapable } from '../hooks/useWebGLCapable';
 import { useLenis } from '../hooks/useLenis';
 import LandingNav from '../components/Landing/LandingNav';
 import Hero from '../components/Landing/Hero';
@@ -18,56 +16,39 @@ import LandingFooter from '../components/Landing/LandingFooter';
 
 export default function LandingPage() {
   const reducedMotion = useReducedMotion();
-  const webglCapable = useWebGLCapable(reducedMotion);
-  const { scrollTo } = useLenis({ disabled: reducedMotion });
+  const { scrollTo } = useLenis(!reducedMotion);
 
-  // Force light surface on landing route regardless of any stale dark class
-  useEffect(() => {
-    const root = document.documentElement;
-    const hadDark = root.classList.contains('dark');
-    if (hadDark) {
-      root.classList.remove('dark');
-      root.setAttribute('data-theme', 'light');
-      root.style.colorScheme = 'light';
+  const handleNavigateSection = (href) => {
+    if (href === '#top') {
+      scrollTo(0, { offset: 0 });
+      return;
     }
-    return () => {
-      if (hadDark) {
-        root.classList.add('dark');
-        root.setAttribute('data-theme', 'dark');
-        root.style.colorScheme = 'dark';
-      }
-      ScrollTrigger.getAll().forEach((t) => t.kill());
-    };
-  }, []);
+    scrollTo(href, { offset: -72 });
+  };
 
   return (
-    <div className="min-h-screen bg-app text-text-primary overflow-x-clip">
+    <div id="top" className="min-h-screen flex flex-col bg-surface text-text-primary antialiased overflow-x-clip">
       <noscript>
-        <div className="bg-primary-tint text-primary-text text-sm px-4 py-3 text-center border-b border-border">
-          TaskFlow is an enterprise project management platform. Enable JavaScript for interactive
-          previews, or proceed directly to Sign in or Get started.
+        <div className="bg-primary-tint border-b border-border px-6 py-3 text-center text-sm text-text-primary">
+          TaskFlow works best with JavaScript enabled. Core content remains readable below.
         </div>
       </noscript>
 
-      <LandingNav onNavigate={scrollTo} reducedMotion={reducedMotion} />
+      <LandingNav onNavigateSection={handleNavigateSection} reducedMotion={reducedMotion} />
 
-      <main id="main-content" tabIndex={-1} className="focus:outline-none">
-        <Hero
-          reducedMotion={reducedMotion}
-          webglCapable={webglCapable}
-          onScrollCue={scrollTo}
-        />
+      <main id="main-content" className="flex-1">
+        <Hero reducedMotion={reducedMotion} onNavigateSection={handleNavigateSection} />
         <CapabilityStrip />
         <Scrollytelling reducedMotion={reducedMotion} />
         <BentoGrid reducedMotion={reducedMotion} />
         <RolesSection />
         <SecuritySection />
-        <HowItWorks reducedMotion={reducedMotion} />
+        <HowItWorks />
         <Faq reducedMotion={reducedMotion} />
-        <FinalCta reducedMotion={reducedMotion} />
+        <FinalCta />
       </main>
 
-      <LandingFooter onNavigate={scrollTo} />
+      <LandingFooter onNavigateSection={handleNavigateSection} />
     </div>
   );
 }

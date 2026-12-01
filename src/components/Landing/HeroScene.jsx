@@ -1,311 +1,298 @@
 // client/src/components/Landing/HeroScene.jsx
+// Lazy-loaded Three.js isometric stack of 5 thin rounded panels + instanced drifting dots.
+// Colors are read from CSS custom properties at runtime. Includes ScrollTrigger camera dolly,
+// IntersectionObserver + visibility pause, WebGL context loss handling, and complete disposal.
 import React, { useEffect, useRef } from 'react';
 import {
   WebGLRenderer,
   Scene,
   PerspectiveCamera,
-  Group,
-  Mesh,
-  BoxGeometry,
-  EdgesGeometry,
-  LineSegments,
-  LineBasicMaterial,
-  MeshStandardMaterial,
   AmbientLight,
   DirectionalLight,
-  Points,
-  BufferGeometry,
-  Float32BufferAttribute,
-  PointsMaterial,
+  Group,
+  Shape,
+  ExtrudeGeometry,
+  MeshStandardMaterial,
+  Mesh,
+  InstancedMesh,
+  SphereGeometry,
+  Matrix4,
   Color,
-  Vector2
 } from 'three';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-function readCssColor(varName, fallbackName) {
-  const styles = getComputedStyle(document.documentElement);
-  const raw = styles.getPropertyValue(varName).trim() || styles.getPropertyValue(fallbackName || '').trim();
-  return new Color(raw || undefined);
+function createRoundedPanelGeometry(width, height, radius, depth) {
+  const x = -width / 2;
+  const y = -height / 2;
+  const shape = new Shape();
+  shape.moveTo(x + radius, y);
+  shape.lineTo(x + width - radius, y);
+  shape.quadraticCurveTo(x + width, y, x + width, y + radius);
+  shape.lineTo(x + width, y + height - radius);
+  shape.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  shape.lineTo(x + radius, y + height);
+  shape.quadraticCurveTo(x, y + height, x, y + height - radius);
+  shape.lineTo(x, y + radius);
+  shape.quadraticCurveTo(x, y, x + radius, y);
+
+  return new ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelSegments: 2,
+    steps: 1,
+    bevelSize: 0.015,
+    bevelThickness: 0.015,
+  });
 }
 
-/**
- * Lightweight, tree-shaken Three.js scene:
- * - Stack of 5 board card panels in an isometric composition + subtle drifting particles.
- * - Reads all colors from CSS custom properties (no hex literals).
- * - Pauses rAF when off-screen (IntersectionObserver) or tab hidden.
- * - Full geometry/material/renderer disposal and WebGL context release on unmount.
- */
-export default function HeroScene({ heroRef, onReady }) {
-  const containerRef = useRef(null);
+function readCssColor(varName, fallback) {
+  const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+  return new Color(val || fallback);
+}
+
+export default function HeroScene({ heroSectionRef, onReady, onFallback }) {
+  const mountRef = useRef(null);
 
   useEffect(() => {
-    const container = containerRef.current;
+    const container = mountRef.current;
     if (!container || typeof window === 'undefined') return undefined;
 
-    let renderer;
+    let renderer = null;
     try {
-      renderer = new WebGLRenderer({
-        alpha: true,
-        antialias: true,
-        powerPreference: 'low-power'
-      });
+      renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
     } catch {
+      onFallback?.();
       return undefined;
     }
 
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     renderer.setPixelRatio(dpr);
-    renderer.setSize(container.clientWidth || 520, container.clientHeight || 420);
+    const width = container.clientWidth || 420;
+    const height = container.clientHeight || 420;
+    renderer.setSize(width, height);
+    renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
-    renderer.domElement.style.display = 'block';
     container.appendChild(renderer.domElement);
 
     const scene = new Scene();
-    const camera = new PerspectiveCamera(
-      34,
-      (container.clientWidth || 520) / (container.clientHeight || 420),
-      0.1,
-      50
-    );
-    camera.position.set(0.4, 0.35, 8.8);
+    const camera = new PerspectiveCamera(34, width / height, 0.1, 50);
+    camera.position.set(0, 0.2, 6.2);
 
-    const surfaceColor = readCssColor('--color-surface');
-    const mutedColor = readCssColor('--color-surface-muted');
-    const borderColor = readCssColor('--color-border-strong');
-    const primaryTintColor = readCssColor('--color-primary-tint');
-    const primaryColor = readCssColor('--color-primary');
-    const mutedTextColor = readCssColor('--color-text-muted');
+    const ambient = new AmbientLight(0xffffff, 1.45);
+    scene.add(ambient);
 
-    const ambientLight = new AmbientLight(surfaceColor, 1.35);
-    scene.add(ambientLight);
-
-    const keyLight = new DirectionalLight(surfaceColor, 0.9);
-    keyLight.position.set(4, 6, 8);
+    const keyLight = new DirectionalLight(0xffffff, 0.95);
+    keyLight.position.set(4, 6, 5);
     scene.add(keyLight);
 
-    const fillLight = new DirectionalLight(primaryTintColor, 0.45);
-    fillLight.position.set(-5, -2, 4);
+    const fillLight = new DirectionalLight(readCssColor('--color-primary-tint', 'rgb(239, 246, 255)'), 0.6);
+    fillLight.position.set(-4, -2, 3);
     scene.add(fillLight);
 
     const stackGroup = new Group();
-    stackGroup.rotation.set(0.18, -0.34, 0.06);
+    stackGroup.rotation.set(0.88, 0.02, -0.58);
     scene.add(stackGroup);
 
-    const geometries = [];
-    const materials = [];
+    const surfaceColor = readCssColor('--color-surface', 'rgb(255, 255, 255)');
+    const mutedColor = readCssColor('--color-surface-muted', 'rgb(248, 250, 252)');
+    const tintColor = readCssColor('--color-primary-tint', 'rgb(239, 246, 255)');
+    const primaryColor = readCssColor('--color-primary', 'rgb(37, 99, 235)');
 
-    const panelSpecs = [
-      { pos: [0.35, 0.72, -1.25], size: [2.75, 1.75, 0.06], fill: mutedColor, edge: borderColor },
-      { pos: [-0.25, 0.36, -0.65], size: [2.85, 1.8, 0.06], fill: primaryTintColor, edge: borderColor },
-      { pos: [0.22, 0.0, -0.05], size: [2.85, 1.8, 0.065], fill: surfaceColor, edge: borderColor },
-      { pos: [-0.18, -0.45, 0.55], size: [2.9, 1.75, 0.07], fill: surfaceColor, edge: primaryColor },
-      { pos: [0.68, -0.82, 0.95], size: [1.45, 0.85, 0.055], fill: primaryTintColor, edge: primaryColor }
+    const panelGeo = createRoundedPanelGeometry(2.1, 1.5, 0.16, 0.055);
+    const accentGeo = createRoundedPanelGeometry(0.45, 0.08, 0.03, 0.02);
+
+    const layerConfigs = [
+      { z: -0.72, color: mutedColor },
+      { z: -0.36, color: tintColor },
+      { z: 0.0, color: surfaceColor },
+      { z: 0.36, color: mutedColor },
+      { z: 0.72, color: surfaceColor },
     ];
 
-    const panels = panelSpecs.map((spec, idx) => {
-      const boxGeo = new BoxGeometry(...spec.size);
-      const boxMat = new MeshStandardMaterial({
-        color: spec.fill,
-        roughness: 0.92,
-        metalness: 0.02
+    const materials = [];
+    const panels = layerConfigs.map((cfg, idx) => {
+      const mat = new MeshStandardMaterial({
+        color: cfg.color,
+        roughness: 0.85,
+        metalness: 0.04,
       });
-      const mesh = new Mesh(boxGeo, boxMat);
+      materials.push(mat);
+      const mesh = new Mesh(panelGeo, mat);
+      mesh.position.set(0, 0, cfg.z);
+      mesh.userData.baseZ = cfg.z;
 
-      const edgesGeo = new EdgesGeometry(boxGeo);
-      const edgesMat = new LineBasicMaterial({
-        color: spec.edge,
-        transparent: true,
-        opacity: idx >= 3 ? 0.9 : 0.65
-      });
-      const wireframe = new LineSegments(edgesGeo, edgesMat);
-      mesh.add(wireframe);
+      if (idx === 4) {
+        const badgeMat = new MeshStandardMaterial({
+          color: primaryColor,
+          roughness: 0.6,
+          metalness: 0.05,
+        });
+        materials.push(badgeMat);
+        const badge = new Mesh(accentGeo, badgeMat);
+        badge.position.set(-0.55, 0.44, 0.06);
+        mesh.add(badge);
+      }
 
-      mesh.position.set(...spec.pos);
-      mesh.userData.baseY = spec.pos[1];
-      mesh.userData.phase = idx * 1.15;
-
-      geometries.push(boxGeo, edgesGeo);
-      materials.push(boxMat, edgesMat);
       stackGroup.add(mesh);
       return mesh;
     });
 
-    // Subtle drifting particles
-    const particleCount = 28;
-    const positions = new Float32Array(particleCount * 3);
-    for (let i = 0; i < particleCount; i += 1) {
-      positions[i * 3] = (Math.random() - 0.5) * 6.5;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 4.5;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 3.0;
-    }
-    const particleGeo = new BufferGeometry();
-    particleGeo.setAttribute('position', new Float32BufferAttribute(positions, 3));
-    const particleMat = new PointsMaterial({
-      color: mutedTextColor,
-      size: 0.045,
+    // Instanced drifting dots
+    const dotCount = 12;
+    const dotGeo = new SphereGeometry(0.035, 10, 10);
+    const dotMat = new MeshStandardMaterial({
+      color: primaryColor,
+      roughness: 0.7,
       transparent: true,
-      opacity: 0.45
+      opacity: 0.35,
     });
-    const particles = new Points(particleGeo, particleMat);
-    geometries.push(particleGeo);
-    materials.push(particleMat);
-    scene.add(particles);
+    materials.push(dotMat);
+    const dots = new InstancedMesh(dotGeo, dotMat, dotCount);
+    const dotSeeds = Array.from({ length: dotCount }, (_, i) => ({
+      x: Math.cos(i * 1.3) * 2.0,
+      y: Math.sin(i * 1.7) * 1.4,
+      z: (i % 3 - 1) * 0.6,
+      speed: 0.4 + (i % 4) * 0.15,
+    }));
+    scene.add(dots);
 
-    const pointer = new Vector2(0, 0);
-    const targetPointer = new Vector2(0, 0);
-    const isTouch = window.matchMedia?.('(pointer: coarse)')?.matches;
+    const scrollState = { progress: 0 };
+    let scrollTriggerInstance = null;
+    if (heroSectionRef?.current) {
+      scrollTriggerInstance = ScrollTrigger.create({
+        trigger: heroSectionRef.current,
+        start: 'top top',
+        end: 'bottom top',
+        scrub: 0.5,
+        onUpdate: (self) => {
+          scrollState.progress = self.progress;
+        },
+      });
+    }
 
+    const pointer = { targetX: 0, targetY: 0, currentX: 0, currentY: 0 };
+    const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     const onPointerMove = (e) => {
       if (isTouch) return;
       const rect = container.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      targetPointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      targetPointer.y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+      const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+      const ny = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1;
+      pointer.targetX = Math.max(-1, Math.min(1, nx)) * 0.12;
+      pointer.targetY = Math.max(-1, Math.min(1, ny)) * 0.1;
     };
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
 
-    if (!isTouch) {
-      window.addEventListener('pointermove', onPointerMove, { passive: true });
-    }
-
-    // ScrollTrigger camera dolly when scrolling out of hero
-    const scrollState = { progress: 0 };
-    const stCtx = gsap.context(() => {
-      if (heroRef?.current) {
-        ScrollTrigger.create({
-          trigger: heroRef.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 0.6,
-          onUpdate: (self) => {
-            scrollState.progress = self.progress;
-          }
-        });
-      }
-    });
-
-    let inView = true;
-    let tabVisible = !document.hidden;
+    let isVisible = true;
+    let isTabActive = !document.hidden;
     let contextLost = false;
-    let rafId = 0;
-    let readyCalled = false;
+    let rafId = null;
+    let firstFrameFired = false;
     const startTime = performance.now();
-
-    const renderFrame = (now) => {
-      rafId = 0;
-      if (!inView || !tabVisible || contextLost) return;
-
-      const t = (now - startTime) * 0.001;
-      pointer.lerp(targetPointer, 0.06);
-
-      const baseRotY = -0.34 + scrollState.progress * 0.38;
-      const baseRotX = 0.18 - scrollState.progress * 0.16;
-
-      stackGroup.rotation.y = baseRotY + (isTouch ? Math.sin(t * 0.4) * 0.06 : pointer.x * 0.12);
-      stackGroup.rotation.x = baseRotX + (isTouch ? Math.cos(t * 0.35) * 0.04 : pointer.y * 0.08);
-
-      camera.position.z = 8.8 - scrollState.progress * 0.9;
-      camera.position.y = 0.35 + scrollState.progress * 0.45;
-
-      for (let i = 0; i < panels.length; i += 1) {
-        const panel = panels[i];
-        panel.position.y = panel.userData.baseY + Math.sin(t * 0.8 + panel.userData.phase) * 0.045;
-      }
-
-      particles.rotation.y = t * 0.03;
-
-      renderer.render(scene, camera);
-
-      if (!readyCalled) {
-        readyCalled = true;
-        onReady?.();
-      }
-
-      rafId = requestAnimationFrame(renderFrame);
-    };
-
-    const startLoop = () => {
-      if (!rafId && inView && tabVisible && !contextLost) {
-        rafId = requestAnimationFrame(renderFrame);
-      }
-    };
-
-    const stopLoop = () => {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-    };
+    const dummyMatrix = new Matrix4();
 
     const io = new IntersectionObserver(
       (entries) => {
-        inView = Boolean(entries[0]?.isIntersecting);
-        if (inView) startLoop();
-        else stopLoop();
+        isVisible = entries[0]?.isIntersecting ?? true;
       },
       { threshold: 0.05 }
     );
     io.observe(container);
 
-    const onVisibilityChange = () => {
-      tabVisible = !document.hidden;
-      if (tabVisible) startLoop();
-      else stopLoop();
+    const onVisibility = () => {
+      isTabActive = !document.hidden;
     };
-    document.addEventListener('visibilitychange', onVisibilityChange);
-
-    const ro = new ResizeObserver((entries) => {
-      const entry = entries[0];
-      if (!entry) return;
-      const { width, height } = entry.contentRect;
-      if (width > 0 && height > 0) {
-        camera.aspect = width / height;
-        camera.updateProjectionMatrix();
-        renderer.setSize(width, height);
-      }
-    });
-    ro.observe(container);
+    document.addEventListener('visibilitychange', onVisibility);
 
     const onContextLost = (e) => {
       e.preventDefault();
       contextLost = true;
-      stopLoop();
     };
     const onContextRestored = () => {
       contextLost = false;
-      startLoop();
     };
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
 
-    startLoop();
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry || !renderer) return;
+      const w = Math.max(1, entry.contentRect.width);
+      const h = Math.max(1, entry.contentRect.height);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    });
+    ro.observe(container);
 
-    return () => {
-      stopLoop();
-      io.disconnect();
-      ro.disconnect();
-      stCtx.revert();
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-      if (!isTouch) {
-        window.removeEventListener('pointermove', onPointerMove);
-      }
-      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
-      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
+    const renderLoop = (now) => {
+      rafId = requestAnimationFrame(renderLoop);
+      if (!isVisible || !isTabActive || contextLost) return;
 
-      geometries.forEach((g) => g.dispose());
-      materials.forEach((m) => m.dispose());
-      renderer.dispose();
-      try {
-        renderer.forceContextLoss();
-      } catch {}
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
+      const t = (now - startTime) * 0.001;
+      pointer.currentX += (pointer.targetX - pointer.currentX) * 0.06;
+      pointer.currentY += (pointer.targetY - pointer.currentY) * 0.06;
+
+      // Exploded layers + camera dolly on scroll exit
+      const p = scrollState.progress;
+      stackGroup.rotation.x = 0.88 + pointer.currentY + p * 0.25;
+      stackGroup.rotation.z = -0.58 + pointer.currentX - p * 0.22;
+      stackGroup.position.y = Math.sin(t * 0.9) * 0.05 - p * 0.35;
+      camera.position.z = 6.2 - p * 0.6;
+
+      panels.forEach((panel, idx) => {
+        const spread = 1 + p * 0.85;
+        panel.position.z = panel.userData.baseZ * spread + Math.sin(t * 1.1 + idx * 0.5) * 0.015;
+      });
+
+      dotSeeds.forEach((d, idx) => {
+        dummyMatrix.makeTranslation(
+          d.x + Math.sin(t * d.speed + idx) * 0.08,
+          d.y + Math.cos(t * d.speed + idx) * 0.08,
+          d.z
+        );
+        dots.setMatrixAt(idx, dummyMatrix);
+      });
+      dots.instanceMatrix.needsUpdate = true;
+
+      renderer.render(scene, camera);
+      if (!firstFrameFired) {
+        firstFrameFired = true;
+        onReady?.();
       }
     };
-  }, [heroRef, onReady]);
 
-  return <div ref={containerRef} className="w-full h-full" aria-hidden="true" />;
+    rafId = requestAnimationFrame(renderLoop);
+
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (scrollTriggerInstance) scrollTriggerInstance.kill();
+      window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('visibilitychange', onVisibility);
+      io.disconnect();
+      ro.disconnect();
+
+      if (renderer?.domElement) {
+        renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+        renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
+        if (renderer.domElement.parentNode === container) {
+          container.removeChild(renderer.domElement);
+        }
+      }
+
+      panelGeo.dispose();
+      accentGeo.dispose();
+      dotGeo.dispose();
+      materials.forEach((m) => m.dispose());
+      if (renderer) {
+        renderer.dispose();
+        renderer.forceContextLoss();
+      }
+    };
+  }, [heroSectionRef, onReady, onFallback]);
+
+  return <div ref={mountRef} className="absolute inset-0 w-full h-full" aria-hidden="true" />;
 }

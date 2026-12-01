@@ -1,114 +1,107 @@
 // client/src/components/Landing/RolesSection.jsx
 import React, { useState } from 'react';
-import { Check, Shield } from 'lucide-react';
-import { SYSTEM_ROLES } from '../../lib/landingConfig';
+import { CheckCircle2 } from 'lucide-react';
+import { ROLES_DATA } from '../../lib/landingConfig';
 
 export default function RolesSection() {
-  const [selectedId, setSelectedId] = useState(SYSTEM_ROLES[0].id);
-  const activeRole = SYSTEM_ROLES.find((r) => r.id === selectedId) || SYSTEM_ROLES[0];
+  const [selectedKey, setSelectedKey] = useState('pm');
+  const activeRole = ROLES_DATA.find((r) => r.key === selectedKey) || ROLES_DATA[2];
 
-  const handleKeyDown = (e, index) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-      e.preventDefault();
-      const next = SYSTEM_ROLES[(index + 1) % SYSTEM_ROLES.length];
-      setSelectedId(next.id);
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      const prev = SYSTEM_ROLES[(index - 1 + SYSTEM_ROLES.length) % SYSTEM_ROLES.length];
-      setSelectedId(prev.id);
-    }
+  const handleTabKeyDown = (e, idx) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const nextIdx =
+      e.key === 'ArrowRight'
+        ? (idx + 1) % ROLES_DATA.length
+        : (idx - 1 + ROLES_DATA.length) % ROLES_DATA.length;
+    const nextRole = ROLES_DATA[nextIdx];
+    setSelectedKey(nextRole.key);
+    document.getElementById(`role-tab-${nextRole.key}`)?.focus();
   };
 
   return (
-    <section
-      id="roles"
-      aria-labelledby="roles-heading"
-      className="bg-surface py-24 lg:py-32 border-b border-border"
-    >
-      <div className="max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-10">
-        <div className="max-w-2xl mb-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-primary">
-            Access Control
-          </p>
-          <h2
-            id="roles-heading"
-            className="mt-2 font-semibold text-text-primary tracking-[-0.025em] leading-[1.12]"
-            style={{ fontSize: 'clamp(1.75rem, 3.2vw, 2.75rem)' }}
-          >
-            The right access for every role
+    <section id="roles" className="bg-surface py-16 lg:py-[120px]">
+      <div className="max-w-[1200px] mx-auto px-6">
+        <div className="max-w-2xl mb-12">
+          <h2 className="text-[28px] leading-[34px] tracking-[-0.5px] lg:text-[40px] lg:leading-[48px] lg:tracking-[-1.0px] font-bold text-text-primary text-balance">
+            The right access for <span className="font-light">every role</span>
           </h2>
-          <p className="mt-3 text-base text-text-secondary leading-relaxed">
-            Eight built-in system roles derived from a single permission registry, plus custom roles
-            configurable by workspace administrators.
+          <p className="text-[16px] leading-[26px] font-normal text-text-secondary mt-3">
+            Assign predefined enterprise roles so every team member sees and modifies only what their responsibility requires.
           </p>
         </div>
 
-        {/* Role Selector Tabs */}
+        {/* 8 Role Cards */}
         <div
           role="tablist"
-          aria-label="System roles"
-          className="flex flex-wrap gap-2 mb-6"
+          aria-label="Workspace roles"
+          className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3"
         >
-          {SYSTEM_ROLES.map((role, index) => {
-            const isSelected = role.id === activeRole.id;
+          {ROLES_DATA.map((role, idx) => {
+            const isSelected = role.key === activeRole.key;
             return (
               <button
-                key={role.id}
+                key={role.key}
                 type="button"
                 role="tab"
-                id={`role-tab-${role.id}`}
+                id={`role-tab-${role.key}`}
                 aria-selected={isSelected}
-                aria-controls={`role-panel-${role.id}`}
-                onClick={() => setSelectedId(role.id)}
-                onMouseEnter={() => setSelectedId(role.id)}
-                onKeyDown={(e) => handleKeyDown(e, index)}
-                className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+                aria-controls="role-detail-panel"
+                onClick={() => setSelectedKey(role.key)}
+                onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                className={`text-left p-3.5 min-h-[44px] rounded-xl border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   isSelected
-                    ? 'bg-primary text-white border-primary shadow-2xs'
-                    : 'bg-surface text-text-secondary border-border hover:border-border-strong hover:text-text-primary'
+                    ? 'bg-primary-tint border-primary'
+                    : 'bg-surface border-border hover:border-primary'
                 }`}
               >
-                {role.name}
+                <span
+                  className={`text-[14px] leading-[20px] font-medium block ${
+                    isSelected ? 'text-primary-text' : 'text-text-primary'
+                  }`}
+                >
+                  {role.title}
+                </span>
+                <span
+                  className={`text-[11px] leading-[14px] font-medium mt-1 block truncate ${
+                    isSelected ? 'text-text-secondary' : 'text-text-muted'
+                  }`}
+                >
+                  {role.shortDesc}
+                </span>
               </button>
             );
           })}
         </div>
 
-        {/* Selected Role Details */}
+        {/* Selected Role Capabilities Panel */}
         <div
-          id={`role-panel-${activeRole.id}`}
+          id="role-detail-panel"
           role="tabpanel"
-          aria-labelledby={`role-tab-${activeRole.id}`}
-          className="rounded-2xl border border-border bg-surface-muted p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+          aria-labelledby={`role-tab-${activeRole.key}`}
+          className="mt-6 p-6 rounded-2xl bg-surface-muted border border-border"
         >
-          <div className="lg:col-span-5 space-y-3">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-surface border border-border text-xs font-medium text-text-secondary">
-              <Shield className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-              <span>
-                Rank {activeRole.rank} · {activeRole.editable ? 'Editable policy' : 'Immutable system role'}
-              </span>
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-border">
+            <div>
+              <h3 className="text-[18px] leading-[26px] font-semibold text-text-primary">
+                {activeRole.title}
+              </h3>
+              <p className="text-[14px] leading-[22px] text-text-secondary mt-0.5">
+                {activeRole.subtitle}
+              </p>
             </div>
-            <h3 className="text-2xl font-semibold text-text-primary">{activeRole.name}</h3>
-            <p className="text-sm sm:text-base text-text-secondary leading-relaxed">
-              {activeRole.summary}
-            </p>
+            <span className="text-[12px] leading-[16px] font-medium px-3 py-1 rounded-full bg-surface border border-border text-text-muted shrink-0">
+              {activeRole.capabilities.length} capabilities
+            </span>
           </div>
 
-          <div className="lg:col-span-7">
-            <div className="text-xs font-semibold uppercase tracking-[0.06em] text-text-muted mb-3">
-              Verified Capabilities
-            </div>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {activeRole.capabilities.map((cap) => (
-                <li
-                  key={cap}
-                  className="flex items-start gap-2.5 rounded-xl border border-border bg-surface p-3.5 text-sm text-text-primary"
-                >
-                  <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
-                  <span>{cap}</span>
-                </li>
-              ))}
-            </ul>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-5">
+            {activeRole.capabilities.map((cap) => (
+              <div key={cap} className="flex items-start gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
+                <span className="text-[14px] leading-[22px] text-text-primary">{cap}</span>
+              </div>
+            ))}
           </div>
         </div>
       </div>

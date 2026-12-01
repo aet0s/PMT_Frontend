@@ -1,339 +1,384 @@
 // client/src/components/Landing/BentoGrid.jsx
+// 9-tile interactive Bento grid matching Stitch §5 with cursor-tracking spotlight (--mx/--my),
+// hover-reactive mini kanban, draggable sticky notes, interactive role toggles, and animated report bars.
 import React, { useRef, useState } from 'react';
-import {
-  Kanban,
-  CheckSquare,
-  Activity,
-  StickyNote,
-  Shield,
-  History,
-  Bell,
-  BarChart2,
-  Lock
-} from 'lucide-react';
+import { Bell } from 'lucide-react';
+import { DAILY_TRACKER_STATES } from '../../lib/landingConfig';
+import { useInViewOnce } from '../../hooks/useInViewOnce';
 
-function BentoTile({ title, subtitle, icon: Icon, className = '', children }) {
-  const tileRef = useRef(null);
-  const rafPending = useRef(false);
+const TONE_BADGE = {
+  success: 'bg-success-tint text-text-primary',
+  danger: 'bg-danger-tint text-text-primary',
+  warning: 'bg-warning-tint text-text-primary',
+  info: 'bg-info-tint text-text-primary',
+  neutral: 'bg-surface text-text-muted border border-border',
+};
+
+const TONE_DOT = {
+  success: 'bg-success',
+  danger: 'bg-danger',
+  warning: 'bg-warning',
+  info: 'bg-info',
+  neutral: 'bg-border-strong',
+};
+
+function DraggableNotesPreview({ reducedMotion }) {
+  const containerRef = useRef(null);
+  const [notes, setNotes] = useState([
+    { id: 'n1', text: 'Verify tender specs before Friday review.', x: 12, y: 12, rotate: '-rotate-2', bg: 'bg-warning-tint' },
+    { id: 'n2', text: 'Confirm VPC peering window with ops.', x: 132, y: 20, rotate: 'rotate-2', bg: 'bg-board-lilac' },
+    { id: 'n3', text: 'Draft Q1 capacity allocation.', x: 164, y: 68, rotate: '-rotate-1', bg: 'bg-board-mint' },
+  ]);
+  const [dragState, setDragState] = useState(null);
+
+  const handlePointerDown = (e, id) => {
+    if (reducedMotion) return;
+    const note = notes.find((n) => n.id === id);
+    if (!note) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragState({ id, startX: e.clientX, startY: e.clientY, origX: note.x, origY: note.y });
+  };
 
   const handlePointerMove = (e) => {
-    if (rafPending.current || !tileRef.current) return;
-    const { clientX, clientY } = e;
-    rafPending.current = true;
-    requestAnimationFrame(() => {
-      rafPending.current = false;
-      if (!tileRef.current) return;
-      const rect = tileRef.current.getBoundingClientRect();
-      tileRef.current.style.setProperty('--mx', `${clientX - rect.left}px`);
-      tileRef.current.style.setProperty('--my', `${clientY - rect.top}px`);
-    });
+    if (!dragState || !containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const maxX = Math.max(20, rect.width - 140);
+    const maxY = Math.max(12, rect.height - 64);
+    const nextX = Math.max(8, Math.min(maxX, dragState.origX + (e.clientX - dragState.startX)));
+    const nextY = Math.max(8, Math.min(maxY, dragState.origY + (e.clientY - dragState.startY)));
+    setNotes((prev) => prev.map((n) => (n.id === dragState.id ? { ...n, x: nextX, y: nextY } : n)));
+  };
+
+  const handlePointerUp = () => {
+    setDragState(null);
   };
 
   return (
     <div
-      ref={tileRef}
-      tabIndex={0}
+      ref={containerRef}
       onPointerMove={handlePointerMove}
-      className={`landing-bento-spotlight group rounded-2xl border border-border bg-surface p-5 shadow-2xs transition-all duration-200 hover:border-border-strong hover:-translate-y-0.5 focus:outline-none focus-visible:border-border-focus focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:-translate-y-0.5 flex flex-col justify-between gap-4 overflow-hidden ${className}`}
+      onPointerUp={handlePointerUp}
+      className="relative h-36 rounded-xl bg-surface-muted border border-border mb-5 p-3 overflow-hidden select-none"
     >
-      <div className="relative z-10 flex items-start justify-between gap-3">
-        <div>
-          <h3 className="text-base font-semibold text-text-primary">{title}</h3>
-          <p className="text-xs text-text-secondary mt-1 leading-relaxed">{subtitle}</p>
-        </div>
-        <div className="w-8 h-8 rounded-lg bg-surface-muted border border-border flex items-center justify-center text-text-secondary group-hover:text-primary group-focus-within:text-primary transition-colors shrink-0">
-          <Icon className="w-4 h-4" aria-hidden="true" />
-        </div>
-      </div>
-      <div className="relative z-10">{children}</div>
-    </div>
-  );
-}
-
-function DraggableNotesMicro({ reducedMotion }) {
-  const boardRef = useRef(null);
-  const [notes, setNotes] = useState([
-    { id: 'n1', text: 'Verify Q3 handover', x: 8, y: 10, tone: 'bg-warning-tint border-warning/30 text-warning-text' },
-    { id: 'n2', text: 'Confirm guest roles', x: 112, y: 26, tone: 'bg-primary-tint border-primary/20 text-primary-text' },
-    { id: 'n3', text: 'Export sprint CSV', x: 24, y: 74, tone: 'bg-success-tint border-success/25 text-success-text' }
-  ]);
-  const dragState = useRef(null);
-
-  const onPointerDown = (e, id) => {
-    e.stopPropagation();
-    const note = notes.find((n) => n.id === id);
-    if (!note || !boardRef.current) return;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    dragState.current = {
-      id,
-      startX: e.clientX,
-      startY: e.clientY,
-      origX: note.x,
-      origY: note.y
-    };
-  };
-
-  const onPointerMove = (e) => {
-    if (!dragState.current || !boardRef.current) return;
-    const { id, startX, startY, origX, origY } = dragState.current;
-    const bounds = boardRef.current.getBoundingClientRect();
-    const nextX = Math.max(4, Math.min(bounds.width - 124, origX + (e.clientX - startX)));
-    const nextY = Math.max(4, Math.min(bounds.height - 42, origY + (e.clientY - startY)));
-    setNotes((prev) => prev.map((n) => (n.id === id ? { ...n, x: nextX, y: nextY } : n)));
-  };
-
-  const onPointerUp = () => {
-    dragState.current = null;
-  };
-
-  return (
-    <div
-      ref={boardRef}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      className="relative h-32 rounded-xl border border-border bg-surface-muted overflow-hidden select-none"
-    >
-      {notes.map((n) => (
+      {notes.map((note) => (
         <div
-          key={n.id}
-          onPointerDown={(e) => onPointerDown(e, n.id)}
-          style={{
-            transform: `translate3d(${n.x}px, ${n.y}px, 0)`,
-            transition: reducedMotion ? 'none' : 'box-shadow 150ms ease'
-          }}
-          className={`absolute top-0 left-0 w-28 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium shadow-2xs cursor-grab active:cursor-grabbing ${n.tone}`}
+          key={note.id}
+          onPointerDown={(e) => handlePointerDown(e, note.id)}
+          style={{ transform: `translate3d(${note.x}px, ${note.y}px, 0)` }}
+          className={`absolute top-0 left-0 w-32 p-2.5 rounded-lg ${note.bg} border border-border ${note.rotate} ${
+            reducedMotion ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
+          } touch-none transition-shadow hover:shadow-xs`}
         >
-          {n.text}
+          <p className="text-[11px] leading-[14px] font-medium text-text-primary">{note.text}</p>
         </div>
       ))}
     </div>
   );
 }
 
-export default function BentoGrid({ reducedMotion = false }) {
-  const [roleToggles, setRoleToggles] = useState([true, true, false]);
+export default function BentoGrid({ reducedMotion }) {
+  const spotlightRef = useRef(null);
+  const reportsRef = useRef(null);
+  const reportsVisible = useInViewOnce(reportsRef, { threshold: 0.25 });
+  const [toggles, setToggles] = useState({
+    editBoards: true,
+    exportLogs: true,
+    deleteOrg: false,
+  });
+
+  const handleSpotlightMove = (e) => {
+    if (reducedMotion || !spotlightRef.current) return;
+    const rect = spotlightRef.current.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+    const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+    spotlightRef.current.style.setProperty('--mx', `${x.toFixed(1)}%`);
+    spotlightRef.current.style.setProperty('--my', `${y.toFixed(1)}%`);
+  };
+
+  const togglePerm = (key) => {
+    setToggles((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   return (
-    <section
-      id="features"
-      aria-labelledby="bento-heading"
-      className="bg-surface-muted py-24 lg:py-32 border-b border-border"
-    >
-      <div className="max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-10">
-        <div className="max-w-2xl mb-12">
-          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-primary">
-            Capabilities
-          </p>
-          <h2
-            id="bento-heading"
-            className="mt-2 font-semibold text-text-primary tracking-[-0.025em] leading-[1.12]"
-            style={{ fontSize: 'clamp(1.75rem, 3.2vw, 2.75rem)' }}
-          >
-            Every operational view in one system
-          </h2>
-          <p className="mt-3 text-base text-text-secondary leading-relaxed">
-            Purpose-built modules for execution, daily tracking, governance, and reporting.
-          </p>
+    <section id="bento" className="bg-surface-muted border-y border-border py-16 lg:py-[120px]">
+      <div className="max-w-[1200px] mx-auto px-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+          <div className="max-w-2xl">
+            <h2 className="text-[28px] leading-[34px] tracking-[-0.5px] lg:text-[40px] lg:leading-[48px] lg:tracking-[-1.0px] font-bold text-text-primary text-balance">
+              Everything your team needs, <span className="font-light">in one place</span>
+            </h2>
+            <p className="text-[16px] leading-[26px] font-normal text-text-secondary mt-3">
+              Focused operational tools designed to work together without switching tabs or spreadsheets.
+            </p>
+          </div>
+          <span className="text-[12px] leading-[16px] font-medium text-text-muted px-2.5 py-1 rounded-full bg-surface border border-border self-start md:self-auto">
+            Core workspace modules
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 sm:gap-5">
-          {/* 1. Boards (2x1) */}
-          <BentoTile
-            title="Boards"
-            subtitle="Kanban columns with real-time card movement and stage timestamps."
-            icon={Kanban}
-            className="lg:col-span-6"
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+          {/* Tile 1: Boards (Cursor Spotlight + Hover-shifting Kanban) */}
+          <article
+            ref={spotlightRef}
+            onPointerMove={handleSpotlightMove}
+            className="lg:col-span-2 landing-spotlight-tile bg-surface border border-border hover:border-border-strong rounded-2xl p-6 landing-shadow-soft flex flex-col justify-between h-full transition-colors group"
           >
-            <div className="grid grid-cols-3 gap-2.5">
-              {[
-                { col: 'To Do', dot: 'bg-status-todo', card: 'API schema check' },
-                { col: 'In Progress', dot: 'bg-status-in-progress', card: 'Audit log export' },
-                { col: 'Done', dot: 'bg-status-done', card: '2FA enrollment' }
-              ].map((c, idx) => (
-                <div key={c.col} className="rounded-xl border border-border bg-surface-muted p-2.5 space-y-2">
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-text-secondary">
-                    <span className={`w-1.5 h-1.5 rounded-full ${c.dot}`} aria-hidden="true" />
-                    {c.col}
-                  </div>
-                  <div
-                    className={`rounded-lg border border-border bg-surface p-2 text-[11px] font-medium text-text-primary shadow-2xs transition-transform duration-300 ${
-                      idx === 1 && !reducedMotion
-                        ? 'group-hover:translate-x-1.5 group-focus-within:translate-x-1.5'
-                        : ''
-                    }`}
-                  >
-                    {c.card}
-                  </div>
+            <div className="landing-spotlight-glow" aria-hidden="true" />
+            <div className="relative z-10 grid grid-cols-3 gap-2.5 p-3 rounded-xl bg-surface-muted border border-border mb-5">
+              <div className="space-y-2">
+                <div className="text-[11px] leading-[14px] font-medium text-text-muted">Backlog</div>
+                <div className="p-2 rounded-lg bg-surface border border-border transition-transform duration-200 group-hover:-translate-y-0.5">
+                  <div className="h-1.5 w-8 rounded-full bg-primary mb-1.5" />
+                  <div className="text-[11px] leading-[14px] font-medium text-text-primary">Schema spec</div>
                 </div>
-              ))}
-            </div>
-          </BentoTile>
-
-          {/* 2. My Tasks */}
-          <BentoTile
-            title="My Tasks"
-            subtitle="Cross-board personal queue with due indicators."
-            icon={CheckSquare}
-            className="lg:col-span-3"
-          >
-            <div className="space-y-2">
-              {[
-                { name: 'Review vendor SLA', due: 'Today', tone: 'bg-warning-tint text-warning-text' },
-                { name: 'Sign off sprint 14', due: 'Tomorrow', tone: 'bg-primary-tint text-primary-text' }
-              ].map((t) => (
-                <div key={t.name} className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-muted px-2.5 py-2">
-                  <span className="text-xs font-medium text-text-primary truncate">{t.name}</span>
-                  <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0 ${t.tone}`}>
-                    {t.due}
-                  </span>
+                <div className="p-2 rounded-lg bg-surface border border-border">
+                  <div className="text-[11px] leading-[14px] font-medium text-text-primary">QA sign-off</div>
                 </div>
-              ))}
+              </div>
+              <div className="space-y-2">
+                <div className="text-[11px] leading-[14px] font-medium text-text-muted">Active</div>
+                <div className="p-2 rounded-lg bg-surface border border-border transition-transform duration-200 group-hover:translate-x-0.5">
+                  <div className="h-1.5 w-10 rounded-full bg-warning mb-1.5" />
+                  <div className="text-[11px] leading-[14px] font-medium text-text-primary">TLS rotation</div>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <div className="text-[11px] leading-[14px] font-medium text-text-muted">Done</div>
+                <div className="p-2 rounded-lg bg-surface border border-border transition-transform duration-200 group-hover:-translate-y-0.5">
+                  <div className="h-1.5 w-8 rounded-full bg-success mb-1.5" />
+                  <div className="text-[11px] leading-[14px] font-medium text-text-primary">RBAC policy</div>
+                </div>
+              </div>
             </div>
-          </BentoTile>
+            <div className="relative z-10">
+              <h3 className="text-[18px] leading-[26px] font-semibold text-text-primary">Boards</h3>
+              <p className="text-[14px] leading-[22px] text-text-secondary mt-1">
+                Structured kanban workflows tailored to engineering and delivery milestones.
+              </p>
+            </div>
+          </article>
 
-          {/* 3. Daily Tracker */}
-          <BentoTile
-            title="Daily Tracker"
-            subtitle="Five fixed states for daily team visibility."
-            icon={Activity}
-            className="lg:col-span-3"
-          >
-            <div className="flex flex-wrap gap-1.5">
-              {[
-                { label: 'On track · 14', cls: 'bg-success-tint text-success-text' },
-                { label: 'Blocked · 2', cls: 'bg-danger-tint text-danger-text' },
-                { label: 'Not updated · 3', cls: 'bg-warning-tint text-warning-text' },
-                { label: 'On leave · 1', cls: 'bg-info-tint text-info-text' },
-                { label: 'No tasks · 2', cls: 'bg-surface-muted text-text-secondary border border-border' }
-              ].map((chip) => (
-                <span key={chip.label} className={`text-[11px] font-semibold px-2 py-1 rounded-md ${chip.cls}`}>
-                  {chip.label}
+          {/* Tile 2: My Tasks */}
+          <article className="lg:col-span-2 bg-surface border border-border hover:border-border-strong rounded-2xl p-6 landing-shadow-soft flex flex-col justify-between h-full transition-colors">
+            <div className="p-3.5 rounded-xl bg-surface-muted border border-border mb-5 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[12px] leading-[16px] font-medium text-text-primary">Assigned to me</span>
+                <span className="text-[11px] leading-[14px] font-medium px-2 py-0.5 rounded-full bg-primary-tint text-primary-text tabular-nums">
+                  12 open
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-surface border border-border">
+                <span className="text-[12px] leading-[16px] font-medium text-text-primary truncate">
+                  Approve deployment checklist
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[11px] leading-[14px] font-medium px-2 py-0.5 rounded-full bg-warning-tint text-text-primary shrink-0 tabular-nums">
+                  <span className="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true" />
+                  Today
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-surface border border-border">
+                <span className="text-[12px] leading-[16px] font-medium text-text-primary truncate">
+                  Review contractor SLA report
+                </span>
+                <span className="text-[11px] leading-[14px] font-medium px-2 py-0.5 rounded-full bg-surface-muted text-text-muted border border-border shrink-0 tabular-nums">
+                  Dec 16
+                </span>
+              </div>
+            </div>
+            <div>
+              <h3 className="text-[18px] leading-[26px] font-semibold text-text-primary">My Tasks</h3>
+              <p className="text-[14px] leading-[22px] text-text-secondary mt-1">
+                A personal queue of assigned deliverables ordered by due date.
+              </p>
+            </div>
+          </article>
+
+          {/* Tile 3: Daily Tracker */}
+          <article className="lg:col-span-2 bg-surface border border-border hover:border-border-strong rounded-2xl p-6 landing-shadow-soft flex flex-col justify-between h-full transition-colors">
+            <div className="p-4 rounded-xl bg-surface-muted border border-border mb-5 flex flex-wrap gap-2">
+              {DAILY_TRACKER_STATES.map((st) => (
+                <span
+                  key={st.key}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] leading-[16px] font-medium ${TONE_BADGE[st.tone]}`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${TONE_DOT[st.tone]}`} aria-hidden="true" />
+                  {st.label} <span className="tabular-nums opacity-80">{st.count}</span>
                 </span>
               ))}
             </div>
-          </BentoTile>
+            <div>
+              <h3 className="text-[18px] leading-[26px] font-semibold text-text-primary">Daily Tracker</h3>
+              <p className="text-[14px] leading-[22px] text-text-secondary mt-1">
+                Clear daily team status without interrupting deep engineering work.
+              </p>
+            </div>
+          </article>
 
-          {/* 4. Notes (Interactive drag inside tile) */}
-          <BentoTile
-            title="Notes"
-            subtitle="Workspace sticky notes — drag notes inside the board."
-            icon={StickyNote}
-            className="lg:col-span-4"
-          >
-            <DraggableNotesMicro reducedMotion={reducedMotion} />
-          </BentoTile>
+          {/* Tile 4: Notes (Draggable Sticky Notes) */}
+          <article className="lg:col-span-2 bg-surface border border-border hover:border-border-strong rounded-2xl p-6 landing-shadow-soft flex flex-col justify-between h-full transition-colors">
+            <DraggableNotesPreview reducedMotion={reducedMotion} />
+            <div>
+              <h3 className="text-[18px] leading-[26px] font-semibold text-text-primary">Notes</h3>
+              <p className="text-[14px] leading-[22px] text-text-secondary mt-1">
+                Private sticky-note boards for personal scratchpads and meeting prep.
+              </p>
+            </div>
+          </article>
 
-          {/* 5. Roles & Permissions */}
-          <BentoTile
-            title="Roles & Permissions"
-            subtitle="Granular permission toggles across 8 system and custom roles."
-            icon={Shield}
-            className="lg:col-span-4"
-          >
-            <div className="space-y-2">
-              {['task.create', 'task.move', 'audit.export'].map((perm, idx) => {
-                const on = roleToggles[idx];
+          {/* Tile 5: Roles and permissions (Interactive Toggles) */}
+          <article className="lg:col-span-1 bg-surface border border-border hover:border-border-strong rounded-2xl p-6 landing-shadow-soft flex flex-col justify-between h-full transition-colors">
+            <div className="p-3 rounded-xl bg-surface-muted border border-border mb-5 space-y-2.5">
+              {[
+                { key: 'editBoards', label: 'Edit boards' },
+                { key: 'exportLogs', label: 'Export logs' },
+                { key: 'deleteOrg', label: 'Delete org' },
+              ].map((item) => {
+                const enabled = toggles[item.key];
                 return (
-                  <button
-                    key={perm}
-                    type="button"
-                    onClick={() =>
-                      setRoleToggles((prev) => prev.map((v, i) => (i === idx ? !v : v)))
-                    }
-                    aria-pressed={on}
-                    className="w-full flex items-center justify-between rounded-lg border border-border bg-surface-muted px-3 py-2 text-xs cursor-pointer hover:border-border-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-                  >
-                    <span className="font-mono text-text-primary">{perm}</span>
-                    <span
-                      className={`w-8 h-4.5 rounded-full p-0.5 transition-colors flex items-center ${
-                        on ? 'bg-primary justify-end' : 'bg-border-strong justify-start'
+                  <div key={item.key} className="flex items-center justify-between gap-2">
+                    <span className={`text-[11px] leading-[14px] font-medium ${enabled ? 'text-text-primary' : 'text-text-muted'}`}>
+                      {item.label}
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={enabled}
+                      aria-label={item.label}
+                      onClick={() => togglePerm(item.key)}
+                      className={`w-7 h-4 rounded-full p-0.5 flex items-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                        enabled ? 'bg-primary justify-end' : 'bg-border-strong justify-start'
                       }`}
                     >
-                      <span className="w-3.5 h-3.5 rounded-full bg-surface shadow-2xs" />
-                    </span>
-                  </button>
+                      <span className="w-3 h-3 rounded-full bg-surface" />
+                    </button>
+                  </div>
                 );
               })}
             </div>
-          </BentoTile>
-
-          {/* 6. Audit Log */}
-          <BentoTile
-            title="Audit Log"
-            subtitle="Chronological trace of workspace and card events."
-            icon={History}
-            className="lg:col-span-4"
-          >
-            <div className="space-y-1.5 font-mono text-[11px]">
-              <div className="rounded-lg border border-border bg-surface-muted px-2.5 py-1.5 text-text-secondary truncate">
-                14:08 · role.edit · Project Manager
-              </div>
-              <div className="rounded-lg border border-border bg-surface-muted px-2.5 py-1.5 text-text-secondary truncate">
-                13:52 · task.move · ENG-39 -&gt; Review
-              </div>
-              <div className="rounded-lg border border-border bg-surface-muted px-2.5 py-1.5 text-text-secondary truncate">
-                13:19 · auth.2fa_verified · Owner
-              </div>
+            <div>
+              <h3 className="text-[18px] leading-[26px] font-semibold text-text-primary truncate">
+                Roles and permissions
+              </h3>
+              <p className="text-[14px] leading-[22px] text-text-secondary mt-1 text-balance">
+                Granular capability toggles per role.
+              </p>
             </div>
-          </BentoTile>
+          </article>
 
-          {/* 7. Notifications */}
-          <BentoTile
-            title="Notifications"
-            subtitle="In-app alerts, sound cues, and Web Push delivery."
-            icon={Bell}
-            className="lg:col-span-4"
-          >
-            <div className="rounded-xl border border-border bg-surface-muted p-3 flex items-start gap-2.5">
-              <span className="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0" aria-hidden="true" />
-              <div className="min-w-0">
-                <div className="text-xs font-semibold text-text-primary">Card moved to Review</div>
-                <div className="text-[11px] text-text-muted mt-0.5">
-                  ENG-39 assigned to you · Socket synced
-                </div>
-              </div>
-            </div>
-          </BentoTile>
-
-          {/* 8. Reports */}
-          <BentoTile
-            title="Reports"
-            subtitle="Stage turnaround, completion trends, and exports."
-            icon={BarChart2}
-            className="lg:col-span-4"
-          >
-            <div className="flex items-end gap-2 h-20 pt-2 px-1">
-              {[38, 62, 48, 76, 90].map((h, i) => (
-                <div key={i} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-                  <div
-                    className={`w-full rounded-t-md transition-all duration-300 ${
-                      i === 4 ? 'bg-primary' : 'bg-border-strong group-hover:bg-primary/50'
-                    }`}
-                    style={{ height: `${h}%` }}
-                  />
+          {/* Tile 6: Audit log */}
+          <article className="lg:col-span-2 bg-surface border border-border hover:border-border-strong rounded-2xl p-6 landing-shadow-soft flex flex-col justify-between h-full transition-colors">
+            <div className="p-3.5 rounded-xl bg-surface-muted border border-border mb-5 space-y-2">
+              {[
+                { text: 'Role updated: A. Kulkarni → Project Manager', time: '10:42' },
+                { text: 'Board archived: Phase 1 Civil Works', time: '09:18' },
+                { text: '2FA enforced for workspace', time: 'Yesterday' },
+                { text: 'Auditor session started', time: 'Dec 10' },
+              ].map((row) => (
+                <div key={row.text} className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] leading-[14px] font-medium text-text-primary truncate">{row.text}</span>
+                  <span className="text-[11px] leading-[14px] font-medium text-text-muted tabular-nums shrink-0">{row.time}</span>
                 </div>
               ))}
             </div>
-          </BentoTile>
+            <div>
+              <h3 className="text-[18px] leading-[26px] font-semibold text-text-primary">Audit log</h3>
+              <p className="text-[14px] leading-[22px] text-text-secondary mt-1">
+                Chronological, tamper-evident record of every administrative and task action.
+              </p>
+            </div>
+          </article>
 
-          {/* 9. Security */}
-          <BentoTile
-            title="Security"
-            subtitle="TOTP two-factor sign-in and active session control."
-            icon={Lock}
-            className="lg:col-span-4"
-          >
-            <div className="space-y-2">
-              <div className="flex items-center justify-between rounded-lg border border-border bg-surface-muted px-3 py-2 text-xs">
-                <span className="text-text-secondary">2FA Code</span>
-                <span className="font-mono font-semibold tracking-widest text-text-primary">482 910</span>
+          {/* Tile 7: Notifications */}
+          <article className="lg:col-span-1 bg-surface border border-border hover:border-border-strong rounded-2xl p-6 landing-shadow-soft flex flex-col justify-between h-full transition-colors">
+            <div className="p-3 rounded-xl bg-surface-muted border border-border mb-5 space-y-2.5">
+              <div className="flex items-center gap-2">
+                <span className="w-6 h-6 rounded-full bg-primary-tint text-primary-text flex items-center justify-center">
+                  <Bell className="w-3.5 h-3.5" aria-hidden="true" />
+                </span>
+                <span className="text-[11px] leading-[14px] font-medium text-text-muted">Just now</span>
               </div>
-              <div className="flex items-center justify-between text-[11px] text-text-muted px-1">
-                <span>Chrome · Windows (Current)</span>
-                <span className="text-success-text font-medium">Verified</span>
+              <div className="p-2 rounded-lg bg-surface border border-border">
+                <p className="text-[11px] leading-[14px] font-medium text-text-primary">TF-204 moved to Active</p>
               </div>
             </div>
-          </BentoTile>
+            <div>
+              <h3 className="text-[18px] leading-[26px] font-semibold text-text-primary">Notifications</h3>
+              <p className="text-[14px] leading-[22px] text-text-secondary mt-1">
+                Focused alerts for mentions and blockers.
+              </p>
+            </div>
+          </article>
+
+          {/* Tile 8: Reports */}
+          <article
+            ref={reportsRef}
+            className="lg:col-span-2 bg-surface border border-border hover:border-border-strong rounded-2xl p-6 landing-shadow-soft flex flex-col justify-between h-full transition-colors"
+          >
+            <div className="p-4 rounded-xl bg-surface-muted border border-border mb-5">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[11px] leading-[14px] font-medium text-text-muted">Weekly completed tasks</span>
+                <span className="text-[11px] leading-[14px] font-medium text-text-primary tabular-nums">W48 – W52</span>
+              </div>
+              <div className="flex items-end gap-3 h-20 pt-2">
+                {[
+                  { h: 'h-10', cls: 'bg-border' },
+                  { h: 'h-12', cls: 'bg-border' },
+                  { h: 'h-14', cls: 'bg-primary-tint border border-border' },
+                  { h: 'h-16', cls: 'bg-primary' },
+                  { h: 'h-20', cls: 'bg-primary' },
+                ].map((bar, i) => (
+                  <div
+                    key={i}
+                    className={`flex-1 rounded-sm origin-bottom transition-transform duration-500 ${bar.cls} ${bar.h} ${
+                      reportsVisible || reducedMotion ? 'scale-y-100' : 'scale-y-0'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+            <div>
+              <h3 className="text-[18px] leading-[26px] font-semibold text-text-primary">Reports</h3>
+              <p className="text-[14px] leading-[22px] text-text-secondary mt-1">
+                Delivery velocity and blocker resolution summaries for management reviews.
+              </p>
+            </div>
+          </article>
+
+          {/* Tile 9: Security */}
+          <article className="lg:col-span-2 bg-surface border border-border hover:border-border-strong rounded-2xl p-6 landing-shadow-soft flex flex-col justify-between h-full transition-colors">
+            <div className="p-3.5 rounded-xl bg-surface-muted border border-border mb-5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] leading-[14px] font-medium text-text-muted truncate">2FA Verification</span>
+                <div className="flex items-center gap-1 tabular-nums shrink-0" aria-label="Example 6-digit verification code 482910">
+                  {['4', '8', '2', '9', '1', '0'].map((digit, idx) => (
+                    <span
+                      key={idx}
+                      className={`w-6 h-7 rounded bg-surface border flex items-center justify-center text-[12px] font-medium ${
+                        idx === 3 ? 'border-primary text-primary-text' : 'border-border text-text-primary'
+                      }`}
+                    >
+                      {digit}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-surface border border-border">
+                <span className="text-[11px] leading-[14px] font-medium text-text-primary truncate">
+                  Active session · Pune Office · Chrome
+                </span>
+                <span className="inline-flex items-center gap-1 text-[11px] leading-[14px] font-medium text-text-primary shrink-0">
+                  <span className="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true" />
+                  Current
+                </span>
+              </div>
+            </div>
+            <div>
+              <h3 className="text-[18px] leading-[26px] font-semibold text-text-primary">Security</h3>
+              <p className="text-[14px] leading-[22px] text-text-secondary mt-1">
+                Two-factor authentication and active session visibility across all devices.
+              </p>
+            </div>
+          </article>
         </div>
       </div>
     </section>

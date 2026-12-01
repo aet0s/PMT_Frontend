@@ -1,109 +1,113 @@
 // client/src/components/Landing/HeroPoster.jsx
+// Crisp static SVG isometric stack + floating UI fragments matching the Stitch hero composition.
+// Serves as the instant first-paint poster and the permanent fallback on mobile/reduced-motion/no-WebGL.
 import React from 'react';
 
-/**
- * Static SVG poster depicting an isometric stack of board cards.
- * Used as the instant LCP-friendly hero visual, before the 3D chunk loads,
- * and as the sole visual on reduced motion, mobile, or WebGL-unavailable devices.
- */
-export default function HeroPoster({ className = '' }) {
+export default function HeroPoster({ hiddenForWebGL = false }) {
   return (
-    <svg
-      viewBox="0 0 560 440"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      role="img"
-      aria-label="Abstract isometric stack of TaskFlow board cards"
-      className={`w-full h-auto select-none ${className}`}
+    <div
+      className={`relative w-full h-full min-h-[380px] sm:min-h-[420px] flex items-center justify-center transition-opacity duration-300 ${
+        hiddenForWebGL ? 'opacity-0 pointer-events-none' : 'opacity-100'
+      }`}
     >
-      {/* Subtle architectural base grid */}
-      <g opacity="0.55">
-        <line x1="60" y1="360" x2="500" y2="360" stroke="var(--color-border)" strokeWidth="1" />
-        <line x1="100" y1="320" x2="460" y2="320" stroke="var(--color-border)" strokeWidth="1" />
-        <line x1="140" y1="80" x2="140" y2="380" stroke="var(--color-border)" strokeWidth="1" strokeDasharray="4 4" />
-        <line x1="420" y1="60" x2="420" y2="360" stroke="var(--color-border)" strokeWidth="1" strokeDasharray="4 4" />
-      </g>
+      {/* Subtle drifting dots */}
+      <span className="absolute top-8 left-10 w-1.5 h-1.5 rounded-full bg-primary opacity-30" aria-hidden="true" />
+      <span className="absolute top-20 right-8 w-2 h-2 rounded-full bg-border-strong" aria-hidden="true" />
+      <span className="absolute bottom-14 left-6 w-2 h-2 rounded-full bg-primary opacity-25" aria-hidden="true" />
+      <span className="absolute bottom-24 right-12 w-1.5 h-1.5 rounded-full bg-text-muted opacity-30" aria-hidden="true" />
 
-      {/* Back-most muted panel */}
-      <g transform="translate(150, 56) skewY(-8)">
-        <rect
-          x="0"
-          y="0"
-          width="256"
-          height="164"
-          rx="14"
-          fill="var(--color-surface-muted)"
-          stroke="var(--color-border-strong)"
-          strokeWidth="1.25"
-        />
-        <rect x="20" y="22" width="76" height="8" rx="4" fill="var(--color-border-strong)" />
-        <rect x="20" y="42" width="164" height="6" rx="3" fill="var(--color-border)" />
-      </g>
+      {/* Isometric Stack of 5 Thin Rounded Panels (Pure SVG) */}
+      <svg
+        viewBox="0 0 360 360"
+        className="w-72 h-72 sm:w-80 sm:h-80 select-none"
+        aria-hidden="true"
+      >
+        <defs>
+          <filter id="tf-iso-shadow" x="-15%" y="-15%" width="130%" height="140%">
+            <feDropShadow dx="0" dy="10" stdDeviation="10" floodColor="rgb(15, 23, 42)" floodOpacity="0.06" />
+          </filter>
+        </defs>
 
-      {/* Second panel (primary tint) */}
-      <g transform="translate(112, 108) skewY(-8)">
-        <rect
-          x="0"
-          y="0"
-          width="268"
-          height="172"
-          rx="14"
-          fill="var(--color-primary-tint)"
-          stroke="var(--color-border-strong)"
-          strokeWidth="1.25"
-        />
-        <rect x="22" y="24" width="64" height="14" rx="7" fill="var(--color-primary)" opacity="0.18" />
-        <rect x="22" y="52" width="176" height="8" rx="4" fill="var(--color-text-muted)" opacity="0.4" />
-        <rect x="22" y="70" width="132" height="6" rx="3" fill="var(--color-border-strong)" />
-      </g>
+        {/* Layer 1 (Bottom) */}
+        <g transform="translate(180 242) scale(1 0.58) rotate(-45)" filter="url(#tf-iso-shadow)">
+          <rect
+            x="-76"
+            y="-56"
+            width="152"
+            height="112"
+            rx="14"
+            fill="var(--color-surface-muted)"
+            stroke="var(--color-border)"
+            strokeWidth="1.5"
+          />
+        </g>
 
-      {/* Third panel (surface) */}
-      <g transform="translate(182, 162) skewY(-8)">
-        <rect
-          x="0"
-          y="0"
-          width="264"
-          height="168"
-          rx="14"
-          fill="var(--color-surface)"
-          stroke="var(--color-border-strong)"
-          strokeWidth="1.5"
-        />
-        <circle cx="30" cy="30" r="6" fill="var(--color-status-review)" opacity="0.8" />
-        <rect x="46" y="25" width="88" height="10" rx="5" fill="var(--color-text-primary)" opacity="0.18" />
-        <rect x="24" y="54" width="196" height="7" rx="3.5" fill="var(--color-border-strong)" />
-        <rect x="24" y="70" width="144" height="7" rx="3.5" fill="var(--color-border)" />
-        <rect x="24" y="114" width="68" height="18" rx="9" fill="var(--color-surface-muted)" stroke="var(--color-border)" strokeWidth="1" />
-        <rect x="102" y="114" width="54" height="18" rx="9" fill="var(--color-success-tint)" />
-      </g>
+        {/* Layer 2 */}
+        <g transform="translate(180 214) scale(1 0.58) rotate(-45)" filter="url(#tf-iso-shadow)">
+          <rect
+            x="-76"
+            y="-56"
+            width="152"
+            height="112"
+            rx="14"
+            fill="var(--color-primary-tint)"
+            stroke="var(--color-border)"
+            strokeWidth="1.5"
+          />
+        </g>
 
-      {/* Foreground primary-accented card */}
-      <g transform="translate(96, 224) skewY(-8)">
-        <rect
-          x="0"
-          y="0"
-          width="272"
-          height="152"
-          rx="14"
-          fill="var(--color-surface)"
-          stroke="var(--color-primary)"
-          strokeWidth="1.5"
-        />
-        <rect x="22" y="22" width="54" height="16" rx="8" fill="var(--color-primary)" />
-        <rect x="86" y="26" width="94" height="8" rx="4" fill="var(--color-text-primary)" opacity="0.75" />
-        <rect x="22" y="56" width="212" height="7" rx="3.5" fill="var(--color-border-strong)" />
-        <rect x="22" y="72" width="168" height="7" rx="3.5" fill="var(--color-border)" />
-        <line x1="22" y1="102" x2="250" y2="102" stroke="var(--color-border)" strokeWidth="1" />
-        <circle cx="32" cy="124" r="9" fill="var(--color-primary-tint)" stroke="var(--color-primary)" strokeWidth="1" />
-        <circle cx="48" cy="124" r="9" fill="var(--color-surface-muted)" stroke="var(--color-border-strong)" strokeWidth="1" />
-        <rect x="176" y="117" width="74" height="14" rx="7" fill="var(--color-primary-tint)" />
-      </g>
+        {/* Layer 3 (3-column Kanban hint) */}
+        <g transform="translate(180 186) scale(1 0.58) rotate(-45)" filter="url(#tf-iso-shadow)">
+          <rect
+            x="-76"
+            y="-56"
+            width="152"
+            height="112"
+            rx="14"
+            fill="var(--color-surface)"
+            stroke="var(--color-border)"
+            strokeWidth="1.5"
+          />
+          <rect x="-60" y="-40" width="36" height="80" rx="6" fill="var(--color-surface-muted)" stroke="var(--color-border)" strokeWidth="1" />
+          <rect x="-18" y="-40" width="36" height="80" rx="6" fill="var(--color-surface-muted)" stroke="var(--color-border)" strokeWidth="1" />
+          <rect x="24" y="-40" width="36" height="80" rx="6" fill="var(--color-primary-tint)" stroke="var(--color-border)" strokeWidth="1" />
+        </g>
 
-      {/* Subtle floating dot particles */}
-      <circle cx="88" cy="96" r="3" fill="var(--color-primary)" opacity="0.55" />
-      <circle cx="468" cy="112" r="2.5" fill="var(--color-text-muted)" opacity="0.45" />
-      <circle cx="486" cy="284" r="3.5" fill="var(--color-primary)" opacity="0.4" />
-      <circle cx="72" cy="276" r="2.5" fill="var(--color-border-strong)" />
-    </svg>
+        {/* Layer 4 */}
+        <g transform="translate(180 158) scale(1 0.58) rotate(-45)" filter="url(#tf-iso-shadow)">
+          <rect
+            x="-76"
+            y="-56"
+            width="152"
+            height="112"
+            rx="14"
+            fill="var(--color-surface-muted)"
+            stroke="var(--color-border)"
+            strokeWidth="1.5"
+          />
+        </g>
+
+        {/* Layer 5 (Top Card) */}
+        <g transform="translate(180 130) scale(1 0.58) rotate(-45)" filter="url(#tf-iso-shadow)">
+          <rect
+            x="-76"
+            y="-56"
+            width="152"
+            height="112"
+            rx="14"
+            fill="var(--color-surface)"
+            stroke="var(--color-border)"
+            strokeWidth="1.5"
+          />
+          <rect x="-56" y="-36" width="44" height="8" rx="4" fill="var(--color-primary)" opacity="0.85" />
+          <rect x="34" y="-36" width="22" height="8" rx="4" fill="var(--color-border)" />
+          <rect x="-56" y="-10" width="96" height="10" rx="4" fill="var(--color-surface-muted)" stroke="var(--color-border)" strokeWidth="1" />
+          <rect x="-56" y="8" width="72" height="10" rx="4" fill="var(--color-surface-muted)" stroke="var(--color-border)" strokeWidth="1" />
+          <line x1="-56" y1="30" x2="56" y2="30" stroke="var(--color-border)" strokeWidth="1" />
+          <rect x="-56" y="38" width="34" height="6" rx="3" fill="var(--color-border)" />
+          <circle cx="48" cy="41" r="7" fill="var(--color-primary-tint)" stroke="var(--color-border)" strokeWidth="1" />
+        </g>
+      </svg>
+    </div>
   );
 }

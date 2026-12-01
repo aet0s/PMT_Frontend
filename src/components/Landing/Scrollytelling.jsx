@@ -1,202 +1,135 @@
 // client/src/components/Landing/Scrollytelling.jsx
+// Pinned 5-step scrollytelling section on >= md when motion is allowed.
+// Unpins and renders cleanly as stacked/interactive cards below md or when reducedMotion is active.
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SCROLLY_STEPS, getScrollStepIndex } from '../../lib/landingConfig';
-import {
-  PlanBoardPreview,
-  CollaboratePreview,
-  DailyTrackerPreview,
-  GovernancePreview,
-  ReportsPreview
-} from './previews/ScrollyPreviews';
+import { STORY_STEPS, mapProgressToStep } from '../../lib/landingConfig';
+import ScrollyStepPreview from './steps/ScrollyStepPreviews';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const STEP_PREVIEWS = [
-  PlanBoardPreview,
-  CollaboratePreview,
-  DailyTrackerPreview,
-  GovernancePreview,
-  ReportsPreview
-];
-
-export default function Scrollytelling({ reducedMotion = false }) {
+export default function Scrollytelling({ reducedMotion }) {
   const sectionRef = useRef(null);
-  const pinRef = useRef(null);
   const [activeStep, setActiveStep] = useState(0);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true
   );
 
   useEffect(() => {
-    const onResize = () => setIsDesktop(window.innerWidth >= 768);
-    window.addEventListener('resize', onResize);
+    const onResize = () => {
+      setIsDesktop(window.innerWidth >= 768);
+    };
+    window.addEventListener('resize', onResize, { passive: true });
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
   const shouldPin = isDesktop && !reducedMotion;
 
   useEffect(() => {
-    if (!shouldPin || !pinRef.current) return undefined;
+    const el = sectionRef.current;
+    if (!el || !shouldPin) return undefined;
 
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
-        trigger: pinRef.current,
-        start: 'top top',
-        end: '+=2200',
+        trigger: el,
+        start: 'top top+=64',
+        end: '+=1600',
         pin: true,
         scrub: 0.6,
         anticipatePin: 1,
         onUpdate: (self) => {
-          const idx = getScrollStepIndex(self.progress, SCROLLY_STEPS.length);
-          setActiveStep((prev) => (prev !== idx ? idx : prev));
-        }
+          const next = mapProgressToStep(self.progress, STORY_STEPS.length);
+          setActiveStep((prev) => (prev !== next ? next : prev));
+        },
       });
-    }, sectionRef);
+    }, el);
 
     return () => ctx.revert();
   }, [shouldPin]);
 
-  const currentStep = SCROLLY_STEPS[activeStep] || SCROLLY_STEPS[0];
-  const ActivePreview = STEP_PREVIEWS[activeStep] || PlanBoardPreview;
+  const currentStep = STORY_STEPS[activeStep] || STORY_STEPS[0];
 
   return (
     <section
-      id="product"
+      id="scrollytelling"
       ref={sectionRef}
-      aria-labelledby="scrolly-heading"
-      className="bg-surface border-b border-border"
+      className="bg-surface py-16 lg:py-[120px]"
     >
-      {shouldPin ? (
-        <div
-          ref={pinRef}
-          className="min-h-screen flex items-center py-20"
-        >
-          <div className="max-w-[1240px] w-full mx-auto px-5 sm:px-8 lg:px-10">
-            <div className="mb-10 max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-primary">
-                Workflow
-              </p>
-              <h2
-                id="scrolly-heading"
-                className="mt-2 font-semibold text-text-primary tracking-[-0.025em] leading-[1.12]"
-                style={{ fontSize: 'clamp(1.75rem, 3.2vw, 2.75rem)' }}
-              >
-                From plan to delivery
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-12 gap-8 lg:gap-12 items-center">
-              {/* Progress Rail + Active Step Copy */}
-              <div className="col-span-5 flex gap-6">
-                {/* 5-dot progress indicator */}
-                <div className="flex flex-col items-center gap-3 pt-1" aria-label="Workflow steps">
-                  {SCROLLY_STEPS.map((step, idx) => {
-                    const isActive = idx === activeStep;
-                    return (
-                      <button
-                        key={step.id}
-                        type="button"
-                        onClick={() => setActiveStep(idx)}
-                        aria-label={`Step ${idx + 1}: ${step.title}`}
-                        aria-current={isActive ? 'step' : undefined}
-                        className={`w-2 rounded-full transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
-                          isActive ? 'h-8 bg-primary' : 'h-2.5 bg-border-strong hover:bg-text-muted'
-                        }`}
-                      />
-                    );
-                  })}
-                </div>
-
-                <div className="space-y-4 min-h-[220px]">
-                  <div className="text-xs font-semibold uppercase tracking-[0.06em] text-text-muted">
-                    {currentStep.eyebrow}
-                  </div>
-                  <h3 className="text-2xl font-semibold text-text-primary tracking-tight">
-                    {currentStep.title}
-                  </h3>
-                  <p className="text-base text-text-secondary leading-relaxed">
-                    {currentStep.description}
-                  </p>
-                  {currentStep.ctaLabel && (
-                    <div className="pt-2">
-                      <Link
-                        to="/register"
-                        className="inline-flex items-center gap-2 text-sm font-semibold text-primary-text hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded"
-                      >
-                        <span>{currentStep.ctaLabel}</span>
-                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                      </Link>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Single Product Preview Panel */}
-              <div className="col-span-7">
-                <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-sm">
-                  <ActivePreview />
-                </div>
-              </div>
-            </div>
-          </div>
+      <div className="max-w-[1200px] mx-auto px-6">
+        <div className="max-w-2xl mb-10 lg:mb-14">
+          <h2 className="text-[28px] leading-[34px] tracking-[-0.5px] lg:text-[40px] lg:leading-[48px] lg:tracking-[-1.0px] font-bold text-text-primary text-balance">
+            From plan to <span className="font-light">delivery</span>
+          </h2>
+          <p className="text-[16px] leading-[26px] font-normal text-text-secondary mt-3">
+            Every project moves through a structured sequence with clear ownership at each stage.
+          </p>
         </div>
-      ) : (
-        /* Unpinned stacked layout for mobile (<768px) or reduced motion */
-        <div className="max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-10 py-20 sm:py-24">
-          <div className="mb-12 max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-primary">
-              Workflow
-            </p>
-            <h2
-              id="scrolly-heading"
-              className="mt-2 font-semibold text-text-primary tracking-[-0.025em] leading-[1.12]"
-              style={{ fontSize: 'clamp(1.75rem, 3.2vw, 2.75rem)' }}
-            >
-              From plan to delivery
-            </h2>
-          </div>
 
-          <div className="space-y-10">
-            {SCROLLY_STEPS.map((step, idx) => {
-              const Preview = STEP_PREVIEWS[idx];
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          {/* Left Column: 5 Steps with Thin Progress Line */}
+          <div className="lg:col-span-5 relative pl-6 border-l border-border space-y-4 sm:space-y-6">
+            {STORY_STEPS.map((step, index) => {
+              const isActive = index === activeStep;
               return (
-                <article
+                <button
                   key={step.id}
-                  className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-2xs space-y-5"
+                  type="button"
+                  onClick={() => setActiveStep(index)}
+                  aria-current={isActive ? 'step' : undefined}
+                  className="w-full text-left relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl cursor-pointer"
                 >
-                  <div className="space-y-2">
-                    <div className="text-xs font-semibold uppercase tracking-[0.06em] text-text-muted">
-                      {step.eyebrow}
+                  <span
+                    className={`absolute -left-[25px] w-2.5 h-2.5 rounded-full transition-colors ${
+                      isActive
+                        ? 'top-3 bg-primary ring-4 ring-primary-tint'
+                        : 'top-5 bg-border-strong group-hover:bg-primary'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <div
+                    className={`p-4 rounded-xl border transition-colors ${
+                      isActive
+                        ? 'bg-primary-tint border-primary'
+                        : 'bg-surface border-border hover:bg-surface-muted'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`text-[12px] leading-[16px] font-medium tabular-nums ${
+                          isActive ? 'text-primary-text' : 'text-text-muted'
+                        }`}
+                      >
+                        {step.number}
+                      </span>
+                      <h3 className="text-[18px] leading-[26px] tracking-[-0.2px] font-semibold text-text-primary">
+                        {step.title}
+                      </h3>
                     </div>
-                    <h3 className="text-xl font-semibold text-text-primary">{step.title}</h3>
-                    <p className="text-sm sm:text-base text-text-secondary leading-relaxed">
+                    <p className="text-[14px] leading-[22px] font-normal text-text-secondary mt-1">
                       {step.description}
                     </p>
-                    {step.ctaLabel && (
-                      <div className="pt-1">
-                        <Link
-                          to="/register"
-                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-text hover:underline"
-                        >
-                          <span>{step.ctaLabel}</span>
-                          <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                        </Link>
-                      </div>
-                    )}
                   </div>
-                  <div className="rounded-xl border border-border bg-surface-muted/40 p-4">
-                    <Preview />
-                  </div>
-                </article>
+                </button>
               );
             })}
           </div>
+
+          {/* Right Column: Product Preview Panel */}
+          <div className="lg:col-span-7">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span className="text-[12px] leading-[16px] font-medium text-text-muted">
+                {currentStep.caption}
+              </span>
+              <span className="text-[12px] leading-[16px] font-medium text-text-muted px-2.5 py-0.5 rounded-full bg-surface-muted border border-border">
+                {shouldPin ? 'Scroll-linked workflow' : 'Interactive workflow'}
+              </span>
+            </div>
+
+            <ScrollyStepPreview stepIndex={activeStep} reducedMotion={reducedMotion} />
+          </div>
         </div>
-      )}
+      </div>
     </section>
   );
 }

@@ -1,51 +1,27 @@
 // client/src/components/Landing/FinalCta.jsx
-import React, { useRef } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-import { useSplitText } from '../../hooks/useSplitText';
 
-export default function FinalCta({ reducedMotion = false }) {
-  const headingRef = useRef(null);
-  const headingText = 'Bring structured visibility to every project.';
-
-  useSplitText(headingRef, {
-    text: headingText,
-    reducedMotion,
-    stagger: 0.015,
-    duration: 0.7,
-    delay: 0,
-    triggerOnScroll: true
-  });
-
+export default function FinalCta() {
   return (
-    <section
-      aria-labelledby="final-cta-heading"
-      className="bg-surface py-24 lg:py-32 border-b border-border"
-    >
-      <div className="max-w-[900px] mx-auto px-5 sm:px-8 lg:px-10 text-center space-y-6">
-        <h2
-          id="final-cta-heading"
-          ref={headingRef}
-          className="font-semibold text-text-primary tracking-[-0.03em] leading-[1.1]"
-          style={{ fontSize: 'clamp(2rem, 4vw, 3.25rem)' }}
-        >
-          {headingText}
+    <section id="cta" className="bg-surface py-16 lg:py-[120px]">
+      <div className="max-w-3xl mx-auto px-6 text-center">
+        <h2 className="text-[30px] leading-[36px] tracking-[-0.6px] lg:text-[56px] lg:leading-[62px] lg:tracking-[-1.6px] font-bold text-text-primary text-balance">
+          Bring <span className="font-light">structure</span> to your team&apos;s work.
         </h2>
-        <p className="text-base sm:text-lg text-text-secondary max-w-xl mx-auto leading-relaxed">
-          Start with a dedicated company workspace, invite your team, and manage execution with
-          role-based accountability.
+        <p className="text-[18px] leading-[28px] font-normal text-text-secondary mt-5 max-w-xl mx-auto">
+          Set up your company workspace and establish clear visibility across projects, daily progress, and access control.
         </p>
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-3 sm:gap-4 mt-8">
           <Link
             to="/register"
-            className="min-h-[44px] inline-flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary-hover text-white font-semibold text-sm rounded-xl shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 min-h-[44px] rounded-lg bg-primary hover:bg-primary-hover text-white text-[14px] leading-[20px] font-medium shrink-0 whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
-            <span>Get started</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            Get started
           </Link>
           <Link
             to="/login"
-            className="min-h-[44px] inline-flex items-center justify-center px-5 py-3 bg-surface hover:bg-surface-muted text-text-primary border border-border font-semibold text-sm rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 min-h-[44px] rounded-lg bg-surface hover:bg-surface-muted text-text-primary border border-border text-[14px] leading-[20px] font-medium shrink-0 whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             Sign in
           </Link>
