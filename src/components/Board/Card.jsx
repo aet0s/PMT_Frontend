@@ -395,8 +395,21 @@ export default function Card({
             </div>
           )}
 
+          {/* Date Row (Start / Due / End) on its own clean single-line row */}
+          {hasAnyDateBadge && (
+            <div className="flex items-center">
+              <div
+                title={dateBadgeTitle}
+                className={`kanban-card-date inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10.5px] font-semibold whitespace-nowrap max-w-full truncate ${dateBadgeToneClass}`}
+              >
+                <Calendar className="w-3 h-3 shrink-0" />
+                <span className="truncate tabular-nums">{dateBadgeText}</span>
+              </div>
+            </div>
+          )}
+
           {/* Card Footer: Assignee Avatars on Left, Metadata Counters on Right */}
-          <div className="kanban-card-footer flex items-center justify-between pt-1 border-t border-border/40 text-text-secondary text-xs">
+          <div className="kanban-card-footer flex items-center justify-between gap-2 pt-2 border-t border-border/40 text-text-secondary text-xs">
             {/* Assignee / Member Avatars (Pure circular with custom hover popup matching sidebar) */}
             <div className="kanban-card-assignees flex items-center gap-1.5 shrink-0">
               {((card.assigners && card.assigners.length > 0) || (card.members && card.members.length > 0)) ? (
@@ -451,19 +464,8 @@ export default function Card({
               )}
             </div>
 
-            {/* Metadata Icons: Comments, Attachments, Checklists, Due Date */}
-            <div className="flex items-center gap-2.5 text-xs text-text-muted font-medium">
-              {/* Date badge (Start date, Due date & End date) */}
-              {hasAnyDateBadge && (
-                <div
-                  title={dateBadgeTitle}
-                  className={`kanban-card-date flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold ${dateBadgeToneClass}`}
-                >
-                  <Calendar className="w-3.5 h-3.5" />
-                  <span>{dateBadgeText}</span>
-                </div>
-              )}
-
+            {/* Metadata Icons: Comments, Attachments, Checklists */}
+            <div className="flex items-center gap-2.5 text-xs text-text-muted font-medium shrink-0">
               {/* Checklist progress */}
               {totalItems > 0 && (
                 <div
