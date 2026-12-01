@@ -15,7 +15,8 @@ import {
   MoreHorizontal,
   Copy,
   Archive,
-  Trash2
+  Trash2,
+  Crosshair
 } from 'lucide-react';
 import { usePermissions } from '../../context/PermissionContext';
 import { useAuth } from '../../hooks/useAuth';
@@ -34,23 +35,39 @@ export default function Card({
   isOverlay = false,
   isHighlighted = false,
   isRemoteDragging = false,
-  focusMode = false
+  focusMode = false,
+  focusTargetUserId = null,
+  onFocusEmployee = null
 }) {
   const { hasPermission } = usePermissions();
   const { user } = useAuth();
   const currentUserId = user?.id ? Number(user.id) : null;
+  const effectiveFocusId = focusTargetUserId ? Number(focusTargetUserId) : currentUserId;
   const isAssignee = Boolean(
-    currentUserId &&
-    (card?.members || []).some((m) => Number(m.id || m.user_id) === currentUserId)
+    effectiveFocusId &&
+    (card?.members || []).some((m) => Number(m.id || m.user_id) === effectiveFocusId)
   );
   const isAssigner = Boolean(
-    currentUserId && (
-      (card?.assigners || []).some((a) => Number(a.id || a.user_id) === currentUserId) ||
-      (card?.created_by && Number(card.created_by) === currentUserId) ||
-      (card?.creator_id && Number(card.creator_id) === currentUserId)
+    effectiveFocusId && (
+      (card?.assigners || []).some((a) => Number(a.id || a.user_id) === effectiveFocusId) ||
+      (card?.created_by && Number(card.created_by) === effectiveFocusId) ||
+      (card?.creator_id && Number(card.creator_id) === effectiveFocusId)
     )
   );
   const isMyCard = isAssignee || isAssigner;
+
+  const focusCandidates = React.useMemo(() => {
+    if (!onFocusEmployee) return [];
+    const map = new Map();
+    const add = (p) => {
+      const pid = Number(p?.id || p?.user_id);
+      if (!pid || map.has(pid)) return;
+      map.set(pid, { id: pid, name: p.name || p.email || `User #${pid}` });
+    };
+    (card?.members || []).forEach(add);
+    (card?.assigners || []).forEach(add);
+    return Array.from(map.values());
+  }, [onFocusEmployee, card?.members, card?.assigners]);
 
   const { userRole } = usePermissions();
   const userRank = Number(userRole?.rank || user?.rank || 30);
@@ -60,7 +77,7 @@ export default function Card({
   const canDeleteCard = hasPermission('task.delete') || (hasPermission('task.delete_own') && isCardCreator);
   const canCopyCard = hasPermission('task.duplicate') || hasPermission('task.create');
   const canArchiveCard = (hasPermission('task.archive') || hasPermission('task.edit')) && (isTopLevel || isCardCreator);
-  const hasAnyCardActions = (onCopyCard && canCopyCard) || (onUpdateCard && canArchiveCard) || (onDeleteCard && canDeleteCard);
+  const hasAnyCardActions = (onCopyCard && canCopyCard) || (onUpdateCard && canArchiveCard) || (onDeleteCard && canDeleteCard) || focusCandidates.length > 0;
   const statusConfig = getListStatusConfig(getCardDefaultStatus(card, listName));
 
   const [memberTooltip, setMemberTooltip] = useState(null);
@@ -314,6 +331,24 @@ export default function Card({
                     </button>
                   }
                 >
+                  {focusCandidates.map((emp) => {
+                    const isCurrentlyFocused = focusMode && Number(focusTargetUserId) === Number(emp.id);
+                    return (
+                      <MenuItem
+                        key={`focus-${emp.id}`}
+                        icon={<Crosshair className="w-4 h-4 text-primary" />}
+                        onClick={(e) => {
+                          e?.stopPropagation?.();
+                          onFocusEmployee(isCurrentlyFocused ? null : emp.id);
+                        }}
+                      >
+                        {isCurrentlyFocused ? `Exit Focus (${emp.name})` : `Focus: ${emp.name}`}
+                      </MenuItem>
+                    );
+                  })}
+                  {focusCandidates.length > 0 && ((onCopyCard && canCopyCard) || (onUpdateCard && canArchiveCard) || (onDeleteCard && canDeleteCard)) && (
+                    <MenuDivider />
+                  )}
                   {onCopyCard && canCopyCard && (
                     <MenuItem
                       icon={<Copy className="w-4 h-4 text-primary" />}

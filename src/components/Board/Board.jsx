@@ -27,6 +27,7 @@ import { PALETTES, getBoardBgClass } from '../../lib/palettes';
 import { useBoardSocket } from '../../hooks/useBoardSocket';
 import { useSocket } from '../../context/SocketProvider';
 import { usePermissions } from '../../context/PermissionContext';
+import { isOwnerRoleOrUser } from '../../utils/permissionUtils';
 import { useAuth } from '../../hooks/useAuth';
 import useDisplayPreferences from '../../hooks/useDisplayPreferences';
 import { matchesCardFilter } from '../../lib/filterCards';
@@ -60,8 +61,20 @@ import {
   Filter,
   Tag,
   Users,
-  CheckCircle2
+  CheckCircle2,
+  Crosshair
 } from 'lucide-react';
+
+const isUserCard = (card, uid) => {
+  if (!uid) return false;
+  const numUid = Number(uid);
+  const isAssignee = (card?.members || []).some((m) => Number(m.id || m.user_id) === numUid);
+  const isAssigner =
+    (card?.assigners || []).some((a) => Number(a.id || a.user_id) === numUid) ||
+    (card?.created_by && Number(card.created_by) === numUid) ||
+    (card?.creator_id && Number(card.creator_id) === numUid);
+  return isAssignee || isAssigner;
+};
 
 export default function Board({
   board,
@@ -155,11 +168,50 @@ export default function Board({
       setUserPref('focus_my_cards', next);
       setSearchParams((sp) => {
         const n = new URLSearchParams(sp);
-        if (next) n.set('focus', 'me');
-        else n.delete('focus');
+        if (next) {
+          n.set('focus', 'me');
+          n.delete('focusUser');
+        } else {
+          n.delete('focus');
+        }
         return n;
       });
       return next;
+    });
+  };
+
+  // Admin Employee Card Focus Mode (persisted via ?focusUser=<id>)
+  const rawFocusUser = searchParams.get('focusUser');
+  const focusedEmployeeId = rawFocusUser && !isNaN(Number(rawFocusUser)) ? Number(rawFocusUser) : null;
+  const [isEmployeeFocusMenuOpen, setIsEmployeeFocusMenuOpen] = useState(false);
+  const employeeFocusMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (!isEmployeeFocusMenuOpen) return;
+    const handleOutside = (e) => {
+      if (employeeFocusMenuRef.current && !employeeFocusMenuRef.current.contains(e.target)) {
+        setIsEmployeeFocusMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [isEmployeeFocusMenuOpen]);
+
+  const setFocusedEmployee = (empId) => {
+    setIsEmployeeFocusMenuOpen(false);
+    if (empId && isFocusMyCards) {
+      setIsFocusMyCards(false);
+      setUserPref('focus_my_cards', false);
+    }
+    setSearchParams((sp) => {
+      const n = new URLSearchParams(sp);
+      if (empId) {
+        n.set('focusUser', String(empId));
+        n.delete('focus');
+      } else {
+        n.delete('focusUser');
+      }
+      return n;
     });
   };
 
@@ -555,6 +607,55 @@ export default function Board({
   const userRank = Number(userRole?.rank || 30);
   const roleName = String(userRole?.name || '').toLowerCase();
   const isTopLevel = userRank >= 50 || ['owner', 'admin', 'project manager', 'team lead'].includes(roleName);
+  const isAdminFocusAllowed =
+    isOwnerRoleOrUser(userRole, user) ||
+    userRank >= 80 ||
+    ['owner', 'super admin', 'admin'].includes(roleName);
+  const effectiveFocusUserId = isAdminFocusAllowed ? focusedEmployeeId : null;
+
+  const employeeFocusOptions = useMemo(() => {
+    const map = new Map();
+    const addPerson = (p) => {
+      const pid = Number(p?.id || p?.user_id);
+      if (!pid || map.has(pid)) return;
+      map.set(pid, {
+        id: pid,
+        name: p.name || p.email || `User #${pid}`,
+        email: p.email || '',
+        avatar_url: p.avatar_url || p.avatar || null,
+        taskCount: 0
+      });
+    };
+
+    (board?.members || []).forEach(addPerson);
+    (board?.lists || []).forEach((list) => {
+      (list.cards || []).forEach((c) => {
+        (c.members || []).forEach(addPerson);
+        (c.assigners || []).forEach(addPerson);
+      });
+    });
+
+    (board?.lists || []).forEach((list) => {
+      (list.cards || []).forEach((c) => {
+        for (const [pid, entry] of map.entries()) {
+          if (isUserCard(c, pid)) {
+            entry.taskCount += 1;
+          }
+        }
+      });
+    });
+
+    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }, [board?.members, board?.lists]);
+
+  const focusedEmployeeObj = useMemo(() => {
+    if (!effectiveFocusUserId) return null;
+    return employeeFocusOptions.find((e) => Number(e.id) === Number(effectiveFocusUserId)) || {
+      id: effectiveFocusUserId,
+      name: `Employee #${effectiveFocusUserId}`,
+      taskCount: 0
+    };
+  }, [effectiveFocusUserId, employeeFocusOptions]);
   const canEditBoard = hasPermission('project.edit_settings');
   const canDeleteBoard = hasPermission('project.delete');
   const canArchiveBoard = hasPermission('project.archive') || canEditBoard;
@@ -612,18 +713,8 @@ export default function Board({
   if (!board) return null;
 
   // Filter cards logic using shared filter helper
-  const isUserCard = (card, uid) => {
-    if (!uid) return false;
-    const numUid = Number(uid);
-    const isAssignee = (card?.members || []).some((m) => Number(m.id || m.user_id) === numUid);
-    const isAssigner =
-      (card?.assigners || []).some((a) => Number(a.id || a.user_id) === numUid) ||
-      (card?.created_by && Number(card.created_by) === numUid) ||
-      (card?.creator_id && Number(card.creator_id) === numUid);
-    return isAssignee || isAssigner;
-  };
-
   const filterCard = (card) => {
+    if (effectiveFocusUserId && !isUserCard(card, effectiveFocusUserId)) return false;
     if (isFocusMyCards && !isUserCard(card, user?.id)) return false;
     return matchesCardFilter(card, {
       searchQuery,
@@ -1273,6 +1364,80 @@ export default function Board({
                   )}
                 </button>
 
+                {/* Admin: Employee Card Focus Selector */}
+                {isAdminFocusAllowed && (
+                  <div ref={employeeFocusMenuRef} className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setIsEmployeeFocusMenuOpen((v) => !v)}
+                      aria-expanded={isEmployeeFocusMenuOpen}
+                      aria-label="Focus on an employee's cards"
+                      title="Focus on an individual employee's cards on the board"
+                      className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold transition-all cursor-pointer min-h-[36px] shadow-2xs border whitespace-nowrap ${
+                        effectiveFocusUserId
+                          ? 'bg-primary text-white border-primary shadow-xs ring-2 ring-primary/30'
+                          : 'bg-surface hover:bg-surface-hover border-border/80 text-text-primary hover:border-primary/50'
+                      }`}
+                    >
+                      <Crosshair className={`w-3.5 h-3.5 ${effectiveFocusUserId ? 'text-white' : 'text-primary'}`} />
+                      <span>
+                        {focusedEmployeeObj ? `Focus: ${focusedEmployeeObj.name.split(' ')[0]}` : 'Focus Employee'}
+                      </span>
+                      <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isEmployeeFocusMenuOpen ? 'rotate-180' : ''}`} />
+                    </button>
+
+                    {isEmployeeFocusMenuOpen && (
+                      <div className="absolute right-0 mt-2 w-64 bg-surface border border-border rounded-2xl shadow-xl py-1.5 z-50">
+                        <div className="px-3 py-1.5 border-b border-border/70 flex items-center justify-between">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
+                            Focus Employee Cards
+                          </span>
+                          {effectiveFocusUserId && (
+                            <button
+                              type="button"
+                              onClick={() => setFocusedEmployee(null)}
+                              className="text-[11px] font-semibold text-danger hover:underline cursor-pointer"
+                            >
+                              Exit Focus
+                            </button>
+                          )}
+                        </div>
+                        <div className="max-h-64 overflow-y-auto py-1">
+                          {employeeFocusOptions.length === 0 ? (
+                            <p className="px-3 py-3 text-xs text-text-muted text-center italic">
+                              No board members found
+                            </p>
+                          ) : (
+                            employeeFocusOptions.map((emp) => {
+                              const isSelected = Number(effectiveFocusUserId) === Number(emp.id);
+                              return (
+                                <button
+                                  key={emp.id}
+                                  type="button"
+                                  onClick={() => setFocusedEmployee(isSelected ? null : emp.id)}
+                                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                                    isSelected
+                                      ? 'bg-primary-tint text-primary font-bold'
+                                      : 'hover:bg-surface-muted text-text-primary'
+                                  }`}
+                                >
+                                  <span className="flex items-center gap-2 min-w-0">
+                                    <Avatar name={emp.name} src={emp.avatar_url} size="xs" className="shrink-0" />
+                                    <span className="truncate">{emp.name}</span>
+                                  </span>
+                                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-surface-muted text-text-secondary shrink-0">
+                                    {emp.taskCount}
+                                  </span>
+                                </button>
+                              );
+                            })
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {/* Hide / Show Completed Quick Toggle */}
                 <button
                   type="button"
@@ -1567,6 +1732,30 @@ export default function Board({
               </div>
             </div>
 
+            {/* Active Employee Focus Mode Banner */}
+            {effectiveFocusUserId && focusedEmployeeObj && (
+              <div className="mb-3 px-3.5 py-2 rounded-xl bg-primary-tint/60 border border-primary/30 flex items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0 text-xs">
+                  <Crosshair className="w-4 h-4 text-primary shrink-0" />
+                  <Avatar name={focusedEmployeeObj.name} src={focusedEmployeeObj.avatar_url} size="xs" className="shrink-0" />
+                  <span className="font-semibold text-text-primary truncate">
+                    Focus Mode: <span className="text-primary font-bold">{focusedEmployeeObj.name}</span>
+                  </span>
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface border border-border text-text-secondary whitespace-nowrap">
+                    {focusedEmployeeObj.taskCount} {focusedEmployeeObj.taskCount === 1 ? 'card' : 'cards'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFocusedEmployee(null)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface hover:bg-surface-hover border border-border text-xs font-bold text-text-primary hover:text-danger transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-2xs"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>Exit Focus Mode</span>
+                </button>
+              </div>
+            )}
+
             {/* Kanban Columns Container with Smooth Horizontal Mouse Scroll */}
             <div
               ref={boardScrollRef}
@@ -1621,7 +1810,9 @@ export default function Board({
                           highlightedCardId={isReducedMotion ? null : highlightedCardId}
                           remoteDraggedCardIds={remoteDraggedCardIds}
                           isRemoteDragging={remoteDraggedListIds.has(list.id)}
-                          focusMode={isFocusMyCards}
+                          focusMode={Boolean(effectiveFocusUserId || isFocusMyCards)}
+                          focusTargetUserId={effectiveFocusUserId || (isFocusMyCards ? user?.id : null)}
+                          onFocusEmployee={isAdminFocusAllowed ? setFocusedEmployee : null}
                         />
                       ));
                     })()}

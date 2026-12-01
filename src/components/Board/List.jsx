@@ -25,7 +25,9 @@ export default function List({
   remoteDraggedCardIds = new Set(),
   isRemoteDragging = false,
   taskNumberMap,
-  focusMode = false
+  focusMode = false,
+  focusTargetUserId = null,
+  onFocusEmployee = null
 }) {
   const { reducedMotion: isReducedMotion } = useDisplayPreferences();
 
@@ -365,6 +367,8 @@ export default function List({
               isHighlighted={highlightedCardId === card.id}
               isRemoteDragging={remoteDraggedCardIds.has(card.id)}
               focusMode={focusMode}
+              focusTargetUserId={focusTargetUserId}
+              onFocusEmployee={onFocusEmployee}
             />
           ))}
         </SortableContext>
