@@ -47,8 +47,8 @@ export function useSplitText(ref, enabled = true) {
           gsap.from(split.words, {
             yPercent: 105,
             opacity: 0,
-            duration: 0.72,
-            stagger: 0.025,
+            duration: 0.52,
+            stagger: 0.015,
             ease: 'expo.out',
             clearProps: 'transform,opacity',
           });

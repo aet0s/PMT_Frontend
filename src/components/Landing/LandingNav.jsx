@@ -52,7 +52,7 @@ export default function LandingNav({ onNavigateSection, reducedMotion }) {
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b transition-colors duration-200 ${
+      className={`fixed top-0 left-0 right-0 z-50 border-b transition-colors duration-200 ${
         scrolled
           ? 'bg-landing-wash-blue border-primary/15 landing-shadow-soft'
           : 'bg-surface border-border'

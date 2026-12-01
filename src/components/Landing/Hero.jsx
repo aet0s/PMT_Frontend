@@ -48,7 +48,7 @@ export default function Hero({ reducedMotion }) {
   return (
     <section
       ref={sectionRef}
-      className="relative bg-surface pt-10 pb-0 lg:pt-16 overflow-hidden min-h-[calc(100svh-72px)] flex flex-col justify-between"
+      className="relative bg-surface py-12 lg:py-20 overflow-hidden min-h-[calc(100svh-72px)] flex flex-col justify-center"
     >
       {/* Subtle dot-grid texture with edge fade */}
       <div className="absolute inset-0 landing-dot-grid pointer-events-none" aria-hidden="true" />
@@ -118,8 +118,8 @@ export default function Hero({ reducedMotion }) {
             </div>
           </div>
 
-          {/* Right Column: Richer 3D Scene + Aurora Glow + Floating UI Fragments */}
-          <div className="lg:col-span-6 relative min-h-[400px] sm:min-h-[480px] flex items-center justify-center landing-hero-glow rounded-3xl">
+          {/* Right Column: Richer 3D Scene of Real PMT Cards (no faded coloured background) */}
+          <div className="lg:col-span-6 relative min-h-[420px] sm:min-h-[500px] flex items-center justify-center">
             <HeroPoster hiddenForWebGL={sceneReady} />
 
             {mountScene && webglCapable && (
@@ -132,31 +132,38 @@ export default function Hero({ reducedMotion }) {
               </Suspense>
             )}
 
-            {/* Floating UI Fragment 1: Task Card */}
-            <div className="absolute top-6 left-2 sm:left-6 bg-surface border border-primary/20 rounded-2xl p-4 landing-shadow-float w-60 z-20 pointer-events-none">
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-[12px] leading-[16px] font-semibold px-2.5 py-0.5 rounded-full bg-primary-tint text-primary-text">
-                  Infrastructure
+            {/* Floating Real PMT Card 1 */}
+            <div className="absolute top-6 left-2 sm:left-4 bg-surface border border-border rounded-2xl p-4 landing-shadow-float w-64 z-20 pointer-events-none">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="text-[12px] leading-[16px] font-semibold text-text-muted tabular-nums">
+                  TASK #14
                 </span>
-                <span className="text-[12px] leading-[16px] font-medium text-text-muted tabular-nums">
-                  TF-204
+                <span className="text-[12px] leading-[16px] font-semibold px-2.5 py-0.5 rounded-full bg-primary-tint text-primary-text">
+                  In Progress
                 </span>
               </div>
               <p className="text-[14px] leading-[20px] font-semibold text-text-primary">API gateway migration</p>
-              <p className="text-[12px] leading-[16px] font-medium text-text-muted mt-1 tabular-nums">Due Dec 14</p>
+              <div className="mt-2.5 flex items-center justify-between gap-2">
+                <span className="text-[12px] leading-[16px] font-medium px-2 py-0.5 rounded-md bg-success-tint text-success-text tabular-nums">
+                  4/4 checklist
+                </span>
+                <span className="w-6 h-6 rounded-full bg-primary text-white text-[11px] font-semibold flex items-center justify-center">
+                  SP
+                </span>
+              </div>
             </div>
 
-            {/* Floating UI Fragment 2: Blocked Status Chip */}
-            <div className="hidden sm:inline-flex absolute top-1/2 -translate-y-4 right-0 sm:right-3 bg-surface border border-danger/25 rounded-full px-3.5 py-2 landing-shadow-float items-center gap-2 z-20 pointer-events-none">
+            {/* Floating Real PMT Card 2: Daily Tracker Status */}
+            <div className="hidden sm:inline-flex absolute top-1/2 -translate-y-4 right-0 sm:right-2 bg-surface border border-border rounded-full px-3.5 py-2 landing-shadow-float items-center gap-2 z-20 pointer-events-none">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-danger-tint text-danger-text">
                 <span className="w-1.5 h-1.5 rounded-full bg-danger" aria-hidden="true" />
-                <span className="text-[12px] leading-[16px] font-semibold">Blocked</span>
+                <span className="text-[12px] leading-[16px] font-semibold">Blocked / Needs help</span>
               </span>
-              <span className="text-[12px] leading-[16px] font-medium text-text-secondary">Needs sign-off</span>
+              <span className="text-[12px] leading-[16px] font-medium text-text-secondary">TASK #19</span>
             </div>
 
-            {/* Floating UI Fragment 3: Avatar Stack */}
-            <div className="absolute bottom-6 sm:bottom-8 left-4 sm:left-10 bg-surface border border-primary/20 rounded-2xl px-4 py-2.5 landing-shadow-float flex items-center gap-3 z-20 pointer-events-none">
+            {/* Floating Real PMT Card 3: Board Members */}
+            <div className="absolute bottom-6 sm:bottom-8 left-4 sm:left-8 bg-surface border border-border rounded-2xl px-4 py-2.5 landing-shadow-float flex items-center gap-3 z-20 pointer-events-none">
               <div className="flex -space-x-1.5" aria-hidden="true">
                 <span className="w-7 h-7 rounded-full bg-primary text-white border-2 border-surface flex items-center justify-center text-[11px] font-semibold">
                   AK
@@ -168,31 +175,8 @@ export default function Hero({ reducedMotion }) {
                   SP
                 </span>
               </div>
-              <span className="text-[12px] leading-[16px] font-semibold text-text-primary">Delivery team active</span>
+              <span className="text-[12px] leading-[16px] font-semibold text-text-primary">Sprint 44 · 13 Members</span>
             </div>
-          </div>
-        </div>
-
-        {/* Below-the-fold product window peek */}
-        <div className="mt-6 lg:mt-8 pt-2">
-          <div className="rounded-t-2xl border border-b-0 border-primary/20 bg-landing-wash-blue px-5 py-2.5 flex items-center justify-between gap-4 landing-shadow-soft">
-            <div className="flex items-center gap-2" aria-hidden="true">
-              <span className="w-2.5 h-2.5 rounded-full bg-danger/70" />
-              <span className="w-2.5 h-2.5 rounded-full bg-warning/70" />
-              <span className="w-2.5 h-2.5 rounded-full bg-success/70" />
-            </div>
-            <div className="px-4 py-1 rounded-lg bg-surface border border-border text-[12px] font-medium text-text-secondary truncate">
-              pmtmgmt.solarman.in/w/engineering/q4-roadmap
-            </div>
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-tint text-success-text text-[12px] font-semibold shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true" />
-              Live workspace
-            </span>
-          </div>
-          <div className="hidden sm:grid grid-cols-3 gap-3 bg-surface border-x border-primary/20 px-5 pt-3 pb-2">
-            <div className="rounded-t-lg bg-landing-wash-blue/70 border border-b-0 border-primary/15 px-3 py-1.5 text-[12px] font-semibold text-primary-text">To Do · 3</div>
-            <div className="rounded-t-lg bg-landing-wash-indigo/70 border border-b-0 border-landing-indigo/15 px-3 py-1.5 text-[12px] font-semibold text-landing-indigo">In Progress · 2</div>
-            <div className="rounded-t-lg bg-landing-wash-mint/70 border border-b-0 border-success/15 px-3 py-1.5 text-[12px] font-semibold text-success-text">Done · 4</div>
           </div>
         </div>
       </div>

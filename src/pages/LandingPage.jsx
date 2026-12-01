@@ -4,7 +4,6 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useLenis } from '../hooks/useLenis';
 import LandingNav from '../components/Landing/LandingNav';
 import Hero from '../components/Landing/Hero';
-import CapabilityStrip from '../components/Landing/CapabilityStrip';
 import Scrollytelling from '../components/Landing/Scrollytelling';
 import BentoGrid from '../components/Landing/BentoGrid';
 import RolesSection from '../components/Landing/RolesSection';
@@ -36,9 +35,8 @@ export default function LandingPage() {
 
       <LandingNav onNavigateSection={handleNavigateSection} reducedMotion={reducedMotion} />
 
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className="flex-1 pt-[72px]">
         <Hero reducedMotion={reducedMotion} onNavigateSection={handleNavigateSection} />
-        <CapabilityStrip />
         <Scrollytelling reducedMotion={reducedMotion} />
         <BentoGrid reducedMotion={reducedMotion} />
         <RolesSection />
