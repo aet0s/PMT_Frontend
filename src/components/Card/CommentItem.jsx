@@ -5,6 +5,7 @@ import { formatRelativeTime, formatDate } from '../../lib/dateFormat';
 import {
   CornerDownRight,
   Trash2,
+  Pencil,
   ChevronDown,
   ChevronUp
 } from 'lucide-react';
@@ -148,12 +149,66 @@ export default function CommentItem({
   // Profile preview modal state
   const [previewUser, setPreviewUser] = useState(null);
 
+  // 15-minute edit window state (auto-expires in real time)
+  const EDIT_WINDOW_MS = 15 * 60 * 1000;
+  const createdMs = new Date(comment.created_at).getTime();
+  const [isWithinEditWindow, setIsWithinEditWindow] = useState(() =>
+    Number.isFinite(createdMs) && Date.now() - createdMs < EDIT_WINDOW_MS
+  );
+  const [isEditing, setIsEditing] = useState(false);
+  const [editBody, setEditBody] = useState(comment.body || '');
+  const [editError, setEditError] = useState(null);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+
+  useEffect(() => {
+    if (!Number.isFinite(createdMs)) {
+      setIsWithinEditWindow(false);
+      return;
+    }
+    const remaining = EDIT_WINDOW_MS - (Date.now() - createdMs);
+    if (remaining <= 0) {
+      setIsWithinEditWindow(false);
+      setIsEditing(false);
+      return;
+    }
+    setIsWithinEditWindow(true);
+    const timer = setTimeout(() => {
+      setIsWithinEditWindow(false);
+      setIsEditing(false);
+    }, remaining);
+    return () => clearTimeout(timer);
+  }, [createdMs, EDIT_WINDOW_MS]);
+
   // Permissions check
+  const isDeleted = Boolean(comment.is_deleted);
   const isAuthor = user && Number(comment.user_id) === Number(user.id);
   const canCreate = hasPermission('comment.create');
+  const canEdit = !isDeleted && isAuthor && hasPermission('comment.edit_own') && isWithinEditWindow && Boolean(onEditComment);
   const canDeleteOwn = hasPermission('comment.delete_own');
   const canDeleteAny = hasPermission('comment.delete_any');
-  const canDelete = canDeleteAny || (isAuthor && canDeleteOwn);
+  const canDelete = !isDeleted && (canDeleteAny || (isAuthor && canDeleteOwn));
+
+  const wasEdited = Boolean(
+    !isDeleted &&
+    comment.updated_at &&
+    comment.created_at &&
+    new Date(comment.updated_at).getTime() - new Date(comment.created_at).getTime() > 1000
+  );
+
+  const handleSaveEdit = async (e) => {
+    e.preventDefault();
+    if (!editBody.trim() || isSavingEdit) return;
+    setIsSavingEdit(true);
+    setEditError(null);
+    try {
+      await onEditComment(comment.id, { body: editBody.trim() });
+      setIsEditing(false);
+    } catch (err) {
+      setEditError(err?.message || 'Could not update comment');
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
 
   const isHighlighted = highlightCommentId && Number(highlightCommentId) === Number(comment.id);
 
@@ -176,89 +231,159 @@ export default function CommentItem({
     >
       <div className="flex items-start gap-2.5">
         {/* User Avatar */}
-        <button
-          type="button"
-          onClick={() => setPreviewUser({ id: comment.user_id, name: comment.author_name, avatar_url: comment.author_avatar })}
-          className="shrink-0 mt-0.5 cursor-pointer focus:outline-none"
-          title={comment.author_name}
-        >
-          <Avatar
-            name={comment.author_name}
-            src={comment.author_avatar || comment.avatar_url}
-            size={isReply ? 'xs' : 'sm'}
-            className="ring-1 ring-border/50"
-          />
-        </button>
+        {isDeleted ? (
+          <div className="w-7 h-7 rounded-full bg-surface-muted border border-border flex items-center justify-center shrink-0 mt-0.5 text-[10px] text-text-muted">
+            —
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setPreviewUser({ id: comment.user_id, name: comment.author_name, avatar_url: comment.author_avatar })}
+            className="shrink-0 mt-0.5 cursor-pointer focus:outline-none"
+            title={comment.author_name}
+          >
+            <Avatar
+              name={comment.author_name}
+              src={comment.author_avatar || comment.avatar_url}
+              size={isReply ? 'xs' : 'sm'}
+              className="ring-1 ring-border/50"
+            />
+          </button>
+        )}
 
         {/* Comment Content Area */}
         <div className="flex-1 min-w-0">
           {/* Header Row: Author Name, Reply Target, Timestamp, Actions */}
           <div className="flex items-center justify-between text-xs mb-1">
             <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-              <span
-                onClick={() => setPreviewUser({ id: comment.user_id, name: comment.author_name, avatar_url: comment.author_avatar })}
-                className="font-bold text-text-primary hover:text-primary transition-colors cursor-pointer truncate max-w-[140px]"
-              >
-                {comment.author_name || 'Team member'}
-              </span>
+              {isDeleted ? (
+                <span className="italic text-text-muted">Comment deleted</span>
+              ) : (
+                <>
+                  <span
+                    onClick={() => setPreviewUser({ id: comment.user_id, name: comment.author_name, avatar_url: comment.author_avatar })}
+                    className="font-bold text-text-primary hover:text-primary transition-colors cursor-pointer truncate max-w-[140px]"
+                  >
+                    {comment.author_name || 'Team member'}
+                  </span>
 
-              {/* Replying-to Badge for nested replies */}
-              {comment.parent_author_name && (
-                <span className="text-[11px] text-text-muted flex items-center gap-1">
-                  <span className="opacity-60">replying to</span>
-                  <span className="font-semibold text-text-secondary">@{comment.parent_author_name}</span>
-                </span>
-              )}
+                  {/* Replying-to Badge for nested replies */}
+                  {comment.parent_author_name && (
+                    <span className="text-[11px] text-text-muted flex items-center gap-1">
+                      <span className="opacity-60">replying to</span>
+                      <span className="font-semibold text-text-secondary">@{comment.parent_author_name}</span>
+                    </span>
+                  )}
 
-              {/* Timestamp */}
-              <span
-                title={formatDate(comment.created_at)}
-                className="text-[10px] text-text-muted cursor-help"
-              >
-                {formatRelativeTime(comment.created_at)}
-              </span>
+                  {/* Timestamp */}
+                  <span
+                    title={formatDate(comment.created_at)}
+                    className="text-[10px] text-text-muted cursor-help"
+                  >
+                    {formatRelativeTime(comment.created_at)}
+                  </span>
 
-              {/* Edited indicator */}
-              {comment.updated_at && (
-                <span className="text-[10px] text-text-muted italic">(edited)</span>
+                  {/* Edited indicator */}
+                  {wasEdited && (
+                    <span className="text-[10px] text-text-muted italic">(edited)</span>
+                  )}
+                </>
               )}
             </div>
 
-            {/* Delete Action for authorized users */}
-            {canDelete && (
-              <button
-                type="button"
-                onClick={() => onDeleteComment(comment.id)}
-                className="opacity-0 group-hover:opacity-100 p-1 text-text-muted hover:text-danger-text rounded hover:bg-danger-tint/30 transition-all cursor-pointer"
-                title="Delete comment"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
+            {/* Edit & Delete Actions */}
+            {(canEdit || canDelete) && (
+              <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
+                {canEdit && !isEditing && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditBody(comment.body || '');
+                      setEditError(null);
+                      setIsEditing(true);
+                    }}
+                    className="p-1 text-text-muted hover:text-primary rounded hover:bg-primary-tint/40 transition-all cursor-pointer"
+                    title="Edit comment (available for 15 minutes)"
+                    aria-label="Edit comment"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
+                )}
+                {canDelete && (
+                  <button
+                    type="button"
+                    onClick={() => onDeleteComment(comment.id)}
+                    className="p-1 text-text-muted hover:text-danger-text rounded hover:bg-danger-tint/30 transition-all cursor-pointer"
+                    title="Delete comment"
+                    aria-label="Delete comment"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
             )}
           </div>
 
-          {/* Comment Body */}
-          <div className="flex items-start justify-between gap-2 min-w-0">
-            <CommentBodyRenderer
-              text={comment.body}
-              mentions={comment.mentions || []}
-              boardMembers={boardMembers || []}
-              onMentionClick={(target) => setPreviewUser(target)}
-            />
-          </div>
+          {/* Comment Body or Inline Edit Form */}
+          {!isDeleted && (
+            isEditing ? (
+              <form onSubmit={handleSaveEdit} className="space-y-2 mt-1">
+                <textarea
+                  value={editBody}
+                  onChange={(e) => setEditBody(e.target.value)}
+                  rows={2}
+                  autoFocus
+                  className="w-full px-2.5 py-1.5 text-xs bg-surface border border-border-focus rounded-lg text-text-primary focus:outline-none resize-y"
+                />
+                {editError && (
+                  <p className="text-[11px] text-danger">{editError}</p>
+                )}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="submit"
+                    disabled={isSavingEdit || !editBody.trim()}
+                    className="px-2.5 py-1 text-[11px] font-semibold bg-primary text-white rounded-md hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
+                  >
+                    {isSavingEdit ? 'Saving...' : 'Save'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsEditing(false);
+                      setEditError(null);
+                    }}
+                    className="px-2.5 py-1 text-[11px] font-medium text-text-secondary hover:text-text-primary bg-surface-muted rounded-md cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="flex items-start justify-between gap-2 min-w-0">
+                <CommentBodyRenderer
+                  text={comment.body}
+                  mentions={comment.mentions || []}
+                  boardMembers={boardMembers || []}
+                  onMentionClick={(target) => setPreviewUser(target)}
+                />
+              </div>
+            )
+          )}
 
           {/* Action Row: Reply */}
-          <div className="flex items-center gap-3 mt-1 text-[11px] text-text-muted">
-            {canCreate && (
-              <button
-                type="button"
-                onClick={() => onReply && onReply(comment)}
-                className="font-semibold text-text-muted hover:text-text-primary transition-colors cursor-pointer"
-              >
-                Reply
-              </button>
-            )}
-          </div>
+          {!isDeleted && !isEditing && (
+            <div className="flex items-center gap-3 mt-1 text-[11px] text-text-muted">
+              {canCreate && (
+                <button
+                  type="button"
+                  onClick={() => onReply && onReply(comment)}
+                  className="font-semibold text-text-muted hover:text-text-primary transition-colors cursor-pointer"
+                >
+                  Reply
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Collapsible Nested Replies Thread (for root comments) */}
           {!isReply && hasReplies && (

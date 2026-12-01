@@ -201,35 +201,44 @@ export default function ThreadedCommentList({
         const isRoot = prevComments.some((root) => Number(root.id) === commentId);
         if (isRoot) {
           const deletedRoot = prevComments.find((root) => Number(root.id) === commentId);
-          const deletedSubCount = 1 + (deletedRoot?.replies?.length || 0);
+          const hasReplies = Boolean(deletedRoot?.replies && deletedRoot.replies.length > 0);
           setTotalCount((prev) => {
-            const next = Math.max(0, prev - deletedSubCount);
+            const next = Math.max(0, prev - 1);
             if (onCommentCountChangeRef.current) {
               onCommentCountChangeRef.current(next, currentCardId);
             }
             return next;
           });
+          if (hasReplies || data.softDeleted) {
+            return prevComments.map((root) =>
+              Number(root.id) === commentId
+                ? { ...root, is_deleted: true, body: '', author_name: null, author_avatar: null, mentions: [] }
+                : root
+            );
+          }
           return prevComments.filter((root) => Number(root.id) !== commentId);
         }
 
-        return prevComments.map((root) => {
-          if (root.replies && root.replies.some((r) => Number(r.id) === commentId)) {
-            const nextReplies = root.replies.filter((r) => Number(r.id) !== commentId);
-            setTotalCount((prev) => {
-              const next = Math.max(0, prev - 1);
-              if (onCommentCountChangeRef.current) {
-                onCommentCountChangeRef.current(next, currentCardId);
-              }
-              return next;
-            });
-            return {
-              ...root,
-              reply_count: Math.max(0, (root.reply_count || 1) - 1),
-              replies: nextReplies
-            };
-          }
-          return root;
-        });
+        return prevComments
+          .map((root) => {
+            if (root.replies && root.replies.some((r) => Number(r.id) === commentId)) {
+              const nextReplies = root.replies.filter((r) => Number(r.id) !== commentId);
+              setTotalCount((prev) => {
+                const next = Math.max(0, prev - 1);
+                if (onCommentCountChangeRef.current) {
+                  onCommentCountChangeRef.current(next, currentCardId);
+                }
+                return next;
+              });
+              return {
+                ...root,
+                reply_count: Math.max(0, (root.reply_count || 1) - 1),
+                replies: nextReplies
+              };
+            }
+            return root;
+          })
+          .filter((root) => !(root.is_deleted && (!root.replies || root.replies.length === 0)));
       });
     };
 
@@ -342,24 +351,33 @@ export default function ThreadedCommentList({
       const isRoot = prevComments.some((root) => Number(root.id) === Number(commentId));
       if (isRoot) {
         const deletedRoot = prevComments.find((root) => Number(root.id) === Number(commentId));
-        const deletedSubCount = 1 + (deletedRoot?.replies?.length || 0);
-        setTotalCount((prev) => Math.max(0, prev - deletedSubCount));
+        const hasReplies = Boolean(deletedRoot?.replies && deletedRoot.replies.length > 0);
+        setTotalCount((prev) => Math.max(0, prev - 1));
+        if (hasReplies) {
+          return prevComments.map((root) =>
+            Number(root.id) === Number(commentId)
+              ? { ...root, is_deleted: true, body: '', author_name: null, author_avatar: null, mentions: [] }
+              : root
+          );
+        }
         return prevComments.filter((root) => Number(root.id) !== Number(commentId));
       }
 
       // Otherwise it's a nested reply
-      return prevComments.map((root) => {
-        if (root.replies && root.replies.some((r) => Number(r.id) === Number(commentId))) {
-          const nextReplies = root.replies.filter((r) => Number(r.id) !== Number(commentId));
-          setTotalCount((prev) => Math.max(0, prev - 1));
-          return {
-            ...root,
-            reply_count: Math.max(0, (root.reply_count || 1) - 1),
-            replies: nextReplies
-          };
-        }
-        return root;
-      });
+      return prevComments
+        .map((root) => {
+          if (root.replies && root.replies.some((r) => Number(r.id) === Number(commentId))) {
+            const nextReplies = root.replies.filter((r) => Number(r.id) !== Number(commentId));
+            setTotalCount((prev) => Math.max(0, prev - 1));
+            return {
+              ...root,
+              reply_count: Math.max(0, (root.reply_count || 1) - 1),
+              replies: nextReplies
+            };
+          }
+          return root;
+        })
+        .filter((root) => !(root.is_deleted && (!root.replies || root.replies.length === 0)));
     });
 
     if (onCommentDeleted) {
