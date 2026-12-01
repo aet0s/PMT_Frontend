@@ -1,4 +1,6 @@
 // client/src/hooks/useLenis.js
+// Manages Lenis smooth scrolling synchronized with GSAP ScrollTrigger on the landing route only.
+// Cleans up ticker callbacks, ScrollTrigger listeners, and Lenis instance completely on unmount.
 import { useEffect, useRef, useCallback } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
@@ -6,27 +8,20 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/**
- * Initializes Lenis smooth scrolling synchronized to the GSAP ticker on the landing route only.
- * Completely destroyed on unmount or when `disabled` (reduced motion) is true.
- */
-export function useLenis({ disabled = false } = {}) {
+export function useLenis(enabled = true) {
   const lenisRef = useRef(null);
 
   useEffect(() => {
-    if (disabled || typeof window === 'undefined') {
-      if (lenisRef.current) {
-        lenisRef.current.destroy();
-        lenisRef.current = null;
-      }
+    if (!enabled || typeof window === 'undefined') {
       return undefined;
     }
 
     const lenis = new Lenis({
       autoRaf: false,
-      duration: 1.05,
+      duration: 1.1,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      touchMultiplier: 1.5
+      touchMultiplier: 1.5,
     });
 
     lenisRef.current = lenis;
@@ -35,15 +30,15 @@ export function useLenis({ disabled = false } = {}) {
     const onScroll = () => ScrollTrigger.update();
     lenis.on('scroll', onScroll);
 
-    const onTick = (time) => {
+    const tick = (time) => {
       lenis.raf(time * 1000);
     };
 
-    gsap.ticker.add(onTick);
+    gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
     return () => {
-      gsap.ticker.remove(onTick);
+      gsap.ticker.remove(tick);
       lenis.off('scroll', onScroll);
       lenis.destroy();
       if (lenisRef.current === lenis) {
@@ -53,34 +48,20 @@ export function useLenis({ disabled = false } = {}) {
         delete window.__taskflowLenis;
       }
     };
-  }, [disabled]);
+  }, [enabled]);
 
-  const scrollTo = useCallback(
-    (target, options = {}) => {
-      const offset = options.offset ?? -72;
-      if (lenisRef.current && !disabled) {
-        lenisRef.current.scrollTo(target, { offset, ...options });
-        return;
+  const scrollTo = useCallback((target, options = { offset: -72 }) => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(target, options);
+      return;
+    }
+    if (typeof target === 'string' && typeof document !== 'undefined') {
+      const el = document.querySelector(target);
+      if (el) {
+        el.scrollIntoView({ behavior: 'auto', block: 'start' });
       }
+    }
+  }, []);
 
-      if (typeof target === 'string') {
-        const el = document.querySelector(target);
-        if (el) {
-          const top = el.getBoundingClientRect().top + window.scrollY + offset;
-          window.scrollTo({
-            top: Math.max(0, top),
-            behavior: disabled ? 'auto' : 'smooth'
-          });
-        }
-      } else if (typeof target === 'number') {
-        window.scrollTo({
-          top: Math.max(0, target),
-          behavior: disabled ? 'auto' : 'smooth'
-        });
-      }
-    },
-    [disabled]
-  );
-
-  return { scrollTo, lenisRef };
+  return { lenisRef, scrollTo };
 }

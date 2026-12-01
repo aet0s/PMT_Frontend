@@ -1,30 +1,32 @@
 // client/src/hooks/useReducedMotion.js
+// Honors BOTH OS prefers-reduced-motion AND the app's taskflow_reduced_motion / html.reduce-motion flag.
 import { useState, useEffect } from 'react';
 
-function readReducedMotionState() {
+export function readReducedMotionPreference() {
   if (typeof window === 'undefined') return false;
   const osReduced =
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let userReduced = false;
+
+  let appFlag = false;
   try {
-    userReduced = localStorage.getItem('taskflow_reduced_motion') === 'true';
+    appFlag = window.localStorage?.getItem('taskflow_reduced_motion') === 'true';
   } catch {
-    userReduced = false;
+    appFlag = false;
   }
-  const classReduced = document.documentElement.classList.contains('reduce-motion');
-  return Boolean(osReduced || userReduced || classReduced);
+
+  const classFlag =
+    typeof document !== 'undefined' &&
+    document.documentElement.classList.contains('reduce-motion');
+
+  return Boolean(osReduced || appFlag || classFlag);
 }
 
-/**
- * Honors both OS `prefers-reduced-motion` and the app's `taskflow_reduced_motion` setting
- * (`html.reduce-motion`).
- */
 export function useReducedMotion() {
-  const [reducedMotion, setReducedMotion] = useState(() => readReducedMotionState());
+  const [reduced, setReduced] = useState(() => readReducedMotionPreference());
 
   useEffect(() => {
-    const sync = () => setReducedMotion(readReducedMotionState());
+    const sync = () => setReduced(readReducedMotionPreference());
     sync();
 
     const mql =
@@ -33,33 +35,35 @@ export function useReducedMotion() {
         : null;
 
     if (mql) {
-      if (mql.addEventListener) {
-        mql.addEventListener('change', sync);
-      } else if (mql.addListener) {
-        mql.addListener(sync);
-      }
+      if (mql.addEventListener) mql.addEventListener('change', sync);
+      else if (mql.addListener) mql.addListener(sync);
     }
 
-    const observer = new MutationObserver(sync);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class']
-    });
+    const onStorage = (e) => {
+      if (!e.key || e.key === 'taskflow_reduced_motion') {
+        sync();
+      }
+    };
+    window.addEventListener('storage', onStorage);
 
-    window.addEventListener('storage', sync);
+    let observer = null;
+    if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
+      observer = new MutationObserver(sync);
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class'],
+      });
+    }
 
     return () => {
       if (mql) {
-        if (mql.removeEventListener) {
-          mql.removeEventListener('change', sync);
-        } else if (mql.removeListener) {
-          mql.removeListener(sync);
-        }
+        if (mql.removeEventListener) mql.removeEventListener('change', sync);
+        else if (mql.removeListener) mql.removeListener(sync);
       }
-      observer.disconnect();
-      window.removeEventListener('storage', sync);
+      window.removeEventListener('storage', onStorage);
+      if (observer) observer.disconnect();
     };
   }, []);
 
-  return reducedMotion;
+  return reduced;
 }

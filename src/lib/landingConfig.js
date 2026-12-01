@@ -1,282 +1,271 @@
 // client/src/lib/landingConfig.js
-// Central configuration and verified product metadata for the TaskFlow landing page.
+// Centralized copy, configuration, and verifiable product claims for the TaskFlow landing page.
+// Owner-confirmed fields (company name, domain, contact email, legal links) are isolated here.
 
-export const LANDING_CONFIG = {
-  productName: 'TaskFlow',
-  tagline: 'Enterprise Project Management',
+export const LANDING_SITE_CONFIG = {
+  brandName: 'TaskFlow',
   domain: 'https://pmtmgmt.solarman.in',
-  // To be confirmed by the owner
+  // To be confirmed by owner before production launch:
   companyName: 'Solarman Engineering Project Pvt. Ltd.',
-  companyAttributionPendingConfirmation: true,
-  copyrightYear: 2026,
-  // Placeholder legal routes (no legal copy invented; omit or link to placeholder)
-  legalLinks: {
-    showPlaceholders: false,
-    privacyPath: null,
-    termsPath: null
-  }
+  contactEmail: 'support@solarman.in',
+  certificationNote: null, // No unverified compliance badges displayed
+  privacyHref: '#security', // Update when dedicated /privacy route is added
+  termsHref: '#security',   // Update when dedicated /terms route is added
 };
 
 export const NAV_LINKS = [
-  { label: 'Product', href: '#product' },
-  { label: 'Features', href: '#features' },
+  { label: 'Product', href: '#scrollytelling' },
+  { label: 'Features', href: '#bento' },
   { label: 'Roles', href: '#roles' },
   { label: 'Security', href: '#security' },
-  { label: 'FAQ', href: '#faq' }
+  { label: 'FAQ', href: '#faq' },
 ];
 
-export const SCROLLY_STEPS = [
+export const CAPABILITY_STRIP_ITEMS = [
+  { id: 'rbac', label: 'Role-based permissions', icon: 'shield-check' },
+  { id: 'audit', label: 'Complete audit trail', icon: 'clipboard-check' },
+  { id: '2fa', label: 'Two-factor authentication', icon: 'smartphone-lock' },
+  { id: 'isolation', label: 'Separate data per company', icon: 'building' },
+];
+
+export const DAILY_TRACKER_STATES = [
+  { key: 'on_track', label: 'On track', count: 14, tone: 'success' },
+  { key: 'blocked', label: 'Blocked / Needs help', count: 2, tone: 'danger' },
+  { key: 'not_updated', label: 'Not updated yet', count: 3, tone: 'warning' },
+  { key: 'on_leave', label: 'On leave', count: 1, tone: 'info' },
+  { key: 'no_tasks', label: 'No tasks', count: 2, tone: 'neutral' },
+];
+
+export const STORY_STEPS = [
   {
     id: 'plan',
-    index: 0,
-    eyebrow: '01 · Boards & Lists',
+    number: '1',
     title: 'Plan on boards',
-    description:
-      'Organize deliverables across structured lists with labels, checklists, due dates, and automatic stage timestamps.',
-    ctaLabel: null
+    description: 'Structure deliverables into clear stages, milestones, and due dates.',
+    caption: 'Step 1: Kanban Board',
   },
   {
-    id: 'collaborate',
-    index: 1,
-    eyebrow: '02 · Collaboration',
+    id: 'assign',
+    number: '2',
     title: 'Assign and collaborate',
-    description:
-      'Assign owners, discuss decisions in threaded comments, mention teammates, and attach project files directly to cards.',
-    ctaLabel: null
+    description: 'Clarify ownership across engineering, QA, and operations leads.',
+    caption: 'Step 2: Card Detail & Thread',
   },
   {
     id: 'track',
-    index: 2,
-    eyebrow: '03 · Daily Execution',
+    number: '3',
     title: 'Track the day',
-    description:
-      'Follow team status in Daily Tracker across five fixed states: On track, Blocked / Needs help, Not updated yet, On leave, and No tasks.',
-    ctaLabel: null
+    description: 'Monitor daily team status and surface blocked work early.',
+    caption: 'Step 3: Daily Team Tracker',
   },
   {
     id: 'control',
-    index: 3,
-    eyebrow: '04 · Governance',
+    number: '4',
     title: 'Stay in control',
-    description:
-      'Enforce role-based permissions across workspaces and boards while recording every change in an immutable audit timeline.',
-    ctaLabel: null
+    description: 'Enforce role permissions and verify every change in the audit log.',
+    caption: 'Step 4: Permissions & Audit Log',
   },
   {
     id: 'report',
-    index: 4,
-    eyebrow: '05 · Visibility',
+    number: '5',
     title: 'Report and decide',
-    description:
-      'Review stage durations, completion velocity, and overdue tasks, then export structured CSV or XLSX reports.',
-    ctaLabel: 'Create a workspace'
-  }
+    description: 'Review completion trends and delivery readiness across departments.',
+    caption: 'Step 5: Delivery Reports',
+  },
 ];
 
-/**
- * Maps a normalized scroll progress [0, 1] to a discrete step index [0, totalSteps - 1].
- */
-export function getScrollStepIndex(progress, totalSteps = SCROLLY_STEPS.length) {
-  if (!Number.isFinite(progress) || totalSteps <= 1) return 0;
-  const clamped = Math.max(0, Math.min(0.9999, progress));
-  return Math.min(totalSteps - 1, Math.floor(clamped * totalSteps));
-}
-
-// Derived directly from server/src/rbac/registry.js SYSTEM_ROLES
-export const SYSTEM_ROLES = [
+export const ROLES_DATA = [
   {
-    id: 'owner',
-    name: 'Owner',
-    rank: 100,
-    editable: false,
-    summary: 'Full administrative control over company data, workspaces, members, security policies, and billing.',
+    key: 'owner',
+    title: 'Owner',
+    shortDesc: 'Full org control',
+    subtitle: 'Holds full administrative and security governance over the company workspace.',
     capabilities: [
-      'Manage company security policies and data exports',
-      'Create, edit, archive, and delete any workspace',
-      'Invite, deactivate, and assign roles to any member',
-      'Create, edit, and delete custom roles',
-      'Access all project boards, audit logs, and executive reports'
-    ]
+      'Configure organization-wide two-factor authentication and session policies.',
+      'Full administrative control over all company workspaces, boards, and members.',
+      'Assign or revoke Admin and Auditor roles across departments.',
+      'Export complete workspace audit trails and compliance archives.',
+    ],
   },
   {
-    id: 'admin',
-    name: 'Admin',
-    rank: 80,
-    editable: true,
-    summary: 'Company-wide administrator with workspace, member, role, and project control, excluding company deletion and billing.',
+    key: 'admin',
+    title: 'Admin',
+    shortDesc: 'Users & security',
+    subtitle: 'Manages user onboarding, role assignments, and workspace security controls.',
     capabilities: [
-      'Configure security policies and manage member 2FA resets',
-      'Create, edit, and archive workspaces',
-      'Invite members, assign roles, and manage custom roles',
-      'Access all boards, audit logs, and exportable reports',
-      'Manage projects, sprints, milestones, and daily check-ins'
-    ]
+      'Invite team members, assign roles, and deactivate departed accounts.',
+      'Inspect and revoke active user sessions across devices.',
+      'Configure project boards, lists, and custom workspace roles.',
+      'Review organization audit logs for operational oversight.',
+    ],
   },
   {
-    id: 'project-manager',
-    name: 'Project Manager',
-    rank: 60,
-    editable: true,
-    summary: 'Leads project execution, board settings, workflows, sprints, and team check-in reviews.',
+    key: 'pm',
+    title: 'Project Manager',
+    shortDesc: 'Delivery & boards',
+    subtitle: 'Manages project boards, milestone schedules, and cross-functional assignments.',
     capabilities: [
-      'Create, configure, archive, and duplicate project boards',
-      'Manage board members and project-level role assignments',
-      'Create, reorder, and configure lists and tasks',
-      'Review daily check-ins and approve leave requests',
-      'View and export project and team reports'
-    ]
+      'Create and configure project kanban boards and workflow columns.',
+      'Assign tasks, set due dates, and update milestone priorities.',
+      'Review daily team tracker updates and resolve flagged blockers.',
+      'Export project delivery reports for leadership review.',
+    ],
   },
   {
-    id: 'team-lead',
-    name: 'Team Lead',
-    rank: 50,
-    editable: true,
-    summary: 'Coordinates day-to-day board execution, list structure, task assignments, and progress reviews.',
+    key: 'lead',
+    title: 'Team Lead',
+    shortDesc: 'Sprint execution',
+    subtitle: 'Coordinates day-to-day execution and unblocks engineering or field teams.',
     capabilities: [
-      'Create, edit, and reorder lists within assigned projects',
-      'Create, edit, move, assign, and complete tasks',
-      'Review daily check-ins and moderate board discussions',
-      'Manage sprints, milestones, epics, and custom fields',
-      'View project and team performance reports'
-    ]
+      'Break down project milestones into assignable tasks.',
+      'Monitor daily tracker states for assigned team members.',
+      'Escalate blocked items and reassign workloads within the team.',
+      'Update task statuses and review completed deliverables.',
+    ],
   },
   {
-    id: 'team-member',
-    name: 'Team Member',
-    rank: 40,
-    editable: true,
-    summary: 'Collaborates on assigned projects, manages tasks, submits daily check-ins, and logs time.',
+    key: 'member',
+    title: 'Team Member',
+    shortDesc: 'Tasks & tracker',
+    subtitle: 'Executes assigned tasks, updates daily status, and maintains personal notes.',
     capabilities: [
-      'Create, edit, move, and complete tasks on shared boards',
-      'Add checklists, comments, and file attachments',
-      'Submit Daily Tracker check-ins and leave requests',
-      'Log personal time entries and maintain private notes',
-      'Manage personal notifications and active sessions'
-    ]
+      'Move assigned tasks across board columns as work progresses.',
+      'Submit daily check-in status (On track, Blocked / Needs help, or On leave).',
+      'Maintain private personal sticky notes for daily planning.',
+      'Receive notifications on task mentions and due-date changes.',
+    ],
   },
   {
-    id: 'viewer',
-    name: 'Viewer',
-    rank: 20,
-    editable: true,
-    summary: 'Read-only access to assigned projects, tasks, discussions, and dashboards.',
+    key: 'viewer',
+    title: 'Viewer',
+    shortDesc: 'Read-only boards',
+    subtitle: 'Provides read-only visibility for stakeholders and senior leadership.',
     capabilities: [
-      'View project boards, lists, cards, and saved views',
-      'Read comments, file attachments, and activity timelines',
-      'Watch tasks and receive relevant notifications',
-      'View project dashboards without modifying board state',
-      'Manage personal notes and active sessions'
-    ]
+      'View project kanban boards, task details, and due dates.',
+      'Monitor delivery progress and completion dashboards.',
+      'Inspect board activity without modifying project records.',
+      'Cannot create, edit, or delete tasks, boards, or settings.',
+    ],
   },
   {
-    id: 'auditor',
-    name: 'Auditor',
-    rank: 15,
-    editable: true,
-    summary: 'Read-only compliance and auditing role across all workspace projects, reports, and audit logs.',
+    key: 'auditor',
+    title: 'Auditor',
+    shortDesc: 'Logs & compliance',
+    subtitle: 'Dedicated compliance role with read-only access to activity and security logs.',
     capabilities: [
-      'Access all workspace projects in read-only mode',
-      'Inspect and export full workspace audit logs',
-      'View and export all project and executive reports',
-      'Review archived items, activity history, and time logs',
-      'Cannot create, edit, or delete operational tasks'
-    ]
+      'Inspect chronological audit logs across all workspace actions.',
+      'Verify two-factor enforcement and active session records.',
+      'Export timestamped audit histories and delivery reports.',
+      'Cannot modify project boards, tasks, or user permissions.',
+    ],
   },
   {
-    id: 'guest',
-    name: 'Guest',
-    rank: 10,
-    editable: true,
-    summary: 'Restricted external collaborator with access limited to explicitly shared boards.',
+    key: 'guest',
+    title: 'Guest',
+    shortDesc: 'Scoped project',
+    subtitle: 'Scoped collaborator access for external vendors or PSU/government reviewers.',
     capabilities: [
-      'View explicitly shared project boards and tasks',
-      'Read and post comments on shared cards',
-      'View attached files and task labels',
-      'Watch shared tasks for status updates',
-      'Cannot view workspace directory or other boards'
-    ]
-  }
+      'View and comment only on explicitly shared project boards.',
+      'Track assigned external deliverables and due dates.',
+      'Cannot view other company projects, team trackers, or directories.',
+      'Subject to the workspace two-factor and session timeout rules.',
+    ],
+  },
 ];
 
-export const SECURITY_CONTROLS = [
+export const SECURITY_ITEMS = [
   {
-    id: 'totp-2fa',
-    title: 'Two-Factor Authentication',
+    id: '2fa',
+    icon: 'smartphone-lock',
+    title: 'Two-factor authentication',
     description:
-      'TOTP authenticator enrollment with QR setup, backup verification, and enforced 2FA login verification.',
-    verifiedIn: 'server/src/routes/auth.js'
+      'Enforce authenticator-based verification across all member and administrator accounts before workspace access is granted.',
   },
   {
-    id: 'session-control',
-    title: 'Active Session Management',
+    id: 'sessions',
+    icon: 'monitor-smartphone',
+    title: 'Session management',
     description:
-      'Track active devices and revoke individual or all sessions from account security settings.',
-    verifiedIn: 'server/src/routes/auth.js'
+      'Inspect active device sessions by location and browser, and revoke individual or organization-wide sessions immediately.',
   },
   {
-    id: 'audit-trail',
-    title: 'Comprehensive Audit Trail',
+    id: 'audit',
+    icon: 'history',
+    title: 'Audit trail',
     description:
-      'Every workspace, role, member, card, and security event is captured with actor, timestamp, and metadata.',
-    verifiedIn: 'server/src/middleware/auditSafetyNet.js'
+      'Every permission change, task transition, and sign-in event is recorded with timestamp and actor identity.',
   },
   {
-    id: 'rbac-matrix',
-    title: 'Granular Role-Based Access',
+    id: 'tenant',
+    icon: 'database',
+    title: 'Separate data per company',
     description:
-      '140 permission keys across 8 system roles plus custom workspace roles evaluated on every API route.',
-    verifiedIn: 'server/src/rbac/registry.js'
+      'Each organization operates within an isolated workspace boundary so projects, notes, and logs never cross tenant lines.',
+  },
+];
+
+export const HOW_IT_WORKS_STEPS = [
+  {
+    step: '1',
+    title: 'Create your company workspace',
+    description:
+      'Provision an isolated environment for your organization and configure security defaults.',
   },
   {
-    id: 'tenant-isolation',
-    title: 'Company Data Isolation',
+    step: '2',
+    title: 'Invite your team and assign roles',
     description:
-      'Tenant-scoped databases and storage paths keep each organization’s workspaces, boards, and files separated.',
-    verifiedIn: 'server/src/db/tenantManager.js'
+      'Add department leads, engineers, and auditors with clear role-based boundaries.',
   },
   {
-    id: 'push-alerts',
-    title: 'Web Push & Live Alerts',
+    step: '3',
+    title: 'Plan and track work',
     description:
-      'Real-time Socket.io board sync and Firebase Cloud Messaging web push notifications with per-device revocation.',
-    verifiedIn: 'server/src/routes/push.js'
+      'Organize deliverables on boards, monitor daily progress, and review audit reports.',
   },
-  {
-    id: 'export-controls',
-    title: 'Permission-Gated Exports',
-    description:
-      'Report and audit log exports require explicit export permissions and are logged in the audit trail.',
-    verifiedIn: 'server/src/routes/auditEventsController.js'
-  }
 ];
 
 export const FAQ_ITEMS = [
   {
-    q: 'How does TaskFlow isolate data between companies?',
-    a: 'Each organization operates inside its own tenant boundary with tenant-scoped storage and database isolation, ensuring workspaces, boards, files, and audit logs remain separated across companies.'
+    id: 'faq-data-isolation',
+    question: 'How is company data separated in TaskFlow?',
+    answer:
+      'Every organization operates within its own isolated workspace. Boards, tasks, personal notes, and audit logs are strictly scoped to the company boundary and are never shared across tenants.',
   },
   {
-    q: 'Can we create custom roles beyond the eight system roles?',
-    a: 'Yes. In addition to Owner, Admin, Project Manager, Team Lead, Team Member, Viewer, Auditor, and Guest, workspace administrators with role permissions can create and edit custom roles using the permission matrix.'
+    id: 'faq-contractors',
+    question: 'Can we restrict what external contractors or auditors see?',
+    answer:
+      'Yes. The Guest role limits access to explicitly assigned project boards, while the Auditor role provides read-only visibility into compliance records and audit logs without edit permissions.',
   },
   {
-    q: 'How does the Daily Tracker categorize team status?',
-    a: 'Daily Tracker organizes team execution into five fixed states: On track, Blocked / Needs help, Not updated yet, On leave, and No tasks assigned, giving leads immediate visibility without manual spreadsheets.'
+    id: 'faq-2fa',
+    question: 'Is two-factor authentication mandatory for all users?',
+    answer:
+      'Workspace Owners and Admins can enforce two-factor authentication organization-wide or configure security policies from the security settings panel.',
   },
   {
-    q: 'What happens when a card moves directly from To Do to Done?',
-    a: 'Direct moves remain frictionless. TaskFlow preserves timeline accuracy by automatically backfilling skipped intermediate stage timestamps while keeping backward-move resets intact.'
+    id: 'faq-tracker',
+    question: 'How does the Daily Tracker differ from kanban boards?',
+    answer:
+      'Kanban boards track deliverables over the lifecycle of a project. The Daily Tracker gives delivery managers a single daily summary of who is on track, blocked, not updated yet, on leave, or has no tasks.',
   },
   {
-    q: 'Does TaskFlow support two-factor authentication and session revocation?',
-    a: 'Yes. Users can enable TOTP two-factor authentication, view active sessions, and revoke individual or all other sessions directly from their account settings.'
+    id: 'faq-notes',
+    question: 'Are personal notes visible to managers or administrators?',
+    answer:
+      'No. Personal notes are private to the individual user account and are intended for personal reminders and meeting preparation.',
   },
   {
-    q: 'How are real-time updates and notifications delivered?',
-    a: 'Board updates, card movements, comments, and sidebar task counts synchronize over Socket.io in real time, complemented by in-app notification badges, sound alerts, and optional Web Push notifications.'
+    id: 'faq-audit',
+    question: 'What events are captured in the audit log?',
+    answer:
+      'The audit log records user invitations, role changes, security policy updates, board creation or archival, task status transitions, and session revocations.',
   },
-  {
-    q: 'Can we export project reports and audit logs?',
-    a: 'Yes. Users with report or audit export permissions can export structured CSV or XLSX reports and audit timelines for compliance and management review.'
-  }
 ];
+
+export function mapProgressToStep(progress, totalSteps = STORY_STEPS.length) {
+  if (!Number.isFinite(progress) || totalSteps <= 1) return 0;
+  const clamped = Math.max(0, Math.min(0.9999, progress));
+  return Math.min(totalSteps - 1, Math.floor(clamped * totalSteps));
+}

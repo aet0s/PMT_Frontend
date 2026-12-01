@@ -17,9 +17,7 @@ export function AuthProvider({ children }) {
         try {
           const data = await getMe();
           setUser(data.user);
-          try {
-            localStorage.setItem('taskflow_has_session', '1');
-          } catch {}
+          try { localStorage.setItem('taskflow_has_session', '1'); } catch {}
           setLoading(false);
           return;
         } catch (err) {
@@ -30,10 +28,8 @@ export function AuthProvider({ children }) {
             continue;
           }
           // Real 401 or unrecoverable error
+          try { localStorage.removeItem('taskflow_has_session'); } catch {}
           setUser(null);
-          try {
-            localStorage.removeItem('taskflow_has_session');
-          } catch {}
           break;
         }
       }
@@ -43,15 +39,10 @@ export function AuthProvider({ children }) {
 
     const handleLogoutSync = () => {
       if (typeof window !== 'undefined') {
-        try {
-          localStorage.removeItem('taskflow_has_session');
-        } catch {}
       }
       setUser(null);
       const publicPaths = ['/login', '/register', '/invite', '/forgot-password', '/reset-password'];
-      const isPublicPage =
-        typeof window !== 'undefined' &&
-        (window.location.pathname === '/' || publicPaths.some((p) => window.location.pathname.startsWith(p)));
+      const isPublicPage = typeof window !== 'undefined' && (window.location.pathname === '/' || publicPaths.some((p) => window.location.pathname.startsWith(p)));
       if (!isPublicPage && typeof window !== 'undefined' && window.location.pathname !== '/login') {
         window.location.href = '/login';
       }
@@ -88,9 +79,7 @@ export function AuthProvider({ children }) {
       const data = await login(email, password, tenant_slug);
       if (data.user) {
         setUser(data.user);
-        try {
-          localStorage.setItem('taskflow_has_session', '1');
-        } catch {}
+        try { localStorage.setItem('taskflow_has_session', '1'); } catch {}
       }
       return data;
     } catch (err) {
@@ -105,9 +94,7 @@ export function AuthProvider({ children }) {
       const data = await verifyLogin2Fa(tempToken, code);
       if (data.user) {
         setUser(data.user);
-        try {
-          localStorage.setItem('taskflow_has_session', '1');
-        } catch {}
+        try { localStorage.setItem('taskflow_has_session', '1'); } catch {}
       }
       return data;
     } catch (err) {
@@ -127,9 +114,7 @@ export function AuthProvider({ children }) {
         localStorage.setItem('activeBoardId', data.initial_board_id);
       }
       setUser(data.user);
-      try {
-        localStorage.setItem('taskflow_has_session', '1');
-      } catch {}
+      try { localStorage.setItem('taskflow_has_session', '1'); } catch {}
       return { ...data.user, initial_workspace_id: data.initial_workspace_id, initial_board_id: data.initial_board_id };
     } catch (err) {
       setError(err.message || 'Registration failed');
@@ -163,10 +148,8 @@ export function AuthProvider({ children }) {
       if (user?.tenant_id) {
         clearTenantStorage(user.tenant_id);
       }
-      try {
-        localStorage.removeItem('taskflow_has_session');
-      } catch {}
       localStorage.setItem('pm_auth_logout', Date.now().toString());
+      try { localStorage.removeItem('taskflow_has_session'); } catch {}
       if (typeof BroadcastChannel !== 'undefined') {
         try {
           const bc = new BroadcastChannel('pm_auth_sync');

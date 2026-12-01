@@ -923,53 +923,49 @@ html.reduce-motion [id^="card-"]:hover,
 }
 
 /* -------------------------------------------------------------------------- */
-/* Landing Page Utilities (Light-only, Token-Derived)                         */
+/* Landing Page Utilities (strictly token-backed, no hexes or blur filters) */
 /* -------------------------------------------------------------------------- */
-.landing-grid-bg {
-  background-image:
-    linear-gradient(to right, var(--color-border) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
-  background-size: 48px 48px;
+.landing-shadow-soft {
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
 }
 
-.landing-bento-spotlight {
+.landing-shadow-float {
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.07), 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.landing-hero-glow {
+  background: radial-gradient(circle at 60% 45%, var(--color-primary-tint) 0%, transparent 72%);
+}
+
+.landing-spotlight-tile {
   position: relative;
+  overflow: hidden;
 }
 
-.landing-bento-spotlight::before {
-  content: "";
+.landing-spotlight-glow {
+  pointer-events: none;
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 220ms ease;
   background: radial-gradient(
-    360px circle at var(--mx, 50%) var(--my, 50%),
-    color-mix(in srgb, var(--color-primary-tint) 90%, transparent),
-    transparent 70%
+    320px circle at var(--mx, 68%) var(--my, 38%),
+    var(--color-primary-tint),
+    rgba(37, 99, 235, 0.04) 45%,
+    transparent 75%
   );
-}
-
-.landing-bento-spotlight:hover::before,
-.landing-bento-spotlight:focus-within::before {
-  opacity: 1;
+  transition: opacity 200ms ease-out;
 }
 
 .landing-weight-shift {
-  font-variation-settings: "wght" 350;
-  transition: font-variation-settings 650ms cubic-bezier(0.16, 1, 0.3, 1);
+  font-variation-settings: "wght" 300;
+  transition: font-variation-settings 240ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.landing-weight-shift[data-settled="true"],
-.landing-weight-shift:hover {
+.landing-weight-shift:hover,
+.landing-weight-shift:focus-visible {
   font-variation-settings: "wght" 700;
 }
 
 html.reduce-motion .landing-weight-shift,
-@media (prefers-reduced-motion: reduce) {
-  .landing-weight-shift {
-    font-variation-settings: "wght" 700;
-    transition: none;
-  }
+:root.reduce-motion .landing-weight-shift {
+  transition: none !important;
 }

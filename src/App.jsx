@@ -107,13 +107,15 @@ function PublicAuthRoute({ children }) {
   return children;
 }
 
-// Root route: guests see LandingPage immediately when no session hint exists; signed-in users go to their workspace
-function HomeRoute() {
+// Root route: guests see the public landing page; signed-in users redirect to workspace
+function RootLandingRoute() {
   const { user, loading } = useAuth();
   let hasSessionHint = false;
   try {
-    hasSessionHint = localStorage.getItem('taskflow_has_session') === '1';
-  } catch {}
+    hasSessionHint = typeof localStorage !== 'undefined' && localStorage.getItem('taskflow_has_session') === '1';
+  } catch {
+    hasSessionHint = false;
+  }
 
   if (user) {
     return <RootRedirect />;
@@ -327,7 +329,7 @@ const router = createBrowserRouter([
         : []),
       {
         path: '/',
-        element: <HomeRoute />
+        element: <RootLandingRoute />
       },
       {
         path: '/account',
