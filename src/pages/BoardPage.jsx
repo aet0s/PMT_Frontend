@@ -1570,7 +1570,21 @@ export default function BoardPage() {
     );
 
     try {
-      await updateCard(cardId, { list_id: targetListId, position: newPosition, is_complete: isTargetDone });
+      const updatedRes = await updateCard(cardId, { list_id: targetListId, position: newPosition, is_complete: isTargetDone });
+      if (updatedRes?.card) {
+        const serverCard = updatedRes.card;
+        setBoardData((prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            lists: (prev.lists || []).map((l) => ({
+              ...l,
+              cards: (l.cards || []).map((c) => (c.id === cardId ? { ...c, ...serverCard } : c))
+            }))
+          };
+        });
+        setSelectedCard((prev) => (prev && prev.id === cardId ? { ...prev, ...serverCard } : prev));
+      }
     } catch (err) {
       const isCompletionNoteErr =
         err?.code === 'ONE_LINE_RESULT_REQUIRED' ||

@@ -2,9 +2,12 @@
 // Hook for component-level RBAC queries.
 
 import { usePermissions } from '../context/PermissionContext';
+import { useAuth } from './useAuth';
+import { isOwnerRoleOrUser } from '../utils/permissionUtils';
 
 export function usePermission(permissionKey, projectId = null) {
   const { hasPermission, loading, userRole, permissions } = usePermissions();
+  const { user: authUser } = useAuth();
 
   const allowed = hasPermission(permissionKey, projectId);
 
@@ -13,7 +16,7 @@ export function usePermission(permissionKey, projectId = null) {
     loading,
     userRole,
     permissions,
-    isOwner: userRole?.name === 'Owner' || userRole?.name === 'Super Admin'
+    isOwner: isOwnerRoleOrUser(userRole, authUser)
   };
 }
 

@@ -12,6 +12,29 @@ for (const [oldKey, newKey] of Object.entries(aliases)) {
   reverseAliases[newKey].push(oldKey);
 }
 
+const OWNER_ROLE_NAMES = new Set(['super admin', 'owner', 'company owner']);
+
+/**
+ * Returns true if the given role object/string or authenticated user represents
+ * a workspace/company Owner or Super Admin who holds unrestricted access.
+ */
+export function isOwnerRoleOrUser(userRole, authUser = null) {
+  const roleName = (typeof userRole === 'string' ? userRole : userRole?.name)?.toLowerCase().trim();
+  if (roleName && OWNER_ROLE_NAMES.has(roleName)) return true;
+  if (userRole && typeof userRole === 'object') {
+    if (Number(userRole.rank) >= 100) return true;
+    if (userRole.is_owner || userRole.is_company_owner) return true;
+  }
+
+  if (authUser && typeof authUser === 'object') {
+    if (authUser.is_company_owner || authUser.is_owner) return true;
+    const authRole = String(authUser.role || '').toLowerCase().trim();
+    if (authRole && OWNER_ROLE_NAMES.has(authRole)) return true;
+  }
+
+  return false;
+}
+
 /**
  * Pure evaluation of whether a user role and permissions set holds a requested permission key.
  * 
@@ -19,14 +42,14 @@ for (const [oldKey, newKey] of Object.entries(aliases)) {
  * @param {string[]} userPermissions - List of active permission keys
  * @param {string} permissionKey - The permission key to evaluate
  * @param {number|string|null} [projectId] - Optional project / board ID for scoped evaluation
+ * @param {object|null} [authUser] - Optional authenticated user object for company-owner fallback
  * @returns {boolean}
  */
-export function hasPermissionPure(userRole, userPermissions = [], permissionKey, projectId = null) {
+export function hasPermissionPure(userRole, userPermissions = [], permissionKey, projectId = null, authUser = null) {
   if (!permissionKey) return false;
-  const roleName = (typeof userRole === 'string' ? userRole : userRole?.name)?.toLowerCase();
-  
+
   // Super Admin / Owner has all permissions
-  if (roleName === 'super admin' || roleName === 'owner') return true;
+  if (isOwnerRoleOrUser(userRole, authUser)) return true;
 
 
   const perms = Array.isArray(userPermissions) ? userPermissions : [];

@@ -1,7 +1,7 @@
 import { getApiUrl, getFileUrl, API_BASE_URL, SOCKET_URL } from './config.js';
 import { updateServerTime } from '../lib/dateFormat.js';
 import { generateMutationId } from '../lib/mutationTracker.js';
-import { encryptRequestPayload } from './crypto.js';
+import { encryptRequestPayload, clearCachedPublicKey } from './crypto.js';
 import { mapUrlToOperation } from './operationMapper.js';
 
 // Single-flight refresh coordination within tab and across tabs
@@ -434,6 +434,11 @@ async function handleApiResponse(response, url, options, isRetry) {
   }
 
   if (!response.ok) {
+    if (response.status === 400 && data?.error?.code === 'KEY_UNWRAP_FAILED' && !isRetry) {
+      clearCachedPublicKey();
+      return apiFetch(url, options, true);
+    }
+
     const isAuthRoute = url.includes('/api/auth/login') ||
       url.includes('/api/auth/refresh') ||
       url.includes('/api/auth/register') ||

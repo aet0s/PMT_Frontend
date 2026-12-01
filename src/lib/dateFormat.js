@@ -105,6 +105,30 @@ export function formatShortDate(date) {
 }
 
 /**
+ * Compact date + time for card badges: "1 Dec, 01:13 PM" in IST
+ */
+export function formatShortDateTime(date) {
+  const d = parseSafeDate(date);
+  if (!d) return '';
+  const datePart = formatShortDate(d);
+  try {
+    const formatter = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
+    const parts = formatter.formatToParts(d);
+    const m = {};
+    parts.forEach((p) => { m[p.type] = p.value; });
+    const period = (m.dayPeriod || '').toUpperCase();
+    return `${datePart}, ${m.hour}:${m.minute} ${period}`.trim();
+  } catch {
+    return format(d, 'd MMM, hh:mm a');
+  }
+}
+
+/**
  * Format date for input datetime-local fields: YYYY-MM-DDTHH:mm in IST
  */
 export function formatDateForInput(date) {

@@ -15,7 +15,7 @@ import CopyCardModal from './CopyCardModal';
 import DatePicker from '../shared/DatePicker';
 import LabelPill from '../shared/LabelPill';
 import Avatar from '../shared/Avatar';
-import { formatShortDate, getServerNow } from '../../lib/dateFormat';
+import { formatShortDateTime, formatDate, getServerNow } from '../../lib/dateFormat';
 import { CalendarRange, Calendar, ShieldAlert, CheckCircle2, ExternalLink } from 'lucide-react';
 import QuickCheckinModal from '../DailyTracker/QuickCheckinModal';
 import TaskCompletionModal from './TaskCompletionModal';
@@ -250,36 +250,74 @@ export default function CardDetailModal({
           <div className={`flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 lg:border-r border-border min-h-0 ${
             mobileTab === 'details' ? 'block' : 'hidden lg:block'
           }`}>
-            {/* Date Badges — shown above title if dates are set */}
-            {(card.start_date || card.due_date) && (() => {
+            {/* Compact Top Dates Bar — Start, Due, and all 4 Stage Dates in single-line pills */}
+            {(() => {
               const now = getServerNow();
               const due = card.due_date ? new Date(card.due_date) : null;
               const isOverdue = due && due < now && !card.is_complete;
               const isDueSoon = due && due - now < 24 * 60 * 60 * 1000 && due >= now && !card.is_complete;
+              const currentList = (boardLists || []).find((l) => Number(l.id) === Number(card.list_id));
+              const currentListName = String(currentList?.name || card.list_name || '').trim().toLowerCase();
+              const isCurrentlyTodo = ['to do', 'todo', 'to-do', 'backlog'].includes(currentListName);
+              const todoDate = card.todo_at || (isCurrentlyTodo ? card.created_at : null);
+
+              const stageItems = [
+                { key: 'todo', label: 'To Do', val: todoDate, dot: 'var(--color-status-todo, #64748b)' },
+                { key: 'in_progress', label: 'In Progress', val: card.in_progress_at, dot: 'var(--color-status-in-progress, #3b82f6)' },
+                { key: 'review', label: 'Review', val: card.review_at, dot: 'var(--color-status-review, #f59e0b)' },
+                { key: 'done', label: 'Done', val: card.completed_at, dot: 'var(--color-status-done, #10b981)', isDone: true }
+              ];
+
               return (
-                <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center gap-1.5 flex-wrap">
                   {card.start_date && (
-                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-surface-muted text-text-primary border border-border">
-                      <CalendarRange className="w-3.5 h-3.5 text-primary" />
-                      <span className="text-[11px] text-text-muted font-medium">Start</span>
-                      <span>{formatShortDate(card.start_date)}</span>
+                    <div
+                      title={`Start: ${formatDate(card.start_date)}`}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-surface-muted text-text-primary border border-border whitespace-nowrap"
+                    >
+                      <CalendarRange className="w-3 h-3 text-primary shrink-0" />
+                      <span className="text-text-muted">Start</span>
+                      <span className="font-semibold tabular-nums">{formatShortDateTime(card.start_date)}</span>
                     </div>
                   )}
                   {card.due_date && (
-                    <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold border ${
-                      card.is_complete
-                        ? 'bg-success-tint text-success-text border-success/40'
-                        : isOverdue
-                        ? 'bg-danger-tint text-danger-text border-danger/40'
-                        : isDueSoon
-                        ? 'bg-warning-tint text-warning-text border-warning/40'
-                        : 'bg-surface-muted text-text-primary border-border'
-                    }`}>
-                      <Calendar className="w-3.5 h-3.5" />
-                      <span className="text-[11px] font-medium opacity-70">Due</span>
-                      <span>{formatShortDate(card.due_date)}</span>
+                    <div
+                      title={`Due: ${formatDate(card.due_date)}`}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium border whitespace-nowrap ${
+                        card.is_complete
+                          ? 'bg-success-tint text-success-text border-success/40'
+                          : isOverdue
+                          ? 'bg-danger-tint text-danger-text border-danger/40'
+                          : isDueSoon
+                          ? 'bg-warning-tint text-warning-text border-warning/40'
+                          : 'bg-surface-muted text-text-primary border-border'
+                      }`}
+                    >
+                      <Calendar className="w-3 h-3 shrink-0" />
+                      <span className="opacity-75">Due</span>
+                      <span className="font-semibold tabular-nums">{formatShortDateTime(card.due_date)}</span>
                     </div>
                   )}
+                  {stageItems.map((s) => (
+                    <div
+                      key={s.key}
+                      title={s.val ? `${s.label}: ${formatDate(s.val)}` : `${s.label}: Not recorded`}
+                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium border whitespace-nowrap ${
+                        s.isDone && s.val
+                          ? 'bg-success-tint text-success-text border-success/40'
+                          : 'bg-surface-muted/70 text-text-primary border-border'
+                      }`}
+                    >
+                      <span
+                        className="w-1.5 h-1.5 rounded-full shrink-0"
+                        style={{ backgroundColor: s.dot }}
+                      />
+                      <span className={s.isDone && s.val ? 'opacity-80' : 'text-text-muted'}>{s.label}</span>
+                      <span className={s.val ? 'font-semibold tabular-nums' : 'text-text-muted'}>
+                        {s.val ? formatShortDateTime(s.val) : '—'}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               );
             })()}

@@ -5,7 +5,7 @@ import { CSS } from '@dnd-kit/utilities';
 import LabelPill from '../shared/LabelPill';
 import Avatar from '../ui/Avatar';
 import { Menu, MenuItem, MenuDivider } from '../ui/Menu';
-import { formatShortDate, getServerNow } from '../../lib/dateFormat';
+import { formatShortDateTime, formatDate, getServerNow } from '../../lib/dateFormat';
 import {
   Calendar,
   CheckSquare,
@@ -119,15 +119,37 @@ export default function Card({
     const isDueSoon = due - now < 24 * 60 * 60 * 1000 && due >= now && !card.is_complete;
 
     dueDateStatus = {
-      text: formatShortDate(due),
-      fullText: new Date(card.due_date).toLocaleString(),
+      text: formatShortDateTime(due),
+      fullText: formatDate(card.due_date) || new Date(card.due_date).toLocaleString(),
       isOverdue,
       isDueSoon,
       isComplete: card.is_complete
     };
   }
 
-  const startDateText = card.start_date ? formatShortDate(card.start_date) : null;
+  const startDateText = card.start_date ? formatShortDateTime(card.start_date) : null;
+  const endDateText = card.completed_at ? formatShortDateTime(card.completed_at) : null;
+  const hasAnyDateBadge = Boolean(dueDateStatus || startDateText || endDateText);
+
+  const dateBadgeParts = [];
+  if (startDateText) dateBadgeParts.push(`Start: ${formatDate(card.start_date) || startDateText}`);
+  if (dueDateStatus) dateBadgeParts.push(`Due: ${dueDateStatus.fullText}`);
+  if (endDateText) dateBadgeParts.push(`End: ${formatDate(card.completed_at) || endDateText}`);
+  const dateBadgeTitle = dateBadgeParts.join(' · ');
+
+  const dateBadgeText = startDateText && endDateText
+    ? `${startDateText} → ${endDateText}`
+    : startDateText && dueDateStatus
+      ? `${startDateText} - ${dueDateStatus.text}`
+      : startDateText || endDateText || dueDateStatus?.text || '';
+
+  const dateBadgeToneClass = (dueDateStatus?.isComplete || endDateText)
+    ? 'bg-success-tint text-success-text'
+    : dueDateStatus?.isOverdue
+      ? 'bg-danger-tint text-danger-text'
+      : dueDateStatus?.isDueSoon
+        ? 'bg-warning-tint text-warning-text'
+        : 'bg-surface-muted text-text-secondary';
 
   // Checklist completion
   let totalItems = 0;
@@ -212,33 +234,14 @@ export default function Card({
           </div>
 
           {/* Date only */}
-          {(dueDateStatus || startDateText) && (
+          {hasAnyDateBadge && (
             <div className="flex items-center pt-0.5">
               <div
-                title={
-                  startDateText && dueDateStatus
-                    ? `Start: ${startDateText} · Due: ${dueDateStatus.fullText}`
-                    : startDateText
-                      ? `Start: ${startDateText}`
-                      : `Due: ${dueDateStatus.fullText}`
-                }
-                className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${dueDateStatus?.isComplete
-                    ? 'bg-success-tint text-success-text'
-                    : dueDateStatus?.isOverdue
-                      ? 'bg-danger-tint text-danger-text'
-                      : dueDateStatus?.isDueSoon
-                        ? 'bg-warning-tint text-warning-text'
-                        : 'bg-surface-muted text-text-secondary'
-                  }`}
+                title={dateBadgeTitle}
+                className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${dateBadgeToneClass}`}
               >
                 <Calendar className="w-3 h-3" />
-                <span>
-                  {startDateText && dueDateStatus
-                    ? `${startDateText} - ${dueDateStatus.text}`
-                    : startDateText
-                      ? startDateText
-                      : dueDateStatus.text}
-                </span>
+                <span>{dateBadgeText}</span>
               </div>
             </div>
           )}
@@ -450,33 +453,14 @@ export default function Card({
 
             {/* Metadata Icons: Comments, Attachments, Checklists, Due Date */}
             <div className="flex items-center gap-2.5 text-xs text-text-muted font-medium">
-              {/* Date badge (Start date & Due date) */}
-              {(dueDateStatus || startDateText) && (
+              {/* Date badge (Start date, Due date & End date) */}
+              {hasAnyDateBadge && (
                 <div
-                  title={
-                    startDateText && dueDateStatus
-                      ? `Start: ${startDateText} · Due: ${dueDateStatus.fullText}`
-                      : startDateText
-                        ? `Start: ${startDateText}`
-                        : `Due: ${dueDateStatus.fullText}`
-                  }
-                  className={`kanban-card-date flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold ${dueDateStatus?.isComplete
-                      ? 'bg-success-tint text-success-text'
-                      : dueDateStatus?.isOverdue
-                        ? 'bg-danger-tint text-danger-text'
-                        : dueDateStatus?.isDueSoon
-                          ? 'bg-warning-tint text-warning-text'
-                          : 'bg-surface-muted text-text-secondary'
-                    }`}
+                  title={dateBadgeTitle}
+                  className={`kanban-card-date flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold ${dateBadgeToneClass}`}
                 >
                   <Calendar className="w-3.5 h-3.5" />
-                  <span>
-                    {startDateText && dueDateStatus
-                      ? `${startDateText} - ${dueDateStatus.text}`
-                      : startDateText
-                        ? startDateText
-                        : dueDateStatus.text}
-                  </span>
+                  <span>{dateBadgeText}</span>
                 </div>
               )}
 

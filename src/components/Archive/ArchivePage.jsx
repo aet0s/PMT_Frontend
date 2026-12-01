@@ -31,7 +31,7 @@ import {
   ChevronsLeft,
   ChevronsRight
 } from 'lucide-react';
-import { formatDate, formatShortDate } from '../../lib/dateFormat';
+import { formatDate, formatShortDate, formatShortDateTime } from '../../lib/dateFormat';
 import { usePermissions } from '../../context/PermissionContext';
 import { useAuth } from '../../hooks/useAuth';
 import Select from '../ui/Select';
@@ -143,11 +143,10 @@ function DateFilterPicker({ label, value, onChange, placeholder = 'Select date' 
         trigger={
           <button
             type="button"
-            className={`w-full h-8 px-2.5 rounded-lg border text-xs flex items-center justify-between gap-1.5 transition-all cursor-pointer ${
-              value
-                ? 'bg-surface text-text-primary border-primary/40 font-semibold shadow-2xs'
-                : 'bg-surface text-text-muted border-border hover:border-border-strong hover:bg-surface-muted/40 font-normal'
-            }`}
+            className={`w-full h-8 px-2.5 rounded-lg border text-xs flex items-center justify-between gap-1.5 transition-all cursor-pointer ${value
+              ? 'bg-surface text-text-primary border-primary/40 font-semibold shadow-2xs'
+              : 'bg-surface text-text-muted border-border hover:border-border-strong hover:bg-surface-muted/40 font-normal'
+              }`}
           >
             <div className="flex items-center gap-1.5 min-w-0">
               <Calendar className={`w-3.5 h-3.5 shrink-0 ${value ? 'text-primary' : 'text-text-muted'}`} />
@@ -176,11 +175,10 @@ function DateFilterPicker({ label, value, onChange, placeholder = 'Select date' 
                 <button
                   type="button"
                   onClick={() => setPickerMode(pickerMode === 'month' ? 'days' : 'month')}
-                  className={`px-2 py-1 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                    pickerMode === 'month'
-                      ? 'bg-primary text-white shadow-2xs'
-                      : 'text-text-primary hover:bg-surface-muted'
-                  }`}
+                  className={`px-2 py-1 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${pickerMode === 'month'
+                    ? 'bg-primary text-white shadow-2xs'
+                    : 'text-text-primary hover:bg-surface-muted'
+                    }`}
                   title="Pick Month"
                 >
                   <span>{monthNames[month]}</span>
@@ -191,11 +189,10 @@ function DateFilterPicker({ label, value, onChange, placeholder = 'Select date' 
                 <button
                   type="button"
                   onClick={() => setPickerMode(pickerMode === 'year' ? 'days' : 'year')}
-                  className={`px-2 py-1 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                    pickerMode === 'year'
-                      ? 'bg-primary text-white shadow-2xs'
-                      : 'text-text-primary hover:bg-surface-muted'
-                  }`}
+                  className={`px-2 py-1 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${pickerMode === 'year'
+                    ? 'bg-primary text-white shadow-2xs'
+                    : 'text-text-primary hover:bg-surface-muted'
+                    }`}
                   title="Pick Year"
                 >
                   <span>{year}</span>
@@ -234,11 +231,10 @@ function DateFilterPicker({ label, value, onChange, placeholder = 'Select date' 
                       key={mName}
                       type="button"
                       onClick={() => handleSelectMonth(mIdx)}
-                      className={`py-2 px-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                        isCurrent
-                          ? 'bg-primary text-white font-bold shadow-xs'
-                          : 'text-text-primary hover:bg-surface-muted hover:text-text-primary'
-                      }`}
+                      className={`py-2 px-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${isCurrent
+                        ? 'bg-primary text-white font-bold shadow-xs'
+                        : 'text-text-primary hover:bg-surface-muted hover:text-text-primary'
+                        }`}
                     >
                       {mName.slice(0, 3)}
                     </button>
@@ -261,11 +257,10 @@ function DateFilterPicker({ label, value, onChange, placeholder = 'Select date' 
                         key={y}
                         type="button"
                         onClick={() => handleSelectYear(y)}
-                        className={`py-2 px-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                          isCurrent
-                            ? 'bg-primary text-white font-bold shadow-xs'
-                            : 'text-text-primary hover:bg-surface-muted hover:text-text-primary'
-                        }`}
+                        className={`py-2 px-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${isCurrent
+                          ? 'bg-primary text-white font-bold shadow-xs'
+                          : 'text-text-primary hover:bg-surface-muted hover:text-text-primary'
+                          }`}
                       >
                         {y}
                       </button>
@@ -316,13 +311,12 @@ function DateFilterPicker({ label, value, onChange, placeholder = 'Select date' 
                         key={`day-${dayNum}`}
                         type="button"
                         onClick={() => handleSelectDay(dayNum, close)}
-                        className={`h-7 w-7 mx-auto flex items-center justify-center rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                          isSelected
-                            ? 'bg-primary text-white font-bold shadow-xs'
-                            : isToday
+                        className={`h-7 w-7 mx-auto flex items-center justify-center rounded-lg text-xs font-medium transition-all cursor-pointer ${isSelected
+                          ? 'bg-primary text-white font-bold shadow-xs'
+                          : isToday
                             ? 'ring-1 ring-primary/50 text-primary font-bold hover:bg-primary-tint'
                             : 'text-text-primary hover:bg-surface-muted hover:text-text-primary'
-                        }`}
+                          }`}
                       >
                         {dayNum}
                       </button>
@@ -633,17 +627,15 @@ export default function ArchivePage({
             <button
               type="button"
               onClick={() => setActiveTab('cards')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                activeTab === 'cards'
-                  ? 'bg-primary-tint text-primary font-bold shadow-2xs border border-primary/20'
-                  : 'bg-surface text-text-secondary hover:text-text-primary border border-border/80 hover:bg-surface-muted'
-              }`}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${activeTab === 'cards'
+                ? 'bg-primary-tint text-primary font-bold shadow-2xs border border-primary/20'
+                : 'bg-surface text-text-secondary hover:text-text-primary border border-border/80 hover:bg-surface-muted'
+                }`}
             >
               <CreditCard className="w-4 h-4" />
               <span>Archived Cards</span>
-              <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                activeTab === 'cards' ? 'bg-primary text-white shadow-2xs' : 'bg-surface-muted text-text-muted border border-border/60'
-              }`}>
+              <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${activeTab === 'cards' ? 'bg-primary text-white shadow-2xs' : 'bg-surface-muted text-text-muted border border-border/60'
+                }`}>
                 {pagination.totalCards}
               </span>
             </button>
@@ -651,17 +643,15 @@ export default function ArchivePage({
             <button
               type="button"
               onClick={() => setActiveTab('boards')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                activeTab === 'boards'
-                  ? 'bg-primary-tint text-primary font-bold shadow-2xs border border-primary/20'
-                  : 'bg-surface text-text-secondary hover:text-text-primary border border-border/80 hover:bg-surface-muted'
-              }`}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${activeTab === 'boards'
+                ? 'bg-primary-tint text-primary font-bold shadow-2xs border border-primary/20'
+                : 'bg-surface text-text-secondary hover:text-text-primary border border-border/80 hover:bg-surface-muted'
+                }`}
             >
               <FolderKanban className="w-4 h-4" />
               <span>Archived Projects</span>
-              <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                activeTab === 'boards' ? 'bg-primary text-white shadow-2xs' : 'bg-surface-muted text-text-muted border border-border/60'
-              }`}>
+              <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${activeTab === 'boards' ? 'bg-primary text-white shadow-2xs' : 'bg-surface-muted text-text-muted border border-border/60'
+                }`}>
                 {archivedBoards.length}
               </span>
             </button>
@@ -669,17 +659,15 @@ export default function ArchivePage({
             <button
               type="button"
               onClick={() => setActiveTab('workspaces')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                activeTab === 'workspaces'
-                  ? 'bg-primary-tint text-primary font-bold shadow-2xs border border-primary/20'
-                  : 'bg-surface text-text-secondary hover:text-text-primary border border-border/80 hover:bg-surface-muted'
-              }`}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${activeTab === 'workspaces'
+                ? 'bg-primary-tint text-primary font-bold shadow-2xs border border-primary/20'
+                : 'bg-surface text-text-secondary hover:text-text-primary border border-border/80 hover:bg-surface-muted'
+                }`}
             >
               <Briefcase className="w-4 h-4" />
               <span>Archived Workspaces</span>
-              <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                activeTab === 'workspaces' ? 'bg-primary text-white shadow-2xs' : 'bg-surface-muted text-text-muted border border-border/60'
-              }`}>
+              <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${activeTab === 'workspaces' ? 'bg-primary text-white shadow-2xs' : 'bg-surface-muted text-text-muted border border-border/60'
+                }`}>
                 {archivedWorkspaces.length}
               </span>
             </button>
@@ -959,15 +947,46 @@ export default function ArchivePage({
                             </div>
                           )}
 
+                          {/* Card Stage Times (To Do, In Progress, Review, Done) */}
+                          <div className="flex flex-wrap items-center gap-1 pt-1">
+                            {[
+                              { key: 'todo_at', label: 'To Do', dot: 'var(--color-status-todo, #64748b)' },
+                              { key: 'in_progress_at', label: 'In Progress', dot: 'var(--color-status-in-progress, #3b82f6)' },
+                              { key: 'review_at', label: 'Review', dot: 'var(--color-status-review, #f59e0b)' },
+                              { key: 'completed_at', label: 'Done', dot: 'var(--color-status-done, #10b981)', isDone: true }
+                            ].map((s) => {
+                              const val = card[s.key];
+                              return (
+                                <span
+                                  key={s.key}
+                                  title={val ? `${s.label}: ${formatDate(val)}` : `${s.label}: Not recorded`}
+                                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium border whitespace-nowrap ${
+                                    s.isDone && val
+                                      ? 'bg-success-tint text-success-text border-success/30'
+                                      : 'bg-surface-muted/70 text-text-secondary border-border/70'
+                                  }`}
+                                >
+                                  <span
+                                    className="w-1.5 h-1.5 rounded-full shrink-0"
+                                    style={{ backgroundColor: s.dot }}
+                                  />
+                                  <span className="opacity-75">{s.label}</span>
+                                  <span className="font-semibold tabular-nums">
+                                    {val ? formatShortDateTime(val) : '—'}
+                                  </span>
+                                </span>
+                              );
+                            })}
+                          </div>
+
                           {/* Card Content Indicators: Attachments, Comments, Checklists, Dates */}
                           <div className="flex items-center gap-3 text-xs text-text-secondary pt-1 flex-wrap">
                             {card.due_date && (
                               <span
-                                className={`inline-flex items-center gap-1 text-[11px] font-medium ${
-                                  new Date(card.due_date).getTime() < Date.now() && !card.is_complete
-                                    ? 'text-red-600 font-semibold'
-                                    : 'text-text-secondary'
-                                }`}
+                                className={`inline-flex items-center gap-1 text-[11px] font-medium ${new Date(card.due_date).getTime() < Date.now() && !card.is_complete
+                                  ? 'text-red-600 font-semibold'
+                                  : 'text-text-secondary'
+                                  }`}
                                 title={`Due Date: ${formatDate(card.due_date)}`}
                               >
                                 <Clock className="w-3.5 h-3.5 text-text-muted" />
@@ -1368,262 +1387,271 @@ export default function ArchivePage({
           <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 overflow-hidden">
             {/* Left Column: ONLY this area is scrollable! */}
             <div className="md:col-span-2 overflow-y-auto pr-3 space-y-6">
-                {/* Description */}
-                <div className="space-y-2">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5 text-primary" />
-                    <span>Description</span>
-                  </h4>
-                  {inspectCard.description ? (
-                    <div
-                      className="p-3.5 bg-surface-muted/50 border border-border/80 rounded-xl text-xs sm:text-sm text-text-primary leading-relaxed prose prose-sm max-w-none break-words"
-                      dangerouslySetInnerHTML={{ __html: inspectCard.description }}
-                    />
-                  ) : (
-                    <div className="p-3 bg-surface-muted/30 border border-border/60 rounded-xl text-xs text-text-muted italic">
-                      No description provided for this card.
-                    </div>
-                  )}
-                </div>
+              {/* Description */}
+              <div className="space-y-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5 text-primary" />
+                  <span>Description</span>
+                </h4>
+                {inspectCard.description ? (
+                  <div
+                    className="p-3.5 bg-surface-muted/50 border border-border/80 rounded-xl text-xs sm:text-sm text-text-primary leading-relaxed prose prose-sm max-w-none break-words"
+                    dangerouslySetInnerHTML={{ __html: inspectCard.description }}
+                  />
+                ) : (
+                  <div className="p-3 bg-surface-muted/30 border border-border/60 rounded-xl text-xs text-text-muted italic">
+                    No description provided for this card.
+                  </div>
+                )}
+              </div>
 
-                {/* Checklists */}
-                {(inspectCard.checklists || []).length > 0 && (
-                  <div className="space-y-3">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
-                      <CheckSquare className="w-3.5 h-3.5 text-primary" />
-                      <span>Checklists ({inspectCard.checklists.length})</span>
-                    </h4>
-                    {inspectCard.checklists.map((chk) => (
-                      <div key={chk.id} className="p-3.5 bg-surface-muted/40 border border-border/80 rounded-xl space-y-2.5">
-                        <div className="flex items-center justify-between text-xs font-bold text-text-primary">
-                          <span>{chk.title}</span>
-                          <span className="text-text-muted">
-                            {(chk.items || []).filter((i) => i.is_checked).length}/{(chk.items || []).length} completed
-                          </span>
+              {/* Checklists */}
+              {(inspectCard.checklists || []).length > 0 && (
+                <div className="space-y-3">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
+                    <CheckSquare className="w-3.5 h-3.5 text-primary" />
+                    <span>Checklists ({inspectCard.checklists.length})</span>
+                  </h4>
+                  {inspectCard.checklists.map((chk) => (
+                    <div key={chk.id} className="p-3.5 bg-surface-muted/40 border border-border/80 rounded-xl space-y-2.5">
+                      <div className="flex items-center justify-between text-xs font-bold text-text-primary">
+                        <span>{chk.title}</span>
+                        <span className="text-text-muted">
+                          {(chk.items || []).filter((i) => i.is_checked).length}/{(chk.items || []).length} completed
+                        </span>
+                      </div>
+                      <div className="space-y-1.5">
+                        {(chk.items || []).map((item) => (
+                          <div key={item.id} className="flex items-start gap-2 text-xs">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(item.is_checked)}
+                              readOnly
+                              className="w-3.5 h-3.5 mt-0.5 rounded border-border text-primary cursor-default shrink-0"
+                            />
+                            <span className={`text-xs break-words whitespace-normal leading-relaxed flex-1 ${item.is_checked ? 'line-through text-text-muted' : 'text-text-primary'}`}>
+                              {item.text || item.title || 'Untitled Item'}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Attachments */}
+              {(inspectCard.attachments || []).length > 0 && (
+                <div className="space-y-3">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
+                    <Paperclip className="w-3.5 h-3.5 text-primary" />
+                    <span>Attachments ({inspectCard.attachments.length})</span>
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {inspectCard.attachments.map((att) => (
+                      <div
+                        key={att.id}
+                        className="p-2.5 bg-surface-muted/40 border border-border/80 rounded-xl flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0 flex items-center gap-2">
+                          <FileText className="w-4 h-4 text-primary shrink-0" />
+                          <div className="truncate text-xs">
+                            <p className="font-semibold text-text-primary truncate">{att.file_name || att.original_name || 'File'}</p>
+                            <p className="text-[10px] text-text-muted">
+                              {att.uploader_name ? `Uploaded by ${att.uploader_name}` : formatShortDate(att.created_at)}
+                            </p>
+                          </div>
                         </div>
-                        <div className="space-y-1.5">
-                          {(chk.items || []).map((item) => (
-                            <div key={item.id} className="flex items-start gap-2 text-xs">
-                              <input
-                                type="checkbox"
-                                checked={Boolean(item.is_checked)}
-                                readOnly
-                                className="w-3.5 h-3.5 mt-0.5 rounded border-border text-primary cursor-default shrink-0"
-                              />
-                              <span className={`text-xs break-words whitespace-normal leading-relaxed flex-1 ${item.is_checked ? 'line-through text-text-muted' : 'text-text-primary'}`}>
-                                {item.text || item.title || 'Untitled Item'}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
+                        {att.file_url && (
+                          <a
+                            href={att.file_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="p-1.5 text-primary hover:bg-primary-tint rounded-lg transition shrink-0"
+                            title="Download / Open file"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        )}
                       </div>
                     ))}
                   </div>
-                )}
+                </div>
+              )}
 
-                {/* Attachments */}
-                {(inspectCard.attachments || []).length > 0 && (
-                  <div className="space-y-3">
+              {/* Comments Thread */}
+              {(inspectCard.comments || []).length > 0 && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
-                      <Paperclip className="w-3.5 h-3.5 text-primary" />
-                      <span>Attachments ({inspectCard.attachments.length})</span>
+                      <MessageSquare className="w-3.5 h-3.5 text-primary" />
+                      <span>Comments ({inspectCard.comments.length})</span>
                     </h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {inspectCard.attachments.map((att) => (
-                        <div
-                          key={att.id}
-                          className="p-2.5 bg-surface-muted/40 border border-border/80 rounded-xl flex items-center justify-between gap-2"
-                        >
-                          <div className="min-w-0 flex items-center gap-2">
-                            <FileText className="w-4 h-4 text-primary shrink-0" />
-                            <div className="truncate text-xs">
-                              <p className="font-semibold text-text-primary truncate">{att.file_name || att.original_name || 'File'}</p>
-                              <p className="text-[10px] text-text-muted">
-                                {att.uploader_name ? `Uploaded by ${att.uploader_name}` : formatShortDate(att.created_at)}
-                              </p>
-                            </div>
-                          </div>
-                          {att.file_url && (
-                            <a
-                              href={att.file_url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="p-1.5 text-primary hover:bg-primary-tint rounded-lg transition shrink-0"
-                              title="Download / Open file"
-                            >
-                              <ExternalLink className="w-3.5 h-3.5" />
-                            </a>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
 
-                {/* Comments Thread */}
-                {(inspectCard.comments || []).length > 0 && (
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
-                        <MessageSquare className="w-3.5 h-3.5 text-primary" />
-                        <span>Comments ({inspectCard.comments.length})</span>
-                      </h4>
-
-                      {inspectCard.comments.length > 3 && (
-                        <button
-                          type="button"
-                          onClick={() => setShowAllComments((prev) => !prev)}
-                          className="text-xs font-semibold text-primary hover:text-primary-hover hover:underline transition cursor-pointer"
-                        >
-                          {showAllComments
-                            ? 'Show recent 3 only'
-                            : `View all ${inspectCard.comments.length} comments`}
-                        </button>
-                      )}
-                    </div>
-
-                    {/* Scroll-contained comments container to prevent endless modal stretching */}
-                    <div
-                      className={`space-y-2.5 ${
-                        showAllComments
-                          ? 'max-h-64 sm:max-h-72 overflow-y-auto pr-1.5'
-                          : ''
-                      }`}
-                    >
-                      {(showAllComments
-                        ? inspectCard.comments
-                        : inspectCard.comments.slice(-3)
-                      ).map((cm) => (
-                        <div
-                          key={cm.id}
-                          className="p-3 bg-surface-muted/40 border border-border/80 rounded-xl space-y-1.5 transition-colors hover:bg-surface-muted/60"
-                        >
-                          <div className="flex items-center justify-between gap-2 text-xs">
-                            <div className="flex items-center gap-2 min-w-0">
-                              <Avatar
-                                name={cm.author_name}
-                                src={cm.author_avatar}
-                                size="xs"
-                              />
-                              <span className="font-bold text-text-primary truncate">
-                                {cm.author_name || 'Member'}
-                              </span>
-                            </div>
-                            <span className="text-[11px] text-text-muted shrink-0">
-                              {formatDate(cm.created_at)}
-                            </span>
-                          </div>
-                          <p className="text-xs text-text-secondary leading-relaxed pl-6 break-words whitespace-pre-wrap">
-                            {cm.text}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-
-                    {!showAllComments && inspectCard.comments.length > 3 && (
+                    {inspectCard.comments.length > 3 && (
                       <button
                         type="button"
-                        onClick={() => setShowAllComments(true)}
-                        className="w-full py-2 px-3 rounded-xl border border-dashed border-border bg-surface-muted/30 hover:bg-surface-muted/60 text-xs font-semibold text-text-secondary hover:text-text-primary transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                        onClick={() => setShowAllComments((prev) => !prev)}
+                        className="text-xs font-semibold text-primary hover:text-primary-hover hover:underline transition cursor-pointer"
                       >
-                        <MessageSquare className="w-3.5 h-3.5 text-text-muted" />
-                        <span>
-                          {inspectCard.comments.length - 3} older {inspectCard.comments.length - 3 === 1 ? 'comment' : 'comments'} collapsed. Click to expand all
-                        </span>
+                        {showAllComments
+                          ? 'Show recent 3 only'
+                          : `View all ${inspectCard.comments.length} comments`}
                       </button>
                     )}
                   </div>
-                )}
-              </div>
 
-              {/* Right Column: Metadata (Dates, Labels, Assignees, Assigner) */}
-              <div className="space-y-5 bg-surface-muted/30 p-4 border border-border/80 rounded-2xl h-fit">
-                {/* Dates */}
-                <div className="space-y-2">
-                  <h4 className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Dates & Timeline</h4>
-                  <div className="space-y-1.5 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="text-text-muted">Created:</span>
-                      <span className="font-semibold text-text-primary">{formatDate(inspectCard.created_at)}</span>
-                    </div>
-                    {inspectCard.completed_at && (
-                      <div className="flex items-center justify-between">
-                        <span className="text-text-muted">Completed:</span>
-                        <span className="font-semibold text-emerald-600">{formatDate(inspectCard.completed_at)}</span>
+                  {/* Scroll-contained comments container to prevent endless modal stretching */}
+                  <div
+                    className={`space-y-2.5 ${showAllComments
+                      ? 'max-h-64 sm:max-h-72 overflow-y-auto pr-1.5'
+                      : ''
+                      }`}
+                  >
+                    {(showAllComments
+                      ? inspectCard.comments
+                      : inspectCard.comments.slice(-3)
+                    ).map((cm) => (
+                      <div
+                        key={cm.id}
+                        className="p-3 bg-surface-muted/40 border border-border/80 rounded-xl space-y-1.5 transition-colors hover:bg-surface-muted/60"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Avatar
+                              name={cm.author_name}
+                              src={cm.author_avatar}
+                              size="xs"
+                            />
+                            <span className="font-bold text-text-primary truncate">
+                              {cm.author_name || 'Member'}
+                            </span>
+                          </div>
+                          <span className="text-[11px] text-text-muted shrink-0">
+                            {formatDate(cm.created_at)}
+                          </span>
+                        </div>
+                        <p className="text-xs text-text-secondary leading-relaxed pl-6 break-words whitespace-pre-wrap">
+                          {cm.text}
+                        </p>
                       </div>
-                    )}
-                    {inspectCard.start_date && (
-                      <div className="flex items-center justify-between">
-                        <span className="text-text-muted">Start Date:</span>
-                        <span className="font-semibold text-text-primary">{formatShortDate(inspectCard.start_date)}</span>
-                      </div>
-                    )}
-                    {inspectCard.due_date && (
-                      <div className="flex items-center justify-between">
-                        <span className="text-text-muted">Due Date:</span>
-                        <span className="font-semibold text-text-primary">{formatShortDate(inspectCard.due_date)}</span>
-                      </div>
-                    )}
+                    ))}
                   </div>
-                </div>
 
-                {/* Labels */}
-                <div className="space-y-2 pt-3 border-t border-border/60">
-                  <h4 className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Labels</h4>
-                  {(inspectCard.labels || []).length > 0 ? (
-                    <div className="flex flex-wrap gap-1.5">
-                      {(inspectCard.labels || []).map((lbl) => (
-                        <span
-                          key={lbl.id}
-                          style={{
-                            backgroundColor: lbl.color ? `${lbl.color}20` : undefined,
-                            color: lbl.color || undefined,
-                            borderColor: lbl.color ? `${lbl.color}40` : undefined
-                          }}
-                          className="px-2 py-0.5 rounded-md text-xs font-bold border"
-                        >
-                          {lbl.name}
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <span className="text-xs text-text-muted italic">No labels</span>
+                  {!showAllComments && inspectCard.comments.length > 3 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllComments(true)}
+                      className="w-full py-2 px-3 rounded-xl border border-dashed border-border bg-surface-muted/30 hover:bg-surface-muted/60 text-xs font-semibold text-text-secondary hover:text-text-primary transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                    >
+                      <MessageSquare className="w-3.5 h-3.5 text-text-muted" />
+                      <span>
+                        {inspectCard.comments.length - 3} older {inspectCard.comments.length - 3 === 1 ? 'comment' : 'comments'} collapsed. Click to expand all
+                      </span>
+                    </button>
                   )}
                 </div>
-
-                {/* Assignees */}
-                <div className="space-y-2 pt-3 border-t border-border/60">
-                  <h4 className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Assignees</h4>
-                  {(inspectCard.members || []).length > 0 ? (
-                    <div className="space-y-1.5">
-                      {(inspectCard.members || []).map((u) => (
-                        <div key={u.id} className="flex items-center gap-2">
-                          <Avatar name={u.name} src={u.avatar_url || u.avatar} size="xs" />
-                          <span className="text-xs font-semibold text-text-primary truncate">{u.name || u.email}</span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <span className="text-xs text-text-muted italic">No assignees</span>
-                  )}
-                </div>
-
-                {/* Assigner / Creator */}
-                {(inspectCard.assigners || []).length > 0 && (
-                  <div className="space-y-2 pt-3 border-t border-border/60">
-                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Created / Assigned By</h4>
-                    <div className="space-y-1.5">
-                      {(inspectCard.assigners || []).map((a) => (
-                        <div key={a.id} className="flex items-center gap-2">
-                          <Avatar name={a.name} src={a.avatar_url || a.avatar} size="xs" />
-                          <span className="text-xs font-semibold text-text-primary truncate">{a.name || a.email}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
+              )}
             </div>
+
+            {/* Right Column: Metadata (Dates, Labels, Assignees, Assigner) */}
+            <div className="space-y-5 bg-surface-muted/30 p-4 border border-border/80 rounded-2xl h-fit">
+              {/* Dates */}
+              <div className="space-y-2">
+                <h4 className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Dates & Timeline</h4>
+                <div className="space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between gap-2 whitespace-nowrap">
+                    <span className="text-text-muted">Created:</span>
+                    <span className="font-semibold text-text-primary tabular-nums">{formatDate(inspectCard.created_at)}</span>
+                  </div>
+                  {inspectCard.start_date && (
+                    <div className="flex items-center justify-between gap-2 whitespace-nowrap">
+                      <span className="text-text-muted">Start Date:</span>
+                      <span className="font-semibold text-text-primary tabular-nums">{formatDate(inspectCard.start_date)}</span>
+                    </div>
+                  )}
+                  {inspectCard.due_date && (
+                    <div className="flex items-center justify-between gap-2 whitespace-nowrap">
+                      <span className="text-text-muted">Due Date:</span>
+                      <span className="font-semibold text-text-primary tabular-nums">{formatDate(inspectCard.due_date)}</span>
+                    </div>
+                  )}
+                  {[
+                    { key: 'todo_at', label: 'To Do', dot: 'var(--color-status-todo, #64748b)' },
+                    { key: 'in_progress_at', label: 'In Progress', dot: 'var(--color-status-in-progress, #3b82f6)' },
+                    { key: 'review_at', label: 'Review', dot: 'var(--color-status-review, #f59e0b)' },
+                    { key: 'completed_at', label: 'Done (End)', dot: 'var(--color-status-done, #10b981)', isDone: true }
+                  ].map((s) => (
+                    <div key={s.key} className="flex items-center justify-between gap-2 whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1.5 text-text-muted">
+                        <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: s.dot }} />
+                        <span>{s.label}:</span>
+                      </span>
+                      <span className={`font-semibold tabular-nums ${s.isDone && inspectCard[s.key] ? 'text-emerald-600' : 'text-text-primary'}`}>
+                        {inspectCard[s.key] ? formatDate(inspectCard[s.key]) : '—'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Labels */}
+              <div className="space-y-2 pt-3 border-t border-border/60">
+                <h4 className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Labels</h4>
+                {(inspectCard.labels || []).length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {(inspectCard.labels || []).map((lbl) => (
+                      <span
+                        key={lbl.id}
+                        style={{
+                          backgroundColor: lbl.color ? `${lbl.color}20` : undefined,
+                          color: lbl.color || undefined,
+                          borderColor: lbl.color ? `${lbl.color}40` : undefined
+                        }}
+                        className="px-2 py-0.5 rounded-md text-xs font-bold border"
+                      >
+                        {lbl.name}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="text-xs text-text-muted italic">No labels</span>
+                )}
+              </div>
+
+              {/* Assignees */}
+              <div className="space-y-2 pt-3 border-t border-border/60">
+                <h4 className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Assignees</h4>
+                {(inspectCard.members || []).length > 0 ? (
+                  <div className="space-y-1.5">
+                    {(inspectCard.members || []).map((u) => (
+                      <div key={u.id} className="flex items-center gap-2">
+                        <Avatar name={u.name} src={u.avatar_url || u.avatar} size="xs" />
+                        <span className="text-xs font-semibold text-text-primary truncate">{u.name || u.email}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="text-xs text-text-muted italic">No assignees</span>
+                )}
+              </div>
+
+              {/* Assigner / Creator */}
+              {(inspectCard.assigners || []).length > 0 && (
+                <div className="space-y-2 pt-3 border-t border-border/60">
+                  <h4 className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Created / Assigned By</h4>
+                  <div className="space-y-1.5">
+                    {(inspectCard.assigners || []).map((a) => (
+                      <div key={a.id} className="flex items-center gap-2">
+                        <Avatar name={a.name} src={a.avatar_url || a.avatar} size="xs" />
+                        <span className="text-xs font-semibold text-text-primary truncate">{a.name || a.email}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </Modal>
       )}
 

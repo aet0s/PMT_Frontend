@@ -6,16 +6,20 @@ const KEY_ID = 'server-rsa-v1';
 const PROTOCOL_VERSION = 1;
 
 const EMBEDDED_PUBLIC_KEY_PEM = `-----BEGIN PUBLIC KEY-----
-MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAv/ulx82K5Eh3Xs3Kgvno
-keSZisMgUk9hw/9sLeNyDAPnV2GyUAGd4WxhJnkrGylQ3qRVVyI+t6NVNuJLMp2P
-eg1Oa2yvL7IwZFOZ9iOdpO7DgJB8ebnvTDxqIxzRXHd3toCnM0OJJ1V2Ca4P212X
-Y6FAgW9g8IJTqXGFNnTCQpxyuV9D1R3cxhMPkTtsgKpu+8vf8ECHOlC3LgcVyrzg
-GH3ZpTm99WV1zHMJ1KBFR2P5ZlxImhyGyYFV1r54VChW11KP96Ee93XFcv++LfRG
-akaiZg/Jt8dLWQnGH1QpGcZLQC4CkA9OL+uUsRlVUjB72N3QVmInliN9zymTcuPz
-JQIDAQAB
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApbse2sTzh1Plst9qdmTh
+3xBqZDB5FROdZ3MWkpBGAnutD/zk95I1x7erVC18x79vmTQlJa36cnKJ14a8+1AK
+0+U2w85BAxe9Utdms9mTxAmjsAiUHGkYJVHj6oaHP2/mJJYpHOhtFx54faDBhSG4
+x+PQxSc6E27eoUJxGaE3bClz2ZJSUYUvYvglo6jNhz8z6E9aswU0FerLC9SaGEGx
+Rxfl4nhvZAg5/lkN6P6JfoT1QeiIV+zgyTiKODRH/XtZiJFZLTgI0T52lxJq1+1I
+ZSLG9fpbJCVadfZvt6bLPKclP+XhN9lHqiOylyFshO57wbOH4gUHWxwxLFSFDmFG
+QwIDAQAB
 -----END PUBLIC KEY-----`;
 
 let cachedPublicKey = null;
+
+export function clearCachedPublicKey() {
+  cachedPublicKey = null;
+}
 
 function base64ToUint8Array(base64) {
   const binary = atob(base64);
@@ -54,9 +58,9 @@ export async function getLoadedServerPublicKey() {
 
   let pemText = '';
   try {
-    let res = await fetch(getApiUrl('/keys/server-public.pem'), { cache: 'force-cache', credentials: 'include' });
+    let res = await fetch(getApiUrl('/keys/server-public.pem'), { cache: 'no-cache', credentials: 'include' });
     if (!res.ok) {
-      res = await fetch(getApiUrl('/api/public-key'), { cache: 'force-cache', credentials: 'include' });
+      res = await fetch(getApiUrl('/api/public-key'), { cache: 'no-cache', credentials: 'include' });
     }
     if (res.ok) {
       pemText = await res.text();
