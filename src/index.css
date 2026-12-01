@@ -921,3 +921,55 @@ html.reduce-motion [id^="card-"]:hover,
   min-height: 44px;
   min-width: 44px;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Landing Page Utilities (Light-only, Token-Derived)                         */
+/* -------------------------------------------------------------------------- */
+.landing-grid-bg {
+  background-image:
+    linear-gradient(to right, var(--color-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.landing-bento-spotlight {
+  position: relative;
+}
+
+.landing-bento-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--color-primary-tint) 90%, transparent),
+    transparent 70%
+  );
+}
+
+.landing-bento-spotlight:hover::before,
+.landing-bento-spotlight:focus-within::before {
+  opacity: 1;
+}
+
+.landing-weight-shift {
+  font-variation-settings: "wght" 350;
+  transition: font-variation-settings 650ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.landing-weight-shift[data-settled="true"],
+.landing-weight-shift:hover {
+  font-variation-settings: "wght" 700;
+}
+
+html.reduce-motion .landing-weight-shift,
+@media (prefers-reduced-motion: reduce) {
+  .landing-weight-shift {
+    font-variation-settings: "wght" 700;
+    transition: none;
+  }
+}
