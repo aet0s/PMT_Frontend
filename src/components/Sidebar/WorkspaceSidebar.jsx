@@ -67,6 +67,7 @@ export default function WorkspaceSidebar({
 }) {
   const navigate = useNavigate();
   const socketCtx = useSocket() || {};
+  const socket = socketCtx.socket || null;
   const unreadCount = socketCtx.unreadCount || 0;
   const byBoardUnread = socketCtx.byBoardUnread || {};
   const [isWsDropdownOpen, setIsWsDropdownOpen] = useState(false);
@@ -308,13 +309,46 @@ export default function WorkspaceSidebar({
       }
     };
     checkBadge();
+    let badgeTimer = null;
+    const debouncedCheckBadge = () => {
+      if (badgeTimer) clearTimeout(badgeTimer);
+      badgeTimer = setTimeout(() => {
+        if (!cancelled) checkBadge();
+      }, 300);
+    };
     const onUpdated = () => checkBadge();
     window.addEventListener('daily-tracker-updated', onUpdated);
+
+    if (socket) {
+      socket.emit('join_workspace', { workspaceId: Number(wsId) });
+      socket.on('checkin:created', debouncedCheckBadge);
+      socket.on('checkin:reviewed', debouncedCheckBadge);
+      socket.on('daily_update:created', debouncedCheckBadge);
+      socket.on('user:workspace_tasks_updated', debouncedCheckBadge);
+      socket.on('notification:new', debouncedCheckBadge);
+      socket.on('card:created', debouncedCheckBadge);
+      socket.on('card:updated', debouncedCheckBadge);
+      socket.on('card:moved', debouncedCheckBadge);
+      socket.on('card:deleted', debouncedCheckBadge);
+    }
+
     return () => {
       cancelled = true;
+      if (badgeTimer) clearTimeout(badgeTimer);
       window.removeEventListener('daily-tracker-updated', onUpdated);
+      if (socket) {
+        socket.off('checkin:created', debouncedCheckBadge);
+        socket.off('checkin:reviewed', debouncedCheckBadge);
+        socket.off('daily_update:created', debouncedCheckBadge);
+        socket.off('user:workspace_tasks_updated', debouncedCheckBadge);
+        socket.off('notification:new', debouncedCheckBadge);
+        socket.off('card:created', debouncedCheckBadge);
+        socket.off('card:updated', debouncedCheckBadge);
+        socket.off('card:moved', debouncedCheckBadge);
+        socket.off('card:deleted', debouncedCheckBadge);
+      }
     };
-  }, [activeWorkspace?.id, canViewDailyTracker]);
+  }, [activeWorkspace?.id, canViewDailyTracker, socket]);
   const isAuditActive = location.pathname.endsWith('/audit');
   const isSettingsActive = location.pathname.includes('/settings');
   const isAccountSettingsActive = location.pathname.includes('/account');

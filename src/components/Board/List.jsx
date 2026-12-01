@@ -27,7 +27,8 @@ export default function List({
   taskNumberMap,
   focusMode = false,
   focusTargetUserId = null,
-  onFocusEmployee = null
+  onFocusEmployee = null,
+  byCardUnread = {}
 }) {
   const { reducedMotion: isReducedMotion } = useDisplayPreferences();
 
@@ -369,6 +370,7 @@ export default function List({
               focusMode={focusMode}
               focusTargetUserId={focusTargetUserId}
               onFocusEmployee={onFocusEmployee}
+              unreadCount={byCardUnread?.[String(card.id)] || byCardUnread?.[card.id] || 0}
             />
           ))}
         </SortableContext>

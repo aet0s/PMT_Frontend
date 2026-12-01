@@ -70,7 +70,7 @@ import { getFileUrl } from '../api/config';
 export default function BoardPage() {
   const toast = useToast();
   const { user } = useAuth();
-  const { socket } = useSocket() || {};
+  const { socket, markCardAsRead } = useSocket() || {};
   const { workspaceId, '*': subPath = '' } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
@@ -86,6 +86,12 @@ export default function BoardPage() {
   const [isNotFound, setIsNotFound] = useState(false);
   const [archiveData, setArchiveData] = useState({ workspaces: [], boards: [], cards: [] });
   const [archiveLoading, setArchiveLoading] = useState(false);
+
+  useEffect(() => {
+    if (selectedCard?.id && markCardAsRead) {
+      markCardAsRead(selectedCard.id, selectedCard.board_id || activeBoardIdRef.current || boardData?.id);
+    }
+  }, [selectedCard?.id, markCardAsRead]);
 
   // Parse path segments for project views: e.g. "p/:boardId/board|list|calendar"
   const pathParts = subPath ? subPath.split('/') : [];
@@ -222,10 +228,6 @@ export default function BoardPage() {
     socket.on('workspace:created', debouncedLoadWorkspaces);
     socket.on('user:workspaces_updated', debouncedLoadWorkspaces);
     socket.on('user:workspace_tasks_updated', debouncedLoadWorkspaces);
-    socket.on('notification:new', debouncedLoadWorkspaces);
-    socket.on('card:created', debouncedLoadWorkspaces);
-    socket.on('card:updated', debouncedLoadWorkspaces);
-    socket.on('card:deleted', debouncedLoadWorkspaces);
     socket.on('member:added', debouncedLoadWorkspaces);
     socket.on('member:removed', debouncedLoadWorkspaces);
 
@@ -234,10 +236,6 @@ export default function BoardPage() {
       socket.off('workspace:created', debouncedLoadWorkspaces);
       socket.off('user:workspaces_updated', debouncedLoadWorkspaces);
       socket.off('user:workspace_tasks_updated', debouncedLoadWorkspaces);
-      socket.off('notification:new', debouncedLoadWorkspaces);
-      socket.off('card:created', debouncedLoadWorkspaces);
-      socket.off('card:updated', debouncedLoadWorkspaces);
-      socket.off('card:deleted', debouncedLoadWorkspaces);
       socket.off('member:added', debouncedLoadWorkspaces);
       socket.off('member:removed', debouncedLoadWorkspaces);
     };

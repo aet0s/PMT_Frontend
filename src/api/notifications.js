@@ -66,6 +66,10 @@ export async function markBoardNotificationsAsRead(boardId) {
   return apiFetch(`/api/notifications/board/${boardId}/read-all`, { method: 'PATCH' });
 }
 
+export async function markCardNotificationsAsRead(cardId) {
+  return apiFetch(`/api/notifications/card/${cardId}/read-all`, { method: 'PATCH' });
+}
+
 export async function deleteNotification(id) {
   return apiFetch(`/api/notifications/${id}`, { method: 'DELETE' });
 }

@@ -7,6 +7,7 @@ import {
   getNotificationSummary,
   getNotificationPreferences,
   markBoardNotificationsAsRead,
+  markCardNotificationsAsRead,
   muteTarget,
   unmuteTarget
 } from '../api/notifications';
@@ -22,6 +23,7 @@ export const FALLBACK_SOCKET_CONTEXT = {
   notifications: [],
   unreadCount: 0,
   byBoardUnread: {},
+  byCardUnread: {},
   byCategoryUnread: {},
   mutes: { boards: [], cards: [] },
   isBoardMuted: () => false,
@@ -30,6 +32,7 @@ export const FALLBACK_SOCKET_CONTEXT = {
   markAsUnread: () => {},
   markAllAsRead: () => {},
   markBoardAsRead: () => {},
+  markCardAsRead: () => {},
   deleteNotificationItem: () => {},
   clearAllRead: () => {},
   muteBoard: () => {},
@@ -66,6 +69,7 @@ export function SocketProvider({ children }) {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [byBoardUnread, setByBoardUnread] = useState({});
+  const [byCardUnread, setByCardUnread] = useState({});
   const [byCategoryUnread, setByCategoryUnread] = useState({});
   const [mutes, setMutes] = useState({ boards: [], cards: [] });
   const originIdRef = useRef(getTabOriginId());
@@ -115,8 +119,13 @@ export function SocketProvider({ children }) {
       if (typeof data.unread_total === 'number') {
         setUnreadCount(data.unread_total);
       }
-      if (data.by_board && typeof data.by_board === 'object') {
-        setByBoardUnread(data.by_board);
+      const boardMap = data.by_board || data.per_board;
+      if (boardMap && typeof boardMap === 'object') {
+        setByBoardUnread(boardMap);
+      }
+      const cardMap = data.by_card || data.per_card;
+      if (cardMap && typeof cardMap === 'object') {
+        setByCardUnread(cardMap);
       }
       if (data.by_category && typeof data.by_category === 'object') {
         setByCategoryUnread(data.by_category);
@@ -155,6 +164,7 @@ export function SocketProvider({ children }) {
       setNotifications([]);
       setUnreadCount(0);
       setByBoardUnread({});
+      setByCardUnread({});
       return;
     }
 
@@ -173,6 +183,8 @@ export function SocketProvider({ children }) {
 
     socketInstance.on('connect', () => {
       setConnected(true);
+      fetchSummary();
+      fetchNotifications();
     });
 
     socketInstance.on('connect_error', async (err) => {
@@ -207,6 +219,15 @@ export function SocketProvider({ children }) {
           [bId]: typeof notification.unread_board === 'number'
             ? notification.unread_board
             : ((prev[bId] || 0) + 1)
+        }));
+      }
+
+      // Update per-card unread count
+      if (notification.card_id) {
+        const cId = String(notification.card_id);
+        setByCardUnread((prev) => ({
+          ...prev,
+          [cId]: (prev[cId] || 0) + 1
         }));
       }
 
@@ -311,10 +332,12 @@ export function SocketProvider({ children }) {
     try {
       await apiFetch(`/api/notifications/${id}/read`, { method: 'PATCH' });
       let boardIdToDecrement = null;
+      let cardIdToDecrement = null;
       setNotifications((prev) =>
         prev.map((n) => {
           if (n.id === id) {
             if (!n.is_read && n.board_id) boardIdToDecrement = String(n.board_id);
+            if (!n.is_read && n.card_id) cardIdToDecrement = String(n.card_id);
             return { ...n, is_read: true };
           }
           return n;
@@ -326,6 +349,17 @@ export function SocketProvider({ children }) {
           ...prev,
           [boardIdToDecrement]: Math.max(0, (prev[boardIdToDecrement] || 1) - 1)
         }));
+      }
+      if (cardIdToDecrement) {
+        setByCardUnread((prev) => {
+          const nextVal = Math.max(0, (prev[cardIdToDecrement] || 1) - 1);
+          if (nextVal === 0) {
+            const copy = { ...prev };
+            delete copy[cardIdToDecrement];
+            return copy;
+          }
+          return { ...prev, [cardIdToDecrement]: nextVal };
+        });
       }
     } catch (err) {
       console.error('Failed to mark notification read:', err);
@@ -363,6 +397,7 @@ export function SocketProvider({ children }) {
       setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
       setUnreadCount(0);
       setByBoardUnread({});
+      setByCardUnread({});
       setByCategoryUnread({});
     } catch (err) {
       console.error('Failed to mark all read:', err);
@@ -380,10 +415,50 @@ export function SocketProvider({ children }) {
       );
       setByBoardUnread((prev) => ({ ...prev, [bKey]: 0 }));
       setUnreadCount((prev) => Math.max(0, prev - prevBoardCount));
+      setByCardUnread((prev) => {
+        const next = { ...prev };
+        notifications.forEach((n) => {
+          if (String(n.board_id) === bKey && n.card_id) {
+            delete next[String(n.card_id)];
+          }
+        });
+        return next;
+      });
     } catch (err) {
       console.error('Failed to mark board read:', err);
     }
   };
+
+  const markCardAsRead = useCallback(async (cardId, boardId = null) => {
+    if (!cardId) return;
+    const cKey = String(cardId);
+    const prevCardCount = Number(byCardUnread[cKey] || 0);
+    if (prevCardCount <= 0) return;
+
+    // Optimistic clear for instant UI feedback
+    setByCardUnread((prev) => {
+      const next = { ...prev };
+      delete next[cKey];
+      return next;
+    });
+    setNotifications((prev) =>
+      prev.map((n) => (String(n.card_id) === cKey ? { ...n, is_read: true } : n))
+    );
+    setUnreadCount((prev) => Math.max(0, prev - prevCardCount));
+    if (boardId) {
+      const bKey = String(boardId);
+      setByBoardUnread((prev) => ({
+        ...prev,
+        [bKey]: Math.max(0, (prev[bKey] || prevCardCount) - prevCardCount)
+      }));
+    }
+
+    try {
+      await markCardNotificationsAsRead(cardId);
+    } catch (err) {
+      console.error('Failed to mark card notifications read:', err);
+    }
+  }, [byCardUnread]);
 
   const deleteNotificationItem = async (id) => {
     try {
@@ -485,6 +560,7 @@ export function SocketProvider({ children }) {
         notifications,
         unreadCount,
         byBoardUnread,
+        byCardUnread,
         byCategoryUnread,
         mutes,
         isBoardMuted,
@@ -493,6 +569,7 @@ export function SocketProvider({ children }) {
         markAsUnread,
         markAllAsRead,
         markBoardAsRead,
+        markCardAsRead,
         deleteNotificationItem,
         clearAllRead,
         muteBoard,

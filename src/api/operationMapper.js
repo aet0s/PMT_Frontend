@@ -413,6 +413,9 @@ export function mapUrlToOperation(rawUrl, rawMethod = 'GET', initialData = {}) {
   m = path.match(/^\/notifications\/board\/([^/]+)\/read-all$/);
   if (m) return { operation: 'notifications.board_mark_all_read', data: { ...mergedData, board_id: m[1] } };
 
+  m = path.match(/^\/notifications\/card\/([^/]+)\/read-all$/);
+  if (m) return { operation: 'notifications.card_mark_all_read', data: { ...mergedData, card_id: m[1] } };
+
   m = path.match(/^\/notifications\/([^/]+)\/read$/);
   if (m) return { operation: 'notifications.mark_read', data: { ...mergedData, notification_id: m[1] } };
 

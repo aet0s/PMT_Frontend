@@ -314,7 +314,7 @@ export default function Board({
   const { reducedMotion: isReducedMotion } = useDisplayPreferences();
 
   // Socket & Live Multiplayer Drag Cursors State
-  const { socket } = useSocket() || {};
+  const { socket, byCardUnread = {} } = useSocket() || {};
   const [remoteDragCursors, setRemoteDragCursors] = useState({});
 
   // Remote teammate drag cursor updates
@@ -1813,6 +1813,7 @@ export default function Board({
                           focusMode={Boolean(effectiveFocusUserId || isFocusMyCards)}
                           focusTargetUserId={effectiveFocusUserId || (isFocusMyCards ? user?.id : null)}
                           onFocusEmployee={isAdminFocusAllowed ? setFocusedEmployee : null}
+                          byCardUnread={byCardUnread}
                         />
                       ));
                     })()}

@@ -16,7 +16,8 @@ import {
   Copy,
   Archive,
   Trash2,
-  Crosshair
+  Crosshair,
+  Bell
 } from 'lucide-react';
 import { usePermissions } from '../../context/PermissionContext';
 import { useAuth } from '../../hooks/useAuth';
@@ -37,7 +38,8 @@ export default function Card({
   isRemoteDragging = false,
   focusMode = false,
   focusTargetUserId = null,
-  onFocusEmployee = null
+  onFocusEmployee = null,
+  unreadCount = 0
 }) {
   const { hasPermission } = usePermissions();
   const { user } = useAuth();
@@ -229,6 +231,7 @@ export default function Card({
             : 'shadow-2xl border-primary ring-2 ring-primary/20 scale-105 rotate-1 z-50 bg-surface'
           : ''
         } ${isHighlighted && !isReducedMotion ? 'ring-2 ring-primary border-primary shadow-lg animate-pulse' : ''
+        } ${unreadCount > 0 && !isHighlighted ? 'ring-1 ring-primary/45 border-primary/50' : ''
         }`}
     >
       {isCompact ? (
@@ -248,6 +251,15 @@ export default function Card({
             >
               {card.title}
             </h4>
+            {unreadCount > 0 && (
+              <span
+                title={`${unreadCount} unread notification${unreadCount > 1 ? 's' : ''}`}
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-primary text-white shrink-0 whitespace-nowrap shadow-2xs"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                <span>{unreadCount === 1 ? 'New' : `${unreadCount} new`}</span>
+              </span>
+            )}
           </div>
 
           {/* Date only */}
@@ -271,6 +283,15 @@ export default function Card({
               <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider">
                 Task #{taskNumber ?? card.task_number ?? 1}
               </span>
+              {unreadCount > 0 && (
+                <span
+                  title={`${unreadCount} unread notification${unreadCount > 1 ? 's' : ''} (new card or update)`}
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-primary text-white whitespace-nowrap shadow-2xs"
+                >
+                  <Bell className="w-2.5 h-2.5 shrink-0" />
+                  <span>{unreadCount === 1 ? 'New' : `${unreadCount} new`}</span>
+                </span>
+              )}
               {/* Focused My Card Role Badge: only shown in Focus Mode */}
               {focusMode && isMyCard && (
                 <span

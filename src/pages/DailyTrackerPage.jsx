@@ -36,6 +36,7 @@ import Select from '../components/ui/Select';
 import { Modal } from '../components/ui/Modal';
 import { usePermissions } from '../context/PermissionContext';
 import { useAuth } from '../hooks/useAuth';
+import { useSocket } from '../context/SocketProvider';
 import DailyTrackerPeopleView from '../components/DailyTracker/DailyTrackerPeopleView';
 import DailyUpdatePanel from '../components/DailyTracker/DailyUpdatePanel';
 import { getServerNow, parseSafeDate, formatDate } from '../lib/dateFormat';
@@ -92,6 +93,7 @@ export default function DailyTrackerPage({
 }) {
   const { hasPermission, userRole, loading: permsLoading } = usePermissions();
   const { user } = useAuth();
+  const { socket } = useSocket() || {};
 
   const roleName = (typeof userRole === 'string' ? userRole : userRole?.name || workspace?.role_name || workspace?.role || user?.company_role || user?.role || '')?.toLowerCase();
   const userRank = Number(userRole?.rank || 0);
@@ -247,6 +249,43 @@ export default function DailyTrackerPage({
       dateInputRef.current?.focus();
     }
   };
+
+  // Real-time socket updates for Daily Tracker / My Status
+  useEffect(() => {
+    if (!socket || !effectiveWorkspaceId || !canViewDailyTracker) return;
+    socket.emit('join_workspace', { workspaceId: Number(effectiveWorkspaceId) });
+
+    let timer = null;
+    const debouncedRefresh = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        fetchTrackerData();
+      }, 350);
+    };
+
+    socket.on('card:created', debouncedRefresh);
+    socket.on('card:updated', debouncedRefresh);
+    socket.on('card:moved', debouncedRefresh);
+    socket.on('card:deleted', debouncedRefresh);
+    socket.on('checkin:created', debouncedRefresh);
+    socket.on('checkin:reviewed', debouncedRefresh);
+    socket.on('daily_update:created', debouncedRefresh);
+    socket.on('user:workspace_tasks_updated', debouncedRefresh);
+    socket.on('notification:new', debouncedRefresh);
+
+    return () => {
+      if (timer) clearTimeout(timer);
+      socket.off('card:created', debouncedRefresh);
+      socket.off('card:updated', debouncedRefresh);
+      socket.off('card:moved', debouncedRefresh);
+      socket.off('card:deleted', debouncedRefresh);
+      socket.off('checkin:created', debouncedRefresh);
+      socket.off('checkin:reviewed', debouncedRefresh);
+      socket.off('daily_update:created', debouncedRefresh);
+      socket.off('user:workspace_tasks_updated', debouncedRefresh);
+      socket.off('notification:new', debouncedRefresh);
+    };
+  }, [socket, effectiveWorkspaceId, canViewDailyTracker, fetchTrackerData]);
 
   // Reset page to 1 when filters change
   const handleDateChange = (newDate, isUserAction = true) => {
