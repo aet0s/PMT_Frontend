@@ -37,7 +37,7 @@ export function useSplitText(ref, enabled = true) {
         ctx = gsap.context(() => {
           split = new SplitText(el, {
             type: 'lines,words',
-            linesClass: 'overflow-hidden block',
+            linesClass: 'overflow-hidden block pb-[0.12em] -mb-[0.12em]',
           });
 
           if (split.lines) {
@@ -51,6 +51,13 @@ export function useSplitText(ref, enabled = true) {
             stagger: 0.015,
             ease: 'expo.out',
             clearProps: 'transform,opacity',
+            onComplete: () => {
+              if (split?.lines) {
+                split.lines.forEach((line) => {
+                  line.style.overflow = 'visible';
+                });
+              }
+            },
           });
         }, el);
       };
@@ -65,7 +72,7 @@ export function useSplitText(ref, enabled = true) {
             split.revert();
             split = new SplitText(el, {
               type: 'lines,words',
-              linesClass: 'overflow-hidden block',
+              linesClass: 'block pb-[0.12em] -mb-[0.12em]',
             });
             if (split.lines) {
               split.lines.forEach((line) => line.setAttribute('aria-hidden', 'true'));

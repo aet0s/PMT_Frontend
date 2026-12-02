@@ -57,18 +57,11 @@ export default function Hero({ reducedMotion }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Column: Copy & Actions */}
           <div className="lg:col-span-6 relative z-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-tint border border-primary/20 mb-6">
-              <span className="w-2 h-2 rounded-full bg-primary" aria-hidden="true" />
-              <span className="text-[11px] leading-[16px] tracking-[0.08em] uppercase font-semibold text-primary-text">
-                Enterprise Project Management
-              </span>
-            </div>
-
             <h1
               ref={headlineRef}
               tabIndex={-1}
               aria-label="Plan, track and deliver work with full visibility."
-              className="text-[42px] leading-[1.02] tracking-[-0.03em] sm:text-[64px] lg:text-[clamp(3.2rem,6.4vw,6rem)] lg:leading-[0.98] lg:tracking-[-0.035em] font-extrabold text-text-primary text-balance focus:outline-none"
+              className="text-[42px] leading-[1.08] tracking-[-0.03em] sm:text-[64px] lg:text-[clamp(3.2rem,6.2vw,5.75rem)] lg:leading-[1.08] lg:tracking-[-0.035em] font-extrabold text-text-primary text-balance focus:outline-none pb-2"
             >
               Plan, track and{' '}
               <span className="font-light landing-gradient-text">deliver</span> work with{' '}
