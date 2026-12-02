@@ -132,29 +132,8 @@ export default function Hero({ reducedMotion }) {
               </Suspense>
             )}
 
-            {/* Floating Real PMT Card 1 */}
-            <div className="absolute top-2 left-0 sm:left-2 bg-surface border border-border rounded-2xl p-4 landing-shadow-float w-64 z-20 pointer-events-none">
-              <div className="flex items-center justify-between gap-2 mb-1.5">
-                <span className="text-[12px] leading-[16px] font-semibold text-text-muted tabular-nums">
-                  TASK #1
-                </span>
-                <span className="text-[12px] leading-[16px] font-semibold px-2.5 py-0.5 rounded-full bg-primary-tint text-primary-text">
-                  Feature · Frontend
-                </span>
-              </div>
-              <p className="text-[14px] leading-[20px] font-semibold text-primary-text">Mobile Push Notifications</p>
-              <div className="mt-2.5 flex items-center justify-between gap-2">
-                <span className="text-[12px] leading-[16px] font-medium px-2 py-0.5 rounded-md bg-surface-muted text-text-secondary border border-border tabular-nums">
-                  4 comments
-                </span>
-                <span className="w-6 h-6 rounded-full bg-info-tint text-info-text border border-border text-[11px] font-semibold flex items-center justify-center">
-                  PP
-                </span>
-              </div>
-            </div>
-
-            {/* Floating Real PMT Card 2: Checklist */}
-            <div className="hidden sm:inline-flex absolute top-1/2 -translate-y-4 right-0 bg-surface border border-border rounded-full px-3.5 py-2 landing-shadow-float items-center gap-2 z-20 pointer-events-none">
+            {/* Floating Real PMT Card 2: Checklist (positioned cleanly at top-right edge) */}
+            <div className="hidden sm:inline-flex absolute top-4 right-0 bg-surface border border-border rounded-full px-3.5 py-2 landing-shadow-float items-center gap-2 z-20 pointer-events-none">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-warning-tint text-warning-text">
                 <span className="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true" />
                 <span className="text-[12px] leading-[16px] font-semibold">Campaign · 2/3</span>
@@ -163,7 +142,7 @@ export default function Hero({ reducedMotion }) {
             </div>
 
             {/* Floating Real PMT Card 3: Board Members */}
-            <div className="absolute bottom-2 sm:bottom-4 left-2 sm:left-6 bg-surface border border-border rounded-2xl px-4 py-2.5 landing-shadow-float flex items-center gap-3 z-20 pointer-events-none">
+            <div className="absolute bottom-2 sm:bottom-4 left-2 sm:left-4 bg-surface border border-border rounded-2xl px-4 py-2.5 landing-shadow-float flex items-center gap-3 z-20 pointer-events-none">
               <div className="flex -space-x-1.5" aria-hidden="true">
                 <span className="w-7 h-7 rounded-full bg-success-tint text-success-text border-2 border-surface flex items-center justify-center text-[11px] font-semibold">
                   OO

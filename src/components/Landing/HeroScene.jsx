@@ -64,10 +64,10 @@ function createCurvedBodyGeometry(width, height, radius, depth) {
     depth,
     curveSegments: 16,
     bevelEnabled: true,
-    bevelSegments: 4,
+    bevelSegments: 2,
     steps: 1,
-    bevelSize: 0.018,
-    bevelThickness: 0.018,
+    bevelSize: 0.006,
+    bevelThickness: 0.004,
   });
 }
 
@@ -219,7 +219,7 @@ export default function HeroScene({ heroSectionRef, onReady, onFallback }) {
 
     const scene = new Scene();
     const camera = new PerspectiveCamera(36, width / height, 0.1, 50);
-    camera.position.set(0, 0.1, 5.75);
+    camera.position.set(0, 0.05, 6.2);
 
     const primaryStr = readCssValue('--color-primary', 'rgb(37, 99, 235)');
     const primaryTextStr = readCssValue('--color-primary-text', 'rgb(29, 78, 216)');
@@ -262,13 +262,16 @@ export default function HeroScene({ heroSectionRef, onReady, onFallback }) {
     scene.add(keyLight);
 
     const stackGroup = new Group();
-    stackGroup.rotation.set(0.76, 0.04, -0.46);
+    stackGroup.rotation.set(0.58, 0.0, -0.28);
     scene.add(stackGroup);
 
-    // The 5 exact sample PMT cards provided by the user
+    // The 5 exact sample PMT cards provided by the user, fanned so every card is clearly visible
     const cardSpecs = [
       {
-        z: -0.78,
+        x: -0.48,
+        y: 0.62,
+        z: -0.72,
+        fanZ: 0.12,
         taskId: 'TASK #2',
         pills: [
           { label: 'Campaign', bg: palette.amberBg, fg: palette.amberFg, border: palette.border },
@@ -284,7 +287,10 @@ export default function HeroScene({ heroSectionRef, onReady, onFallback }) {
         bottomAccent: warningStr,
       },
       {
-        z: -0.39,
+        x: -0.24,
+        y: 0.31,
+        z: -0.36,
+        fanZ: 0.06,
         taskId: 'TASK #1',
         pills: [
           { label: 'Campaign', bg: palette.amberBg, fg: palette.amberFg, border: palette.border },
@@ -300,7 +306,10 @@ export default function HeroScene({ heroSectionRef, onReady, onFallback }) {
         bottomAccent: warningStr,
       },
       {
+        x: 0.0,
+        y: 0.0,
         z: 0.0,
+        fanZ: 0.0,
         taskId: 'TASK #3',
         pills: [
           { label: 'Design', bg: palette.slateBg, fg: palette.slateFg, border: palette.border },
@@ -316,7 +325,10 @@ export default function HeroScene({ heroSectionRef, onReady, onFallback }) {
         bottomAccent: primaryStr,
       },
       {
-        z: 0.39,
+        x: 0.24,
+        y: -0.31,
+        z: 0.36,
+        fanZ: -0.06,
         taskId: 'TASK #2',
         pills: [
           { label: 'Feature', bg: palette.blueBg, fg: palette.blueFg, border: palette.border },
@@ -335,7 +347,10 @@ export default function HeroScene({ heroSectionRef, onReady, onFallback }) {
         bottomAccent: primaryStr,
       },
       {
-        z: 0.78,
+        x: 0.48,
+        y: -0.62,
+        z: 0.72,
+        fanZ: -0.12,
         taskId: 'TASK #1',
         pills: [
           { label: 'Feature', bg: palette.blueBg, fg: palette.blueFg, border: palette.border },
@@ -352,11 +367,11 @@ export default function HeroScene({ heroSectionRef, onReady, onFallback }) {
       },
     ];
 
-    const bodyGeo = createCurvedBodyGeometry(2.52, 1.82, 0.16, 0.032);
-    const faceGeo = new PlaneGeometry(2.54, 1.83);
+    const bodyGeo = createCurvedBodyGeometry(2.38, 1.72, 0.16, 0.008);
+    const faceGeo = new PlaneGeometry(2.40, 1.73);
     const bodyMat = new MeshStandardMaterial({
-      color: new Color(primaryTintStr),
-      roughness: 0.3,
+      color: new Color(palette.surface),
+      roughness: 0.35,
       metalness: 0.02,
     });
 
@@ -374,15 +389,19 @@ export default function HeroScene({ heroSectionRef, onReady, onFallback }) {
       materials.push(faceMat);
 
       const cardGroup = new Group();
-      cardGroup.position.set(0, 0, spec.z);
+      cardGroup.position.set(spec.x, spec.y, spec.z);
+      cardGroup.rotation.z = spec.fanZ;
+      cardGroup.userData.baseX = spec.x;
+      cardGroup.userData.baseY = spec.y;
       cardGroup.userData.baseZ = spec.z;
+      cardGroup.userData.fanZ = spec.fanZ;
 
       const bodyMesh = new Mesh(bodyGeo, bodyMat);
-      bodyMesh.position.z = -0.026;
+      bodyMesh.position.z = -0.006;
       cardGroup.add(bodyMesh);
 
       const faceMesh = new Mesh(faceGeo, faceMat);
-      faceMesh.position.z = 0.028;
+      faceMesh.position.z = 0.008;
       cardGroup.add(faceMesh);
 
       stackGroup.add(cardGroup);
@@ -487,15 +506,20 @@ export default function HeroScene({ heroSectionRef, onReady, onFallback }) {
       pointer.currentY += (pointer.targetY - pointer.currentY) * 0.07;
 
       const p = scrollState.progress;
-      // Keep the stack centered inside the frustum so it never clips into a void on scroll
-      stackGroup.rotation.x = 0.76 + pointer.currentY + p * 0.18;
-      stackGroup.rotation.z = -0.46 + pointer.currentX - p * 0.18;
-      stackGroup.position.y = Math.sin(t * 0.9) * 0.05;
-      camera.position.z = 5.75 + p * 0.35;
+      // Mouse left -> cards move/tilt left; mouse right -> cards move/tilt right
+      stackGroup.position.x = pointer.currentX * 0.9;
+      stackGroup.position.y = Math.sin(t * 0.9) * 0.04 - pointer.currentY * 0.5;
+      stackGroup.rotation.x = 0.58 + pointer.currentY * 0.9 + p * 0.14;
+      stackGroup.rotation.y = pointer.currentX * 1.1;
+      stackGroup.rotation.z = -0.28 - pointer.currentX * 0.5 - p * 0.12;
+      camera.position.z = 6.2 + p * 0.4;
 
       panels.forEach((panel, idx) => {
-        const spread = 1 + p * 0.65;
+        const spread = 1 + p * 0.55;
+        panel.position.x = panel.userData.baseX * spread;
+        panel.position.y = panel.userData.baseY * spread;
         panel.position.z = panel.userData.baseZ * spread + Math.sin(t * 1.1 + idx * 0.55) * 0.015;
+        panel.rotation.z = panel.userData.fanZ * (1 + p * 0.35);
       });
 
       dotSeeds.forEach((d, idx) => {
