@@ -160,9 +160,8 @@ export default function BentoGrid({ reducedMotion }) {
               <div
                 key={stat.id}
                 style={reducedMotion ? undefined : { transitionDelay: `${idx * 70}ms` }}
-                className={`rounded-3xl bg-gradient-to-b ${stat.tone} border p-6 landing-shadow-soft hover:shadow-lg hover:-translate-y-1 transition-all duration-300 ${
-                  isVisible || reducedMotion ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-                }`}
+                className={`rounded-3xl bg-gradient-to-b ${stat.tone} border p-6 landing-shadow-soft hover:shadow-lg hover:-translate-y-1 transition-all duration-300 ${isVisible || reducedMotion ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                  }`}
               >
                 <div className="flex items-center justify-between mb-6">
                   <span className={`w-10 h-10 rounded-2xl flex items-center justify-center ${stat.iconTone}`}>

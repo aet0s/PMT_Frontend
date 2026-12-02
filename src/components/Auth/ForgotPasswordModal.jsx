@@ -153,15 +153,15 @@ export default function ForgotPasswordModal({ isOpen, onClose, initialEmail = ''
             Security Verification
           </div>
           <h3 className="text-xl font-bold text-text-primary tracking-tight">
-            {step === 'email' && 'Reset Organization Password'}
+            {step === 'email' && 'Reset Password'}
             {step === 'otp' && 'Verify 6-Digit Code'}
-            {step === 'password' && 'Set New Strong Password'}
+            {step === 'password' && 'Set New Password'}
             {step === 'success' && 'Password Reset Complete'}
           </h3>
           <p className="mt-1 text-xs text-text-secondary">
-            {step === 'email' && 'Enter your registered work email to receive a verification code.'}
+            {step === 'email' && 'Enter your account email address to receive a 6-digit verification code.'}
             {step === 'otp' && `Enter the 6-digit code sent to ${email}`}
-            {step === 'password' && 'Configure an enterprise-compliant password for your account.'}
+            {step === 'password' && 'Choose a strong new password for your account.'}
             {step === 'success' && 'Your password was successfully updated. You can now sign in.'}
           </p>
         </div>
@@ -177,7 +177,7 @@ export default function ForgotPasswordModal({ isOpen, onClose, initialEmail = ''
         {step === 'email' && (
           <form onSubmit={handleSendOtp} className="space-y-4">
             <Input
-              label="Registered Email Address"
+              label="Email Address"
               type="email"
               autoComplete="email"
               required

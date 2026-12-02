@@ -34,11 +34,10 @@ export default function Faq({ reducedMotion }) {
               return (
                 <div
                   key={item.id}
-                  className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
-                    isOpen
-                      ? 'bg-landing-wash-blue/50 border-primary/35 shadow-sm'
-                      : 'bg-surface border-border/80 hover:border-primary/30'
-                  }`}
+                  className={`rounded-2xl border transition-all duration-200 overflow-hidden ${isOpen
+                    ? 'bg-landing-wash-blue/50 border-primary/35 shadow-sm'
+                    : 'bg-surface border-border/80 hover:border-primary/30'
+                    }`}
                 >
                   <h3>
                     <button
@@ -53,9 +52,8 @@ export default function Faq({ reducedMotion }) {
                         {item.question}
                       </span>
                       <span
-                        className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                          isOpen ? 'bg-primary text-white' : 'bg-surface-muted text-text-muted'
-                        }`}
+                        className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${isOpen ? 'bg-primary text-white' : 'bg-surface-muted text-text-muted'
+                          }`}
                       >
                         <ChevronDown
                           className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}

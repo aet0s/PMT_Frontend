@@ -59,9 +59,8 @@ export default function HowItWorks({ reducedMotion }) {
         <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
           {/* Connecting progress line */}
           <div
-            className={`hidden md:block absolute top-11 left-16 right-16 h-0.5 bg-gradient-to-r from-primary via-landing-indigo to-landing-cyan-bright origin-left transition-transform duration-700 z-0 ${
-              inView || reducedMotion ? 'scale-x-100' : 'scale-x-0'
-            }`}
+            className={`hidden md:block absolute top-11 left-16 right-16 h-0.5 bg-gradient-to-r from-primary via-landing-indigo to-landing-cyan-bright origin-left transition-transform duration-700 z-0 ${inView || reducedMotion ? 'scale-x-100' : 'scale-x-0'
+              }`}
             aria-hidden="true"
           />
 
@@ -71,9 +70,8 @@ export default function HowItWorks({ reducedMotion }) {
               <div
                 key={item.step}
                 style={reducedMotion ? undefined : { transitionDelay: `${idx * 90}ms` }}
-                className={`relative z-10 bg-surface border border-primary/20 hover:border-primary/45 rounded-3xl p-6 sm:p-7 landing-shadow-soft hover:shadow-lg hover:-translate-y-1 transition-all duration-300 ${
-                  inView || reducedMotion ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-                }`}
+                className={`relative z-10 bg-surface border border-primary/20 hover:border-primary/45 rounded-3xl p-6 sm:p-7 landing-shadow-soft hover:shadow-lg hover:-translate-y-1 transition-all duration-300 ${inView || reducedMotion ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                  }`}
               >
                 <div className="flex items-center justify-between mb-5">
                   <span className="w-11 h-11 rounded-2xl bg-primary text-white flex items-center justify-center landing-shadow-primary">

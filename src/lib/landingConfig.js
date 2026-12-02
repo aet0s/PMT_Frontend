@@ -4,7 +4,7 @@
 
 export const LANDING_SITE_CONFIG = {
   brandName: 'TaskFlow',
-  domain: 'https://pmtmgmt.solarman.in',
+  domain: 'https://pmt.solarman.in',
   // To be confirmed by owner before production launch:
   companyName: 'Solarman Engineering Project Pvt. Ltd.',
   contactEmail: 'support@solarman.in',

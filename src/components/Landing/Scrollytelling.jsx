@@ -86,19 +86,17 @@ export default function Scrollytelling({ reducedMotion }) {
                   className="w-full text-left flex items-center gap-4 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-blue-bright rounded-2xl cursor-pointer"
                 >
                   <span
-                    className={`w-2.5 h-2.5 rounded-full shrink-0 transition-colors ${
-                      isActive
-                        ? 'bg-landing-cyan-bright ring-4 ring-landing-blue-bright/30'
-                        : 'bg-landing-ink-border group-hover:bg-landing-blue-bright'
-                    }`}
+                    className={`w-2.5 h-2.5 rounded-full shrink-0 transition-colors ${isActive
+                      ? 'bg-landing-cyan-bright ring-4 ring-landing-blue-bright/30'
+                      : 'bg-landing-ink-border group-hover:bg-landing-blue-bright'
+                      }`}
                     aria-hidden="true"
                   />
                   <div
-                    className={`flex-1 px-4 py-3.5 rounded-2xl border transition-all duration-150 ${
-                      isActive
-                        ? 'bg-landing-ink-card border-landing-blue-bright/70 landing-shadow-ink'
-                        : 'bg-landing-ink-elevated/60 border-landing-ink-border/60 opacity-75 hover:opacity-100'
-                    }`}
+                    className={`flex-1 px-4 py-3.5 rounded-2xl border transition-all duration-150 ${isActive
+                      ? 'bg-landing-ink-card border-landing-blue-bright/70 landing-shadow-ink'
+                      : 'bg-landing-ink-elevated/60 border-landing-ink-border/60 opacity-75 hover:opacity-100'
+                      }`}
                   >
                     <h3 className="text-[17px] leading-[24px] tracking-[-0.2px] font-semibold text-landing-ink-text">
                       {step.title}

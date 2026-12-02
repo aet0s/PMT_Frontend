@@ -109,11 +109,10 @@ export default function RolesSection() {
                   aria-controls="role-detail-panel"
                   onClick={() => setSelectedKey(role.key)}
                   onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                  className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl border text-left transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                    isSelected
-                      ? 'bg-surface border-primary/40 shadow-sm'
-                      : 'bg-transparent border-transparent hover:bg-surface/70 hover:border-border'
-                  }`}
+                  className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl border text-left transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isSelected
+                    ? 'bg-surface border-primary/40 shadow-sm'
+                    : 'bg-transparent border-transparent hover:bg-surface/70 hover:border-border'
+                    }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${meta.chip}`}>
@@ -127,9 +126,8 @@ export default function RolesSection() {
                     </div>
                   </div>
                   <ChevronRight
-                    className={`w-4 h-4 shrink-0 hidden lg:block transition-transform ${
-                      isSelected ? 'text-primary translate-x-0.5' : 'text-text-muted/50'
-                    }`}
+                    className={`w-4 h-4 shrink-0 hidden lg:block transition-transform ${isSelected ? 'text-primary translate-x-0.5' : 'text-text-muted/50'
+                      }`}
                     aria-hidden="true"
                   />
                 </button>

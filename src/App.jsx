@@ -107,9 +107,22 @@ function PublicAuthRoute({ children }) {
   return children;
 }
 
-// Root route: guests see the public landing page; signed-in users redirect to workspace
+// Root route: guests see the public landing page on the frontend domain; signed-in users redirect to workspace
 function RootLandingRoute() {
   const { user, loading } = useAuth();
+  const hostname = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '';
+  const isApiHost = hostname === 'pmtmgmt.solarman.in';
+
+  useEffect(() => {
+    if (isApiHost && typeof window !== 'undefined') {
+      window.location.replace(`https://pmt.solarman.in${window.location.pathname}${window.location.search}${window.location.hash}`);
+    }
+  }, [isApiHost]);
+
+  if (isApiHost) {
+    return <LoadingScreen />;
+  }
+
   let hasSessionHint = false;
   try {
     hasSessionHint = typeof localStorage !== 'undefined' && localStorage.getItem('taskflow_has_session') === '1';
