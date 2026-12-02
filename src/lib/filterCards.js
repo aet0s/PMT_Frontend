@@ -14,7 +14,8 @@ export function matchesCardFilter(card, {
   filterListId = null,
   filterStatus = 'all',
   filterMentionedOnly = false,
-  currentUserId = null
+  currentUserId = null,
+  currentUserName = ''
 } = {}) {
   // Search query filter (title or description)
   if (searchQuery && searchQuery.trim()) {
@@ -105,10 +106,28 @@ export function matchesCardFilter(card, {
 
   // Mentioned me filter
   if (filterMentionedOnly && currentUserId) {
-    const isMentioned = (card.mentioned_user_ids || []).some(
-      (id) => Number(id) === Number(currentUserId)
+    const uid = Number(currentUserId);
+    const inMentionedIds = (card.mentioned_user_ids || []).some(
+      (id) => Number(id) === uid
     );
-    if (!isMentioned) return false;
+    const normalizedName = (currentUserName || '').trim().toLowerCase();
+    const inComments = (card.comments || []).some((c) => {
+      if (c?.deleted_at) return false;
+      if (Array.isArray(c?.mentions) && c.mentions.some((m) => Number(m?.id || m?.user_id || m) === uid)) {
+        return true;
+      }
+      if (normalizedName && typeof c?.body === 'string') {
+        const bodyLower = c.body.toLowerCase();
+        const token = `@${normalizedName}`;
+        const idx = bodyLower.indexOf(token);
+        if (idx !== -1) {
+          const nextChar = bodyLower[idx + token.length];
+          if (!nextChar || !/[a-z0-9_]/i.test(nextChar)) return true;
+        }
+      }
+      return false;
+    });
+    if (!inMentionedIds && !inComments) return false;
   }
 
   return true;

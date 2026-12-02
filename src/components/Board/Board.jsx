@@ -736,7 +736,8 @@ export default function Board({
       filterAssignerId: filterAssignerId === 'all' ? null : filterAssignerId,
       filterStatus,
       filterMentionedOnly,
-      currentUserId: user?.id
+      currentUserId: user?.id,
+      currentUserName: user?.name || ''
     });
   };
 
