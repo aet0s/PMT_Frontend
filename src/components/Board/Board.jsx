@@ -137,6 +137,7 @@ export default function Board({
   const filterListId = searchParams.get('list') || 'all';
   const filterAssignerId = searchParams.get('assigner') || 'all';
   const filterStatus = searchParams.get('status') || 'all';
+  const filterMentionedOnly = searchParams.get('mentioned') === '1';
 
   const [isDetailedFilterOpen, setIsDetailedFilterOpen] = useState(false);
   const [isFocusMyCards, setIsFocusMyCards] = useState(() => {
@@ -295,6 +296,15 @@ export default function Board({
     });
   };
 
+  const setFilterMentionedOnly = (enabled) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (enabled) next.set('mentioned', '1');
+      else next.delete('mentioned');
+      return next;
+    });
+  };
+
   const handleClearAllFilters = () => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
@@ -305,6 +315,7 @@ export default function Board({
       next.delete('list');
       next.delete('assigner');
       next.delete('status');
+      next.delete('mentioned');
       return next;
     });
   };
@@ -724,6 +735,7 @@ export default function Board({
       filterListId: filterListId === 'all' ? null : filterListId,
       filterAssignerId: filterAssignerId === 'all' ? null : filterAssignerId,
       filterStatus,
+      filterMentionedOnly,
       currentUserId: user?.id
     });
   };
@@ -876,6 +888,7 @@ export default function Board({
     if (filterMemberId && filterMemberId !== 'all') count++;
     if (filterAssignerId && filterAssignerId !== 'all') count++;
     if (filterStatus && filterStatus !== 'all') count++;
+    if (filterMentionedOnly) count++;
     return count;
   }, [
     searchQuery,
@@ -884,7 +897,8 @@ export default function Board({
     filterListId,
     filterMemberId,
     filterAssignerId,
-    filterStatus
+    filterStatus,
+    filterMentionedOnly
   ]);
 
   // Unique labels on this board
@@ -1527,6 +1541,18 @@ export default function Board({
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setFilterMentionedOnly(!filterMentionedOnly)}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                          filterMentionedOnly
+                            ? 'bg-primary text-white border-primary'
+                            : 'bg-surface text-text-secondary border-border hover:text-text-primary'
+                        }`}
+                        aria-pressed={filterMentionedOnly}
+                      >
+                        @ Mentioned me
+                      </button>
                       {activeFiltersCount > 0 && (
                         <button
                           type="button"
@@ -1722,6 +1748,15 @@ export default function Board({
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary-tint text-primary border border-primary/20">
                           <span>Status: {filterStatus === 'incomplete' ? 'Active Only' : 'Completed Only'}</span>
                           <button type="button" onClick={() => setFilterStatus('all')} className="hover:opacity-75 cursor-pointer" aria-label="Remove status filter">
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      )}
+
+                      {filterMentionedOnly && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary-tint text-primary border border-primary/20">
+                          <span>@ Mentioned me</span>
+                          <button type="button" onClick={() => setFilterMentionedOnly(false)} className="hover:opacity-75 cursor-pointer" aria-label="Remove mentioned filter">
                             <X className="w-3 h-3" />
                           </button>
                         </span>

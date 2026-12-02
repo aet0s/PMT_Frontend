@@ -35,9 +35,11 @@ import Modal from '../ui/Modal';
 import Switch from '../ui/Switch';
 import {
   getNotifications,
+  getMentionedCards,
   markNotificationAsRead,
   markNotificationAsUnread,
   markAllNotificationsAsRead,
+  markCardNotificationsAsRead,
   deleteNotification,
   clearReadNotifications,
   getNotificationPreferences,
@@ -59,6 +61,34 @@ const FILTER_TABS = [
 ];
 
 const PAGE_SIZE = 20;
+
+function mapMentionToItem(m) {
+  return {
+    id: `mention-${m.card_id}`,
+    is_persistent_mention: true,
+    event_type: 'comment.mention',
+    type: 'mention',
+    card_id: m.card_id,
+    card_title: m.card_title,
+    list_id: m.list_id,
+    list_name: m.list_name,
+    board_id: m.board_id,
+    board_name: m.board_name,
+    workspace_id: m.workspace_id,
+    workspace_name: m.workspace_name,
+    actor_user_id: m.actor_user_id,
+    actor_name: m.actor_name,
+    message: `${m.actor_name || 'Someone'} mentioned you on "${m.card_title || 'a card'}": ${m.comment_body || ''}`,
+    count: m.mention_count || 1,
+    is_read: !m.has_unread_notification,
+    created_at: m.latest_mention_at || m.mentioned_at,
+    comment_id: m.comment_id,
+    meta: {
+      commentId: m.comment_id,
+      rootCommentId: m.root_comment_id || m.comment_id
+    }
+  };
+}
 
 // Helper to determine day grouping label
 function getDayGroupLabel(dateString) {
@@ -214,22 +244,37 @@ export default function NotificationsPage({
     return <Bell className="w-4 h-4 text-text-muted" />;
   };
 
-  // Fetch initial notifications
+  // Fetch initial notifications (or persistent mentioned cards when activeFilter === 'mentions')
   const fetchInitialNotifications = useCallback(async () => {
     setLoading(true);
     setPage(1);
     try {
-      const data = await getNotifications({
-        page: 1,
-        limit: PAGE_SIZE,
-        filter: activeFilter,
-        search: searchQuery.trim(),
-        workspaceId: selectedWorkspaceId,
-        boardId: selectedBoardFilter !== 'all' ? selectedBoardFilter : null
-      });
-      setNotifications(data.notifications || []);
-      setTotalCount(data.total_count ?? (data.counts?.all || (data.notifications || []).length));
-      setHasMore(Boolean(data.has_more));
+      const boardFilterId = selectedBoardFilter !== 'all' ? selectedBoardFilter : null;
+      if (activeFilter === 'mentions') {
+        const data = await getMentionedCards({
+          page: 1,
+          limit: PAGE_SIZE,
+          search: searchQuery.trim(),
+          workspaceId: selectedWorkspaceId,
+          boardId: boardFilterId
+        });
+        const items = (data.mentions || []).map(mapMentionToItem);
+        setNotifications(items);
+        setTotalCount(data.total_count ?? items.length);
+        setHasMore(Boolean(data.has_more));
+      } else {
+        const data = await getNotifications({
+          page: 1,
+          limit: PAGE_SIZE,
+          filter: activeFilter,
+          search: searchQuery.trim(),
+          workspaceId: selectedWorkspaceId,
+          boardId: boardFilterId
+        });
+        setNotifications(data.notifications || []);
+        setTotalCount(data.total_count ?? (data.counts?.all || (data.notifications || []).length));
+        setHasMore(Boolean(data.has_more));
+      }
     } catch (err) {
       console.error('Failed to fetch notifications page:', err);
     } finally {
@@ -247,17 +292,32 @@ export default function NotificationsPage({
     setLoadingMore(true);
     const nextPage = page + 1;
     try {
-      const data = await getNotifications({
-        page: nextPage,
-        limit: PAGE_SIZE,
-        filter: activeFilter,
-        search: searchQuery.trim(),
-        workspaceId: selectedWorkspaceId,
-        boardId: selectedBoardFilter !== 'all' ? selectedBoardFilter : null
-      });
-      setNotifications((prev) => [...prev, ...(data.notifications || [])]);
-      setPage(nextPage);
-      setHasMore(Boolean(data.has_more));
+      const boardFilterId = selectedBoardFilter !== 'all' ? selectedBoardFilter : null;
+      if (activeFilter === 'mentions') {
+        const data = await getMentionedCards({
+          page: nextPage,
+          limit: PAGE_SIZE,
+          search: searchQuery.trim(),
+          workspaceId: selectedWorkspaceId,
+          boardId: boardFilterId
+        });
+        const items = (data.mentions || []).map(mapMentionToItem);
+        setNotifications((prev) => [...prev, ...items]);
+        setPage(nextPage);
+        setHasMore(Boolean(data.has_more));
+      } else {
+        const data = await getNotifications({
+          page: nextPage,
+          limit: PAGE_SIZE,
+          filter: activeFilter,
+          search: searchQuery.trim(),
+          workspaceId: selectedWorkspaceId,
+          boardId: boardFilterId
+        });
+        setNotifications((prev) => [...prev, ...(data.notifications || [])]);
+        setPage(nextPage);
+        setHasMore(Boolean(data.has_more));
+      }
     } catch (err) {
       console.error('Failed to load more notifications:', err);
     } finally {
@@ -363,7 +423,19 @@ export default function NotificationsPage({
 
   const handleCardClick = (n) => {
     if (!n.is_read) {
-      handleToggleRead(n);
+      if (n.is_persistent_mention && n.card_id) {
+        markCardNotificationsAsRead(n.card_id)
+          .then(() => {
+            setNotifications((prev) =>
+              prev.map((item) => (item.id === n.id ? { ...item, is_read: true } : item))
+            );
+            refetchNotifications?.();
+            refetchSummary?.();
+          })
+          .catch(console.error);
+      } else {
+        handleToggleRead(n);
+      }
     }
     if (onSelectNotificationCard && (n.card_id || n.board_id)) {
       let meta = n.meta;
@@ -818,28 +890,30 @@ export default function NotificationsPage({
                                 </div>
                               </div>
 
-                              {/* Right Quick Action Buttons */}
-                              <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <button
-                                  type="button"
-                                  onClick={() => handleToggleRead(n)}
-                                  aria-label={n.is_read ? 'Mark notification as unread' : 'Mark notification as read'}
-                                  title={n.is_read ? 'Mark as unread' : 'Mark as read'}
-                                  className="p-2 text-text-muted hover:text-primary hover:bg-surface-muted rounded-xl transition-colors cursor-pointer"
-                                >
-                                  {n.is_read ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                                </button>
+                              {/* Right Quick Action Buttons (notification rows only) */}
+                              {!n.is_persistent_mention && (
+                                <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleRead(n)}
+                                    aria-label={n.is_read ? 'Mark notification as unread' : 'Mark notification as read'}
+                                    title={n.is_read ? 'Mark as unread' : 'Mark as read'}
+                                    className="p-2 text-text-muted hover:text-primary hover:bg-surface-muted rounded-xl transition-colors cursor-pointer"
+                                  >
+                                    {n.is_read ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                  </button>
 
-                                <button
-                                  type="button"
-                                  onClick={() => handleDelete(n.id)}
-                                  aria-label="Delete notification"
-                                  title="Delete notification"
-                                  className="p-2 text-text-muted hover:text-danger hover:bg-danger-tint rounded-xl transition-colors cursor-pointer"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </button>
-                              </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDelete(n.id)}
+                                    aria-label="Delete notification"
+                                    title="Delete notification"
+                                    className="p-2 text-text-muted hover:text-danger hover:bg-danger-tint rounded-xl transition-colors cursor-pointer"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              )}
 
                               {/* Unread dot indicator */}
                               {!n.is_read && (
@@ -1102,7 +1176,9 @@ export default function NotificationsPage({
           setConfirmClearOpen(false);
           try {
             await clearReadNotifications();
-            setNotifications((prev) => prev.filter((item) => !item.is_read));
+            if (activeFilter !== 'mentions') {
+              setNotifications((prev) => prev.filter((item) => !item.is_read));
+            }
             fetchInitialNotifications();
             refetchNotifications();
             refetchSummary();

@@ -1,0 +1,171 @@
+{
+  "generatedAt": "2026-12-02T09:18:10.240Z",
+  "videos": {
+    "c1-hero": {
+      "poster": "/landing-media/posters/c1-hero.webp",
+      "posterSizeKB": 3,
+      "sources": {
+        "webm": "/landing-media/videos/c1-hero.webm",
+        "mp4": "/landing-media/videos/c1-hero.mp4"
+      },
+      "mp4SizeKB": 418,
+      "webmSizeKB": 339
+    },
+    "c2-boards": {
+      "poster": "/landing-media/posters/c2-boards.webp",
+      "posterSizeKB": 12,
+      "sources": {
+        "webm": "/landing-media/videos/c2-boards.webm",
+        "mp4": "/landing-media/videos/c2-boards.mp4"
+      },
+      "mp4SizeKB": 289,
+      "webmSizeKB": 328
+    },
+    "c3-collaborate": {
+      "poster": "/landing-media/posters/c3-collaborate.webp",
+      "posterSizeKB": 16,
+      "sources": {
+        "webm": "/landing-media/videos/c3-collaborate.webm",
+        "mp4": "/landing-media/videos/c3-collaborate.mp4"
+      },
+      "mp4SizeKB": 247,
+      "webmSizeKB": 318
+    },
+    "c4-daily-tracker": {
+      "poster": "/landing-media/posters/c4-daily-tracker.webp",
+      "posterSizeKB": 15,
+      "sources": {
+        "webm": "/landing-media/videos/c4-daily-tracker.webm",
+        "mp4": "/landing-media/videos/c4-daily-tracker.mp4"
+      },
+      "mp4SizeKB": 172,
+      "webmSizeKB": 273
+    },
+    "c5-roles-audit": {
+      "poster": "/landing-media/posters/c5-roles-audit.webp",
+      "posterSizeKB": 3,
+      "sources": {
+        "webm": "/landing-media/videos/c5-roles-audit.webm",
+        "mp4": "/landing-media/videos/c5-roles-audit.mp4"
+      },
+      "mp4SizeKB": 169,
+      "webmSizeKB": 203
+    },
+    "c6-reports": {
+      "poster": "/landing-media/posters/c6-reports.webp",
+      "posterSizeKB": 3,
+      "sources": {
+        "webm": "/landing-media/videos/c6-reports.webm",
+        "mp4": "/landing-media/videos/c6-reports.mp4"
+      },
+      "mp4SizeKB": 88,
+      "webmSizeKB": 164
+    },
+    "c7-notes": {
+      "poster": "/landing-media/posters/c7-notes.webp",
+      "posterSizeKB": 15,
+      "sources": {
+        "webm": "/landing-media/videos/c7-notes.webm",
+        "mp4": "/landing-media/videos/c7-notes.mp4"
+      },
+      "mp4SizeKB": 133,
+      "webmSizeKB": 196
+    },
+    "c8-mytasks": {
+      "poster": "/landing-media/posters/c8-mytasks.webp",
+      "posterSizeKB": 12,
+      "sources": {
+        "webm": "/landing-media/videos/c8-mytasks.webm",
+        "mp4": "/landing-media/videos/c8-mytasks.mp4"
+      },
+      "mp4SizeKB": 128,
+      "webmSizeKB": 139
+    }
+  },
+  "screenshots": {
+    "audit-log": {
+      "src": "/landing-media/screenshots/audit-log.webp",
+      "width": 1440,
+      "height": 900,
+      "sizeKB": 70
+    },
+    "board": {
+      "src": "/landing-media/screenshots/board.webp",
+      "width": 1440,
+      "height": 900,
+      "sizeKB": 95
+    },
+    "card-detail": {
+      "src": "/landing-media/screenshots/card-detail.webp",
+      "width": 1440,
+      "height": 900,
+      "sizeKB": 72
+    },
+    "daily-tracker": {
+      "src": "/landing-media/screenshots/daily-tracker.webp",
+      "width": 1440,
+      "height": 900,
+      "sizeKB": 78
+    },
+    "home-workspaces": {
+      "src": "/landing-media/screenshots/home-workspaces.webp",
+      "width": 1440,
+      "height": 900,
+      "sizeKB": 69
+    },
+    "members": {
+      "src": "/landing-media/screenshots/members.webp",
+      "width": 1440,
+      "height": 900,
+      "sizeKB": 67
+    },
+    "mobile-board": {
+      "src": "/landing-media/screenshots/mobile-board.webp",
+      "width": 780,
+      "height": 1688,
+      "sizeKB": 86
+    },
+    "mobile-tracker": {
+      "src": "/landing-media/screenshots/mobile-tracker.webp",
+      "width": 780,
+      "height": 1688,
+      "sizeKB": 68
+    },
+    "my-tasks": {
+      "src": "/landing-media/screenshots/my-tasks.webp",
+      "width": 1440,
+      "height": 900,
+      "sizeKB": 106
+    },
+    "notes": {
+      "src": "/landing-media/screenshots/notes.webp",
+      "width": 1440,
+      "height": 900,
+      "sizeKB": 63
+    },
+    "notifications": {
+      "src": "/landing-media/screenshots/notifications.webp",
+      "width": 1440,
+      "height": 900,
+      "sizeKB": 105
+    },
+    "reports": {
+      "src": "/landing-media/screenshots/reports.webp",
+      "width": 1440,
+      "height": 900,
+      "sizeKB": 66
+    },
+    "roles": {
+      "src": "/landing-media/screenshots/roles.webp",
+      "width": 1440,
+      "height": 900,
+      "sizeKB": 70
+    },
+    "workspace-settings": {
+      "src": "/landing-media/screenshots/workspace-settings.webp",
+      "width": 1440,
+      "height": 900,
+      "sizeKB": 70
+    }
+  }
+}

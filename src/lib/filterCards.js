@@ -13,6 +13,7 @@ export function matchesCardFilter(card, {
   filterDueDate = 'all',
   filterListId = null,
   filterStatus = 'all',
+  filterMentionedOnly = false,
   currentUserId = null
 } = {}) {
   // Search query filter (title or description)
@@ -100,6 +101,14 @@ export function matchesCardFilter(card, {
     const isDone = Boolean(card.is_complete || card.stage === 'done' || card.stage === 'completed');
     if (filterStatus === 'incomplete' && isDone) return false;
     if (filterStatus === 'completed' && !isDone) return false;
+  }
+
+  // Mentioned me filter
+  if (filterMentionedOnly && currentUserId) {
+    const isMentioned = (card.mentioned_user_ids || []).some(
+      (id) => Number(id) === Number(currentUserId)
+    );
+    if (!isMentioned) return false;
   }
 
   return true;

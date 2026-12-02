@@ -24,6 +24,25 @@ export async function getNotifications({
   return apiFetch(`/api/notifications?${params.toString()}`);
 }
 
+export async function getMentionedCards({
+  page = 1,
+  limit = 20,
+  search = '',
+  workspaceId = null,
+  boardId = null,
+  includeArchived = false
+} = {}) {
+  const params = new URLSearchParams();
+  params.set('page', String(page));
+  params.set('limit', String(limit));
+  if (search) params.set('search', search);
+  if (workspaceId) params.set('workspace_id', String(workspaceId));
+  if (boardId) params.set('board_id', String(boardId));
+  if (includeArchived) params.set('include_archived', 'true');
+
+  return apiFetch(`/api/notifications/mentions?${params.toString()}`);
+}
+
 export async function getUnreadCount() {
   return apiFetch('/api/notifications/unread-count');
 }
