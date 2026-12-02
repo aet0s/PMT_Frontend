@@ -164,8 +164,10 @@ export default function BoardPage() {
   };
 
   // Load Workspaces on mount and validate workspaceId from URL
-  const loadWorkspaces = useCallback(async () => {
-    setLoadingWorkspaces(true);
+  const loadWorkspaces = useCallback(async (isSilent = false) => {
+    if (!isSilent) {
+      setLoadingWorkspaces(true);
+    }
     try {
       const data = await getWorkspaces();
       const fetchedWorkspaces = data.workspaces || [];
@@ -205,7 +207,9 @@ export default function BoardPage() {
       console.error('Failed to load workspaces:', err);
       setIsNotFound(false);
     } finally {
-      setLoadingWorkspaces(false);
+      if (!isSilent) {
+        setLoadingWorkspaces(false);
+      }
     }
   }, [workspaceId, user?.tenant_id, navigate]);
 
@@ -221,13 +225,17 @@ export default function BoardPage() {
     const debouncedLoadWorkspaces = () => {
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
-        loadWorkspaces();
+        loadWorkspaces(true);
       }, 400);
     };
 
     socket.on('workspace:created', debouncedLoadWorkspaces);
     socket.on('user:workspaces_updated', debouncedLoadWorkspaces);
     socket.on('user:workspace_tasks_updated', debouncedLoadWorkspaces);
+    socket.on('card:created', debouncedLoadWorkspaces);
+    socket.on('card:updated', debouncedLoadWorkspaces);
+    socket.on('card:moved', debouncedLoadWorkspaces);
+    socket.on('card:deleted', debouncedLoadWorkspaces);
     socket.on('member:added', debouncedLoadWorkspaces);
     socket.on('member:removed', debouncedLoadWorkspaces);
 
@@ -236,6 +244,10 @@ export default function BoardPage() {
       socket.off('workspace:created', debouncedLoadWorkspaces);
       socket.off('user:workspaces_updated', debouncedLoadWorkspaces);
       socket.off('user:workspace_tasks_updated', debouncedLoadWorkspaces);
+      socket.off('card:created', debouncedLoadWorkspaces);
+      socket.off('card:updated', debouncedLoadWorkspaces);
+      socket.off('card:moved', debouncedLoadWorkspaces);
+      socket.off('card:deleted', debouncedLoadWorkspaces);
       socket.off('member:added', debouncedLoadWorkspaces);
       socket.off('member:removed', debouncedLoadWorkspaces);
     };
@@ -1583,6 +1595,7 @@ export default function BoardPage() {
         });
         setSelectedCard((prev) => (prev && prev.id === cardId ? { ...prev, ...serverCard } : prev));
       }
+      loadWorkspaces(true);
     } catch (err) {
       const isCompletionNoteErr =
         err?.code === 'ONE_LINE_RESULT_REQUIRED' ||
@@ -1655,6 +1668,9 @@ export default function BoardPage() {
     try {
       await updateCard(cardId, updates);
       loadActiveBoard(activeBoardIdRef.current);
+      if (updates.is_complete !== undefined || updates.is_archived !== undefined || updates.list_id !== undefined) {
+        loadWorkspaces(true);
+      }
       if (updates.is_archived === true) {
         toast.success('Card archived', {
           action: {
@@ -1747,7 +1763,8 @@ export default function BoardPage() {
         try {
           await deleteCard(cardId);
           setSelectedCard(null);
-          loadActiveBoard(activeBoardIdRef.current);
+          loadActiveBoard(activeBoardIdRef.current, true);
+          loadWorkspaces(true);
           toast.success('Card deleted');
         } catch (err) {
           toast.error(err?.message || 'Failed to delete card');

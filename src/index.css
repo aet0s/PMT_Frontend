@@ -626,7 +626,13 @@
     height: 0px !important;
     display: none !important;
   }
-  body, html, div, main, section, ul {
+
+  body,
+  html,
+  div,
+  main,
+  section,
+  ul {
     -ms-overflow-style: none !important;
     scrollbar-width: none !important;
   }
@@ -1060,12 +1066,10 @@ html.reduce-motion [id^="card-"]:hover,
   pointer-events: none;
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    320px circle at var(--mx, 68%) var(--my, 38%),
-    var(--color-primary-tint),
-    rgba(37, 99, 235, 0.04) 45%,
-    transparent 75%
-  );
+  background: radial-gradient(320px circle at var(--mx, 68%) var(--my, 38%),
+      var(--color-primary-tint),
+      rgba(37, 99, 235, 0.04) 45%,
+      transparent 75%);
   transition: opacity 200ms ease-out;
 }
 
@@ -1082,4 +1086,51 @@ html.reduce-motion [id^="card-"]:hover,
 html.reduce-motion .landing-weight-shift,
 :root.reduce-motion .landing-weight-shift {
   transition: none !important;
+}
+
+@keyframes landingMarqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes landingMarqueeRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.landing-marquee-mask {
+  mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+}
+
+.landing-marquee-track-left {
+  display: flex;
+  width: max-content;
+  animation: landingMarqueeLeft 36s linear infinite;
+}
+
+.landing-marquee-track-right {
+  display: flex;
+  width: max-content;
+  animation: landingMarqueeRight 40s linear infinite;
+}
+
+.landing-marquee-group:hover .landing-marquee-track-left,
+.landing-marquee-group:hover .landing-marquee-track-right {
+  animation-play-state: paused;
+}
+
+html.reduce-motion .landing-marquee-track-left,
+html.reduce-motion .landing-marquee-track-right,
+:root.reduce-motion .landing-marquee-track-left,
+:root.reduce-motion .landing-marquee-track-right {
+  animation: none !important;
 }

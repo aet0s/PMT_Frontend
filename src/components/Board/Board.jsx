@@ -1101,25 +1101,25 @@ export default function Board({
             aria-label="Sprint Board Workspace"
             className={`w-full h-full rounded-2xl sm:rounded-[28px] lg:rounded-[36px] ${boardBgClass} p-3 sm:p-5 lg:p-6 flex flex-col overflow-hidden shadow-xs relative`}
           >
-            {/* Top of Board Surface: Teammates, Invite Pill, and "Create Task +" CTA (Matching Reference Image) */}
-            <div className="flex items-center justify-between gap-3 text-xs shrink-0 select-none pb-4">
-              {/* Left: Clickable Member Count Button & Board Permissions Dropdown */}
-              <div className="flex items-center gap-3">
+            {/* Top of Board Surface: Teammates, Invite Pill, and Filter Controls */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs shrink-0 select-none pb-4">
+              {/* Left: Clickable Member Count Button & Add Member */}
+              <div className="flex items-center gap-2 shrink-0">
                 <div className="relative" ref={boardMembersDropdownRef}>
                   <button
                     type="button"
                     onClick={() => setIsBoardMembersDropdownOpen((prev) => !prev)}
-                    className={`flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 bg-surface hover:bg-surface-hover border border-border/80 rounded-full shadow-2xs transition-all cursor-pointer min-h-[36px] text-xs sm:text-sm font-bold ${isBoardMembersDropdownOpen ? 'ring-2 ring-primary/20 border-primary/40 bg-surface-muted/60' : ''
+                    className={`flex items-center gap-1.5 px-3 py-1.5 bg-surface hover:bg-surface-hover border border-border/80 rounded-full shadow-2xs transition-all cursor-pointer min-h-[34px] text-xs font-bold whitespace-nowrap shrink-0 ${isBoardMembersDropdownOpen ? 'ring-2 ring-primary/20 border-primary/40 bg-surface-muted/60' : ''
                       }`}
                     title="Click to view all users with permission to access this board"
                     aria-label="Click to view all users with permission to access this board"
                     aria-expanded={isBoardMembersDropdownOpen}
                   >
-                    <Users className="w-4 h-4 text-primary" />
+                    <Users className="w-3.5 h-3.5 text-primary shrink-0" />
                     <span className="text-text-primary">
                       {permittedMembers.length === 1 ? '1 Member' : `${permittedMembers.length} Members`}
                     </span>
-                    <ChevronDown className={`w-3.5 h-3.5 text-text-muted transition-transform duration-200 ${isBoardMembersDropdownOpen ? 'rotate-180 text-primary' : ''}`} />
+                    <ChevronDown className={`w-3.5 h-3.5 text-text-muted shrink-0 transition-transform duration-200 ${isBoardMembersDropdownOpen ? 'rotate-180 text-primary' : ''}`} />
                   </button>
 
                   {isBoardMembersDropdownOpen && (
@@ -1210,7 +1210,7 @@ export default function Board({
                         setIsAddBoardMemberDropdownOpen((prev) => !prev);
                         setIsBoardMembersDropdownOpen(false);
                       }}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 bg-primary hover:bg-primary-hover active:bg-primary-active text-white rounded-full shadow-2xs transition-all cursor-pointer min-h-[36px] text-xs sm:text-sm font-bold ${isAddBoardMemberDropdownOpen ? 'ring-2 ring-primary/40 brightness-110' : ''
+                      className={`flex items-center gap-1.5 px-3 py-1.5 bg-primary hover:bg-primary-hover active:bg-primary-active text-white rounded-full shadow-2xs transition-all cursor-pointer min-h-[34px] text-xs font-bold whitespace-nowrap shrink-0 ${isAddBoardMemberDropdownOpen ? 'ring-2 ring-primary/40 brightness-110' : ''
                         }`}
                       title="Add already invited workspace member to this board"
                       aria-label="Add Member to board"
@@ -1283,10 +1283,10 @@ export default function Board({
                 )}
               </div>
 
-              {/* Right: Board Filter Controls replacing Create Task button */}
-              <div className="flex items-center gap-2 flex-wrap justify-end">
+              {/* Right: Board Filter Controls */}
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
                 {/* Quick Label Filter */}
-                <div className="w-28 sm:w-32 hidden md:block">
+                <div className="w-28 hidden 2xl:block">
                   <Select
                     value={filterLabelId || 'all'}
                     onChange={(val) => setFilterLabelId(val)}
@@ -1302,7 +1302,7 @@ export default function Board({
                 </div>
 
                 {/* Quick Due Date Filter */}
-                <div className="w-28 sm:w-32 hidden lg:block">
+                <div className="w-28 hidden 2xl:block">
                   <Select
                     value={filterDueDate}
                     onChange={(val) => setFilterDueDate(val)}
@@ -1321,7 +1321,7 @@ export default function Board({
                 </div>
 
                 {/* Quick Assignee Filter */}
-                <div className="w-28 sm:w-32 hidden xl:block">
+                <div className="w-28 hidden 2xl:block">
                   <Select
                     value={filterMemberId || 'all'}
                     onChange={(val) => setFilterMemberId(val)}
@@ -1347,7 +1347,7 @@ export default function Board({
                       ? 'Focus My Cards is ON: Your cards are spotlighted while other cards are dimmed'
                       : 'Spotlight your cards: Highlights cards assigned to or by you and dims other cards'
                   }
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold transition-all cursor-pointer min-h-[36px] shadow-2xs border ${isFocusMyCards
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer min-h-[34px] whitespace-nowrap shrink-0 shadow-2xs border ${isFocusMyCards
                       ? 'bg-primary text-white border-primary shadow-xs ring-2 ring-primary/30'
                       : 'bg-surface hover:bg-surface-hover border-border/80 text-text-primary hover:border-primary/50'
                     }`}
@@ -1373,7 +1373,7 @@ export default function Board({
                       aria-expanded={isEmployeeFocusMenuOpen}
                       aria-label="Focus on an employee's cards"
                       title="Focus on an individual employee's cards on the board"
-                      className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold transition-all cursor-pointer min-h-[36px] shadow-2xs border whitespace-nowrap ${
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer min-h-[34px] shadow-2xs border whitespace-nowrap shrink-0 ${
                         effectiveFocusUserId
                           ? 'bg-primary text-white border-primary shadow-xs ring-2 ring-primary/30'
                           : 'bg-surface hover:bg-surface-hover border-border/80 text-text-primary hover:border-primary/50'
@@ -1443,7 +1443,7 @@ export default function Board({
                   type="button"
                   onClick={() => setFilterStatus(filterStatus === 'incomplete' ? 'all' : 'incomplete')}
                   title={filterStatus === 'incomplete' ? 'Completed cards are hidden. Click to show.' : 'Click to hide completed cards.'}
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold transition-all cursor-pointer min-h-[36px] shadow-2xs border ${filterStatus === 'incomplete'
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer min-h-[34px] whitespace-nowrap shrink-0 shadow-2xs border ${filterStatus === 'incomplete'
                       ? 'bg-primary-tint border-primary/40 text-primary-text shadow-xs'
                       : 'bg-surface hover:bg-surface-hover border-border/80 text-text-secondary hover:text-text-primary'
                     }`}
@@ -1459,7 +1459,7 @@ export default function Board({
                   aria-expanded={isDetailedFilterOpen}
                   aria-label="Toggle detailed filters"
                   title="Detailed Filters (Label, Date, List, Assignee, Assigner)"
-                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer min-h-[36px] shadow-2xs border ${isDetailedFilterOpen || activeFiltersCount > 0
+                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer min-h-[34px] whitespace-nowrap shrink-0 shadow-2xs border ${isDetailedFilterOpen || activeFiltersCount > 0
                       ? 'bg-primary text-white border-primary shadow-xs'
                       : 'bg-surface hover:bg-surface-hover border-border/80 text-text-primary'
                     }`}
