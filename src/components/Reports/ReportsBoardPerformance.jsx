@@ -251,6 +251,7 @@ export default function ReportsBoardPerformance({
                 <th className="py-2.5 px-2 text-center whitespace-nowrap">Total</th>
                 <th className="py-2.5 px-2 text-center whitespace-nowrap">To Do</th>
                 <th className="py-2.5 px-2 text-center whitespace-nowrap">In Progress</th>
+                <th className="py-2.5 px-2 text-center whitespace-nowrap">Review</th>
                 <th className="py-2.5 px-2 text-center whitespace-nowrap">Completed</th>
                 <th className="py-2.5 px-2 text-center whitespace-nowrap">Archived</th>
                 <th className="py-2.5 px-2 text-center whitespace-nowrap">Overdue</th>
@@ -284,6 +285,9 @@ export default function ReportsBoardPerformance({
                   </td>
                   <td className="py-3 px-2 text-center text-blue-600 dark:text-blue-400 font-medium">
                     {formatNumber(b.in_progress_tasks)}
+                  </td>
+                  <td className="py-3 px-2 text-center text-amber-600 dark:text-amber-400 font-medium">
+                    {formatNumber(b.review_tasks)}
                   </td>
                   <td className="py-3 px-2 text-center text-emerald-600 dark:text-emerald-400 font-medium">
                     {formatNumber(b.completed_tasks)}

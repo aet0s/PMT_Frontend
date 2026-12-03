@@ -85,9 +85,9 @@ export function exportWorkspaceReportCsv({ reportsData, workspace, selectedBoard
 
   // Section 2: Board Breakdowns
   csv += `PROJECT & BOARD PERFORMANCE\n`;
-  csv += `Board Name,Workspace,Total Tasks,To Do,In Progress,Completed,Archived,Overdue,Completion Rate\n`;
+  csv += `Board Name,Workspace,Total Tasks,To Do,In Progress,Review,Completed,Archived,Overdue,Completion Rate\n`;
   boards.forEach((b) => {
-    csv += `${escapeCsvValue(b.name)},${escapeCsvValue(b.workspace_name || '')},${b.total_tasks || 0},${b.todo_tasks || 0},${b.in_progress_tasks || 0},${b.completed_tasks || 0},${b.archived_tasks || 0},${b.overdue_tasks || 0},${formatPercent(b.completion_rate)}\n`;
+    csv += `${escapeCsvValue(b.name)},${escapeCsvValue(b.workspace_name || '')},${b.total_tasks || 0},${b.todo_tasks || 0},${b.in_progress_tasks || 0},${b.review_tasks || 0},${b.completed_tasks || 0},${b.archived_tasks || 0},${b.overdue_tasks || 0},${formatPercent(b.completion_rate)}\n`;
   });
   csv += `\n`;
 
