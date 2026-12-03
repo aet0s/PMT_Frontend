@@ -515,6 +515,9 @@ export default function DailyTrackerPeopleView({
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="text-sm font-bold text-text-primary truncate">{person.name}</h3>
+                          {person.is_tester && (
+                            <Badge variant="outline" size="sm" className="text-[10px] font-bold">QA</Badge>
+                          )}
                           <Badge variant="subtle" size="sm">{person.role || 'Member'}</Badge>
                         </div>
                         <div className="text-[11px] text-text-muted flex items-center gap-3 flex-wrap mt-0.5">
