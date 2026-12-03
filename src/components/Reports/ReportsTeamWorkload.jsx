@@ -354,28 +354,30 @@ export default function ReportsTeamWorkload({
                           className="w-7 h-7 text-xs shrink-0"
                         />
                         <div>
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <p className="font-semibold text-text-primary group-hover:text-primary transition-colors">
-                              {m.name}
-                            </p>
-                            {(viewMode === 'assigned' || viewMode === 'all') && delegatedCount > 0 && (
-                              <span
-                                title={`Assigned / created ${delegatedCount} task${delegatedCount === 1 ? '' : 's'} for others`}
-                                className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20"
-                              >
-                                Delegated: {formatNumber(delegatedCount)}
-                              </span>
-                            )}
-                            {selfAssignedCount > 0 && (
-                              <span
-                                title={`Self-assigned ${selfAssignedCount} task${selfAssignedCount === 1 ? '' : 's'} (created & assigned only to self)`}
-                                className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20"
-                              >
-                                Self-Assigned: {formatNumber(selfAssignedCount)}
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-[11px] text-text-muted truncate max-w-[160px]">{m.email}</p>
+                          <p className="font-semibold text-text-primary group-hover:text-primary transition-colors">
+                            {m.name}
+                          </p>
+                          <p className="text-[11px] text-text-muted truncate max-w-[180px]">{m.email}</p>
+                          {(((viewMode === 'assigned' || viewMode === 'all') && delegatedCount > 0) || selfAssignedCount > 0) && (
+                            <div className="flex items-center gap-1.5 mt-1 flex-nowrap">
+                              {(viewMode === 'assigned' || viewMode === 'all') && delegatedCount > 0 && (
+                                <span
+                                  title={`Assigned / created ${delegatedCount} task${delegatedCount === 1 ? '' : 's'} for others`}
+                                  className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20 whitespace-nowrap"
+                                >
+                                  Delegated: {formatNumber(delegatedCount)}
+                                </span>
+                              )}
+                              {selfAssignedCount > 0 && (
+                                <span
+                                  title={`Self-assigned ${selfAssignedCount} task${selfAssignedCount === 1 ? '' : 's'} (created & assigned only to self)`}
+                                  className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 whitespace-nowrap"
+                                >
+                                  Self-Assigned: {formatNumber(selfAssignedCount)}
+                                </span>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </td>
