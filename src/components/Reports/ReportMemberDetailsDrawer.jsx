@@ -137,25 +137,39 @@ export default function ReportMemberDetailsDrawer({
 
             {/* 4 Stat Tiles */}
             {m.is_tester ? (
-              <div className="grid grid-cols-4 gap-2 text-center">
-                <div className="bg-surface p-2 rounded-lg border border-border">
-                  <span className="text-[10px] text-text-muted block">Raised</span>
-                  <span className="text-sm font-bold text-text-primary">{formatNumber(met.raised)}</span>
+              <div className="space-y-2">
+                <div className="grid grid-cols-4 gap-2 text-center">
+                  <div className="bg-surface p-2 rounded-lg border border-border">
+                    <span className="text-[10px] text-text-muted block">Raised</span>
+                    <span className="text-sm font-bold text-text-primary">{formatNumber(met.raised)}</span>
+                  </div>
+                  <div className="bg-surface p-2 rounded-lg border border-border">
+                    <span className="text-[10px] text-text-muted block">Verified</span>
+                    <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">{formatNumber(met.verified_closed)}</span>
+                  </div>
+                  <div className="bg-surface p-2 rounded-lg border border-border">
+                    <span className="text-[10px] text-text-muted block">Awaiting QA</span>
+                    <span className="text-sm font-bold text-text-primary">{formatNumber(met.awaiting_verification)}</span>
+                  </div>
+                  <div className="bg-surface p-2 rounded-lg border border-border">
+                    <span className="text-[10px] text-text-muted block">Overdue</span>
+                    <span className={`text-sm font-bold ${(met.open_overdue || 0) + (met.own_overdue || 0) > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-text-muted'}`}>
+                      {formatNumber((met.open_overdue || 0) + (met.own_overdue || 0))}
+                    </span>
+                  </div>
                 </div>
-                <div className="bg-surface p-2 rounded-lg border border-border">
-                  <span className="text-[10px] text-text-muted block">Verified</span>
-                  <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">{formatNumber(met.verified_closed)}</span>
-                </div>
-                <div className="bg-surface p-2 rounded-lg border border-border">
-                  <span className="text-[10px] text-text-muted block">Awaiting QA</span>
-                  <span className="text-sm font-bold text-text-primary">{formatNumber(met.awaiting_verification)}</span>
-                </div>
-                <div className="bg-surface p-2 rounded-lg border border-border">
-                  <span className="text-[10px] text-text-muted block">Overdue</span>
-                  <span className={`text-sm font-bold ${met.open_overdue > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-text-muted'}`}>
-                    {formatNumber(met.open_overdue)}
-                  </span>
-                </div>
+                {met.own_tasks > 0 && (
+                  <div className="grid grid-cols-2 gap-2 text-center">
+                    <div className="bg-surface p-2 rounded-lg border border-border">
+                      <span className="text-[10px] text-text-muted block">Assigned to Tester</span>
+                      <span className="text-sm font-bold text-text-primary">{formatNumber(met.own_tasks)}</span>
+                    </div>
+                    <div className="bg-surface p-2 rounded-lg border border-border">
+                      <span className="text-[10px] text-text-muted block">Assigned Completed</span>
+                      <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">{formatNumber(met.own_completed || 0)}</span>
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="grid grid-cols-4 gap-2 text-center">

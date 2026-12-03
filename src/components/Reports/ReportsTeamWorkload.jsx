@@ -456,6 +456,7 @@ export default function ReportsTeamWorkload({
                       <SortTh label="Raised for others" colKey="raised" activeKey={qaSort.key} onSort={(k) => toggleSort(setQaSort, k)} />
                       <SortTh label="Verified/Closed" colKey="verified_closed" activeKey={qaSort.key} onSort={(k) => toggleSort(setQaSort, k)} />
                       <SortTh label="Awaiting verification" colKey="awaiting_verification" activeKey={qaSort.key} onSort={(k) => toggleSort(setQaSort, k)} />
+                      <SortTh label="Assigned (Done)" colKey="own_tasks" activeKey={qaSort.key} onSort={(k) => toggleSort(setQaSort, k)} />
                       <SortTh label="Open overdue" colKey="open_overdue" activeKey={qaSort.key} onSort={(k) => toggleSort(setQaSort, k)} />
                       <SortTh label="Resolution" colKey="resolution_pct" activeKey={qaSort.key} onSort={(k) => toggleSort(setQaSort, k)} />
                     </tr>
@@ -490,8 +491,20 @@ export default function ReportsTeamWorkload({
                         <td className="py-3.5 px-3 text-center font-semibold text-emerald-700 dark:text-emerald-400">{formatNumber(m.metrics?.verified_closed)}</td>
                         <td className="py-3.5 px-3 text-center text-text-secondary">{formatNumber(m.metrics?.awaiting_verification)}</td>
                         <td className="py-3.5 px-3 text-center">
-                          <span className={m.metrics?.open_overdue > 0 ? 'font-bold text-rose-600 dark:text-rose-400' : 'text-text-muted'}>
-                            {formatNumber(m.metrics?.open_overdue)}
+                          {m.metrics?.own_tasks > 0 ? (
+                            <span className="font-semibold text-text-primary">
+                              {formatNumber(m.metrics.own_tasks)}
+                              <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 ml-1">
+                                ({formatNumber(m.metrics?.own_completed || 0)})
+                              </span>
+                            </span>
+                          ) : (
+                            <span className="text-text-muted">0</span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-3 text-center">
+                          <span className={(m.metrics?.open_overdue || 0) + (m.metrics?.own_overdue || 0) > 0 ? 'font-bold text-rose-600 dark:text-rose-400' : 'text-text-muted'}>
+                            {formatNumber((m.metrics?.open_overdue || 0) + (m.metrics?.own_overdue || 0))}
                           </span>
                         </td>
                         <td className="py-3.5 px-3 text-center"><ProgressCell pct={m.metrics?.resolution_pct} /></td>
@@ -526,11 +539,12 @@ export default function ReportsTeamWorkload({
                       <StatusChip status={m.status} />
                     </div>
                     <p className="text-[11px] text-text-muted">{m.summary}</p>
-                    <div className="grid grid-cols-4 gap-2 text-center bg-surface-elevated/60 rounded-lg p-2 border border-border/60">
+                    <div className="grid grid-cols-5 gap-1.5 text-center bg-surface-elevated/60 rounded-lg p-2 border border-border/60">
                       <div><span className="block text-[10px] text-text-muted">Raised</span><span className="text-xs font-bold">{formatNumber(m.metrics?.raised)}</span></div>
                       <div><span className="block text-[10px] text-text-muted">Verified</span><span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">{formatNumber(m.metrics?.verified_closed)}</span></div>
                       <div><span className="block text-[10px] text-text-muted">Awaiting</span><span className="text-xs font-bold">{formatNumber(m.metrics?.awaiting_verification)}</span></div>
-                      <div><span className="block text-[10px] text-text-muted">Overdue</span><span className={`text-xs font-bold ${m.metrics?.open_overdue > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-text-muted'}`}>{formatNumber(m.metrics?.open_overdue)}</span></div>
+                      <div><span className="block text-[10px] text-text-muted">Assigned</span><span className="text-xs font-bold">{formatNumber(m.metrics?.own_completed || 0)}/{formatNumber(m.metrics?.own_tasks || 0)}</span></div>
+                      <div><span className="block text-[10px] text-text-muted">Overdue</span><span className={`text-xs font-bold ${(m.metrics?.open_overdue || 0) + (m.metrics?.own_overdue || 0) > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-text-muted'}`}>{formatNumber((m.metrics?.open_overdue || 0) + (m.metrics?.own_overdue || 0))}</span></div>
                     </div>
                   </button>
                 ))}
