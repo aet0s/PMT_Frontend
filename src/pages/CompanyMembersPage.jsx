@@ -44,7 +44,8 @@ import {
   assignCompanyMemberWorkspaces,
   assignCompanyMemberBoards,
   removeCompanyMember,
-  updateCompanyMemberCredentials
+  updateCompanyMemberCredentials,
+  updateCompanyMemberTester
 } from '../api/workspaces';
 import {
   createInvitation,
@@ -78,6 +79,22 @@ export default function CompanyMembersPage({ workspace, workspaces = [], boards 
 
   const canManage = hasPermission('member.assign_role') || hasPermission('member.remove') || isOwner || userRole?.name === 'Admin';
   const canInvite = hasPermission('member.invite') || isOwner || userRole?.name === 'Admin';
+
+  const handleToggleTester = async (member) => {
+    if (!isOwner || !workspace?.id) return;
+    const nextVal = !member.is_tester;
+    setMembers((prev) => prev.map((m) => (m.id === member.id ? { ...m, is_tester: nextVal } : m)));
+    try {
+      await updateCompanyMemberTester(workspace.id, member.id, nextVal);
+      toast.show(
+        nextVal ? `${member.name} marked as Tester / QA` : `${member.name} removed from Tester / QA`,
+        'success'
+      );
+    } catch (err) {
+      setMembers((prev) => prev.map((m) => (m.id === member.id ? { ...m, is_tester: !nextVal } : m)));
+      toast.show(err?.message || 'Failed to update Tester / QA flag', 'error');
+    }
+  };
 
   const [activeTab, setActiveTab] = useState('members'); // 'members' | 'pending'
   const [members, setMembers] = useState([]);
@@ -656,6 +673,9 @@ export default function CompanyMembersPage({ workspace, workspaces = [], boards 
                       <tr className="border-b border-border/60 bg-surface-muted/40 text-[11px] font-bold uppercase tracking-wider text-text-muted">
                         <th className="py-3 px-4">User</th>
                         <th className="py-3 px-4">Role</th>
+                        <th className="py-3 px-4" title="Tester/QA members are reported on the cards they raise and verify, not only on cards assigned to them.">
+                          Tester / QA
+                        </th>
                         <th className="py-3 px-4">Workspaces Assigned</th>
                         <th className="py-3 px-4">Boards Assigned</th>
                         {canManage && <th className="py-3 px-4 text-right">Actions</th>}
@@ -688,9 +708,16 @@ export default function CompanyMembersPage({ workspace, workspaces = [], boards 
                                 </div>
                               </button>
                               <div className="min-w-0">
-                                <span className="font-bold text-text-primary block truncate">
-                                  {member.name}
-                                </span>
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <span className="font-bold text-text-primary truncate">
+                                    {member.name}
+                                  </span>
+                                  {member.is_tester && (
+                                    <Badge variant="outline" className="text-[10px] font-bold px-1.5 py-0 shrink-0">
+                                      QA
+                                    </Badge>
+                                  )}
+                                </div>
                                 <span className="text-xs text-text-muted block truncate">
                                   {member.email}
                                 </span>
@@ -706,6 +733,41 @@ export default function CompanyMembersPage({ workspace, workspaces = [], boards 
                             >
                               {member.role || 'Team Member'}
                             </Badge>
+                          </td>
+
+                          {/* Tester / QA Flag (Interactive switch for Owner only; read-only badge for others) */}
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            {isOwner ? (
+                              <button
+                                type="button"
+                                role="switch"
+                                aria-checked={Boolean(member.is_tester)}
+                                aria-label={`Toggle Tester / QA for ${member.name}`}
+                                title="Tester/QA members are reported on the cards they raise and verify, not only on cards assigned to them."
+                                onClick={() => handleToggleTester(member)}
+                                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus:outline-none focus:ring-2 focus:ring-primary/40 ${
+                                  member.is_tester
+                                    ? 'bg-primary border-primary'
+                                    : 'bg-surface-muted border-border'
+                                }`}
+                              >
+                                <span
+                                  className={`pointer-events-none inline-block h-3.5 w-3.5 transform rounded-full bg-surface shadow-xs transition-transform ${
+                                    member.is_tester ? 'translate-x-4' : 'translate-x-0.5'
+                                  }`}
+                                />
+                              </button>
+                            ) : member.is_tester ? (
+                              <Badge
+                                variant="outline"
+                                className="text-[11px] font-semibold"
+                                title="Tester/QA members are reported on the cards they raise and verify, not only on cards assigned to them."
+                              >
+                                QA
+                              </Badge>
+                            ) : (
+                              <span className="text-xs text-text-muted">—</span>
+                            )}
                           </td>
 
                           {/* Workspaces Assigned - COUNT ONLY */}

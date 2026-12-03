@@ -255,9 +255,16 @@ export default function MembersPage({ workspace }) {
                             </div>
                           </button>
                           <div className="min-w-0">
-                            <span className="font-bold text-text-primary block truncate">
-                              {member.name}
-                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-bold text-text-primary truncate">
+                                {member.name}
+                              </span>
+                              {member.is_tester && (
+                                <Badge variant="outline" className="text-[10px] font-bold px-1.5 py-0 shrink-0">
+                                  QA
+                                </Badge>
+                              )}
+                            </div>
                           </div>
                         </div>
                       </td>

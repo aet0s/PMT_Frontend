@@ -157,6 +157,13 @@ export async function updateCompanyMemberCredentials(workspaceId, userId, { emai
   });
 }
 
+export async function updateCompanyMemberTester(workspaceId, userId, isTester) {
+  return apiFetch(`/api/workspaces/${workspaceId}/company-members/${userId}/tester`, {
+    method: 'PATCH',
+    body: JSON.stringify({ is_tester: Boolean(isTester) })
+  });
+}
+
 export async function getWorkspaceIssues(workspaceId, {
   page = 1,
   limit = 20,
