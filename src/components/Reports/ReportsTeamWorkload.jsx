@@ -14,9 +14,9 @@ import Select from '../ui/Select';
 import { formatNumber, formatPercent } from './reportsUtils';
 
 const VIEW_MODES = [
-  { id: 'all', label: 'All Involvement' },
   { id: 'assigned', label: 'Assigned to Member' },
-  { id: 'delegated', label: 'Assigned by Member (Delegated / QA)' }
+  { id: 'delegated', label: 'Assigned by Member (Delegated / QA)' },
+  { id: 'all', label: 'All Involvement' }
 ];
 
 function getMetricsForMode(m, viewMode) {
@@ -64,7 +64,7 @@ export default function ReportsTeamWorkload({
   onViewAll = null,
   title = 'Team Workload & Performance'
 }) {
-  const [viewMode, setViewMode] = useState('all'); // 'all' | 'assigned' | 'delegated'
+  const [viewMode, setViewMode] = useState('assigned'); // 'assigned' | 'delegated' | 'all'
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [sortBy, setSortBy] = useState('assigned'); // 'assigned' | 'completion' | 'overdue' | 'active' | 'name'
