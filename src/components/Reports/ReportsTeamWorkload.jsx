@@ -114,18 +114,29 @@ function ProgressCell({ pct }) {
 
 export default function ReportsTeamWorkload({
   members = [],
+  pagination = null,
+  loading = false,
+  searchQuery: controlledSearch,
+  onSearchChange,
+  needsAttentionOnly: controlledNeedsAttention,
+  onNeedsAttentionChange,
+  onPageChange,
   onSelectMember,
   canViewTeam = false,
   isPreview = false,
   onViewAll = null,
   title = 'Team Report'
 }) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [needsAttentionOnly, setNeedsAttentionOnly] = useState(false);
+  const [localSearch, setLocalSearch] = useState('');
+  const [localNeedsAttention, setLocalNeedsAttention] = useState(false);
   const [showHowCalculated, setShowHowCalculated] = useState(false);
   const [deliverySort, setDeliverySort] = useState({ key: 'status', dir: 'asc' });
   const [qaSort, setQaSort] = useState({ key: 'status', dir: 'asc' });
-  const [page, setPage] = useState(1);
+  const [localPage, setLocalPage] = useState(1);
+
+  const isServerPaged = Boolean(pagination && onPageChange);
+  const searchQuery = controlledSearch !== undefined ? controlledSearch : localSearch;
+  const needsAttentionOnly = controlledNeedsAttention !== undefined ? controlledNeedsAttention : localNeedsAttention;
 
   const toggleSort = (setter, key) => {
     setter((prev) => {
@@ -137,14 +148,14 @@ export default function ReportsTeamWorkload({
   };
 
   const { deliveryMembers, qaMembers, attentionCount } = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = isServerPaged ? '' : searchQuery.trim().toLowerCase();
     let attn = 0;
 
     const filtered = members.filter((m) => {
       const code = m.status?.code;
       if (code === 'needs_attention' || code === 'at_risk') attn++;
       if (q && !(m.name || '').toLowerCase().includes(q)) return false;
-      if (needsAttentionOnly && code !== 'needs_attention' && code !== 'at_risk') return false;
+      if (!isServerPaged && needsAttentionOnly && code !== 'needs_attention' && code !== 'at_risk') return false;
       return true;
     });
 
@@ -154,9 +165,9 @@ export default function ReportsTeamWorkload({
     return {
       deliveryMembers: sortMembers(deliv, deliverySort.key, deliverySort.dir),
       qaMembers: sortMembers(qa, qaSort.key, qaSort.dir),
-      attentionCount: attn
+      attentionCount: pagination?.attention_count ?? attn
     };
-  }, [members, searchQuery, needsAttentionOnly, deliverySort, qaSort]);
+  }, [members, searchQuery, needsAttentionOnly, deliverySort, qaSort, isServerPaged, pagination]);
 
   if (!canViewTeam) return null;
 
@@ -220,14 +231,38 @@ export default function ReportsTeamWorkload({
     );
   }
 
-  // Full Team tab: show all when < 25, otherwise 25 per page
-  const usePager = members.length >= 25;
-  const pageSize = 25;
-  const totalPages = Math.max(1, Math.ceil(Math.max(deliveryMembers.length, qaMembers.length) / pageSize));
-  const safePage = Math.min(page, totalPages);
-  const sliceList = (list) => (usePager ? list.slice((safePage - 1) * pageSize, safePage * pageSize) : list);
+  // Full Team tab: 20 per page via server-side pagination (with client fallback for unit tests)
+  const pageSize = pagination?.limit || 20;
+  const totalCount = pagination?.total ?? members.length;
+  const totalPages = pagination?.total_pages ?? Math.max(1, Math.ceil(Math.max(deliveryMembers.length, qaMembers.length) / pageSize));
+  const safePage = pagination?.page ?? Math.min(localPage, totalPages);
+  const usePager = totalPages > 1;
+  const sliceList = (list) => (isServerPaged ? list : (usePager ? list.slice((safePage - 1) * pageSize, safePage * pageSize) : list));
   const visibleDelivery = sliceList(deliveryMembers);
   const visibleQa = sliceList(qaMembers);
+  const totalBadgeCount = pagination?.total_all_members ?? members.length;
+
+  const handleToggleNeedsAttention = () => {
+    const nextVal = !needsAttentionOnly;
+    if (onNeedsAttentionChange) onNeedsAttentionChange(nextVal);
+    else {
+      setLocalNeedsAttention(nextVal);
+      setLocalPage(1);
+    }
+  };
+
+  const handleSearchInput = (val) => {
+    if (onSearchChange) onSearchChange(val);
+    else {
+      setLocalSearch(val);
+      setLocalPage(1);
+    }
+  };
+
+  const handlePageChange = (nextPage) => {
+    if (onPageChange) onPageChange(nextPage);
+    else setLocalPage(nextPage);
+  };
 
   return (
     <div className="bg-surface border border-border rounded-xl shadow-xs overflow-hidden">
@@ -238,7 +273,7 @@ export default function ReportsTeamWorkload({
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-sm font-bold text-text-primary">{title}</h2>
               <Badge variant="outline" className="text-xs">
-                {members.length} {members.length === 1 ? 'member' : 'members'}
+                {totalBadgeCount} {totalBadgeCount === 1 ? 'member' : 'members'}
               </Badge>
             </div>
             <p className="text-xs text-text-muted mt-0.5">
@@ -249,7 +284,7 @@ export default function ReportsTeamWorkload({
           <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
             <button
               type="button"
-              onClick={() => { setNeedsAttentionOnly((p) => !p); setPage(1); }}
+              onClick={handleToggleNeedsAttention}
               aria-pressed={needsAttentionOnly}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer ${
                 needsAttentionOnly
@@ -266,7 +301,7 @@ export default function ReportsTeamWorkload({
                 type="text"
                 placeholder="Search by name..."
                 value={searchQuery}
-                onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
+                onChange={(e) => handleSearchInput(e.target.value)}
                 aria-label="Search team members by name"
                 className="w-full text-xs pl-8 pr-3 py-1.5 rounded-lg border border-border bg-surface-elevated text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-colors"
               />
@@ -505,12 +540,14 @@ export default function ReportsTeamWorkload({
 
           {usePager && totalPages > 1 && (
             <div className="px-4 sm:px-5 py-3 flex items-center justify-between text-xs text-text-muted bg-surface-elevated/30">
-              <span>Page {safePage} of {totalPages}</span>
+              <span>
+                Showing {(safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, totalCount)} of {totalCount} members · Page {safePage} of {totalPages}
+              </span>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  disabled={safePage <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={safePage <= 1 || loading}
+                  onClick={() => handlePageChange(Math.max(1, safePage - 1))}
                   className="p-1.5 rounded border border-border bg-surface disabled:opacity-40 cursor-pointer"
                   aria-label="Previous page"
                 >
@@ -518,8 +555,8 @@ export default function ReportsTeamWorkload({
                 </button>
                 <button
                   type="button"
-                  disabled={safePage >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={safePage >= totalPages || loading}
+                  onClick={() => handlePageChange(Math.min(totalPages, safePage + 1))}
                   className="p-1.5 rounded border border-border bg-surface disabled:opacity-40 cursor-pointer"
                   aria-label="Next page"
                 >

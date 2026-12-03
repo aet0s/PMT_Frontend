@@ -11,7 +11,7 @@ import {
   Users,
   AlertTriangle
 } from 'lucide-react';
-import { getWorkspaceReports } from '../api/workspaces';
+import { getWorkspaceReports, getTeamReportPage } from '../api/workspaces';
 import { useSocket } from '../context/SocketProvider';
 import { usePermissions } from '../context/PermissionContext';
 import { useToast } from '../components/ui/Toast';
@@ -51,6 +51,14 @@ export default function ReportsPage({ workspace, workspaces = [] }) {
 
   // Selected member for detail drawer
   const [selectedMember, setSelectedMember] = useState(null);
+
+  // Server-side Team Report pagination state (20 per page)
+  const [teamPage, setTeamPage] = useState(1);
+  const [teamSearch, setTeamSearch] = useState('');
+  const [teamNeedsAttention, setTeamNeedsAttention] = useState(false);
+  const [teamMembers, setTeamMembers] = useState(null);
+  const [teamPagination, setTeamPagination] = useState(null);
+  const [teamLoading, setTeamLoading] = useState(false);
 
   // Active view tab: 'overview' | 'boards' | 'team' | 'risks'
   const [activeTab, setActiveTab] = useState(() => {
@@ -355,7 +363,37 @@ export default function ReportsPage({ workspace, workspaces = [] }) {
 
   const boardsBreakdown = reportsData?.boards_breakdown || [];
   const stageBreakdown = reportsData?.stage_breakdown || {};
-  const membersWorkload = reportsData?.members_workload || [];
+  const membersWorkload = teamMembers ?? (reportsData?.members_workload || []);
+  const effectiveTeamPagination = teamPagination ?? (reportsData?.team_pagination || null);
+
+  // Reset server-paginated team overrides when global report filters reload
+  useEffect(() => {
+    setTeamPage(1);
+    setTeamMembers(null);
+    setTeamPagination(null);
+  }, [selectedWorkspaceId, selectedBoardId, selectedTimeframe, reportsData]);
+
+  // Fetch server-paginated Team Report page when page/search/filter changes
+  const fetchTeamPage = useCallback(async ({ page = teamPage, search = teamSearch, needsAttention = teamNeedsAttention } = {}) => {
+    if (!canViewTeam) return;
+    setTeamLoading(true);
+    try {
+      const res = await getTeamReportPage(selectedWorkspaceId, {
+        boardId: selectedBoardId,
+        timeframe: selectedTimeframe,
+        page,
+        limit: 20,
+        search,
+        needsAttentionOnly: needsAttention
+      });
+      setTeamMembers(res?.members || []);
+      setTeamPagination(res?.pagination || null);
+    } catch (err) {
+      addToast(err?.message || 'Failed to load team report page', 'error');
+    } finally {
+      setTeamLoading(false);
+    }
+  }, [canViewTeam, selectedWorkspaceId, selectedBoardId, selectedTimeframe, teamPage, teamSearch, teamNeedsAttention, addToast]);
   const overdueTasksList = reportsData?.overdue_tasks_list || [];
   const velocity = reportsData?.velocity || [];
   const labelsBreakdown = reportsData?.labels_breakdown || {};
@@ -543,6 +581,24 @@ export default function ReportsPage({ workspace, workspaces = [] }) {
               <div className="space-y-6">
                 <ReportsTeamWorkload
                   members={membersWorkload}
+                  pagination={effectiveTeamPagination}
+                  loading={teamLoading}
+                  searchQuery={teamSearch}
+                  onSearchChange={(val) => {
+                    setTeamSearch(val);
+                    setTeamPage(1);
+                    fetchTeamPage({ page: 1, search: val, needsAttention: teamNeedsAttention });
+                  }}
+                  needsAttentionOnly={teamNeedsAttention}
+                  onNeedsAttentionChange={(val) => {
+                    setTeamNeedsAttention(val);
+                    setTeamPage(1);
+                    fetchTeamPage({ page: 1, search: teamSearch, needsAttention: val });
+                  }}
+                  onPageChange={(nextPage) => {
+                    setTeamPage(nextPage);
+                    fetchTeamPage({ page: nextPage, search: teamSearch, needsAttention: teamNeedsAttention });
+                  }}
                   onSelectMember={(member) => setSelectedMember(member)}
                   canViewTeam={canViewTeam}
                   title="Team Report"

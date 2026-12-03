@@ -110,6 +110,38 @@ export async function getWorkspaceReports(workspaceId = 'all', { boardId = null,
   return apiFetch(`/api/workspaces/${targetWs}/reports${query}`);
 }
 
+export async function getTeamReportPage(workspaceId = 'all', {
+  boardId = null,
+  timeframe = 'all',
+  page = 1,
+  limit = 20,
+  search = '',
+  needsAttentionOnly = false
+} = {}) {
+  const targetWs = (workspaceId && workspaceId !== 'all') ? workspaceId : 'all';
+  const params = new URLSearchParams();
+  if (boardId && boardId !== 'all') params.set('board_id', String(boardId));
+  if (timeframe && timeframe !== 'all') params.set('timeframe', timeframe);
+  if (targetWs) params.set('workspace_id', String(targetWs));
+  params.set('page', String(page));
+  params.set('limit', String(limit));
+  if (search && search.trim()) params.set('search', search.trim());
+  if (needsAttentionOnly) params.set('needs_attention', '1');
+
+  return apiFetch(`/api/workspaces/${targetWs}/reports/team?${params.toString()}`);
+}
+
+export async function getReportMemberDetails(workspaceId = 'all', userId, { boardId = null, timeframe = 'all' } = {}) {
+  const targetWs = (workspaceId && workspaceId !== 'all') ? workspaceId : 'all';
+  const params = new URLSearchParams();
+  if (boardId && boardId !== 'all') params.set('board_id', String(boardId));
+  if (timeframe && timeframe !== 'all') params.set('timeframe', timeframe);
+  if (targetWs) params.set('workspace_id', String(targetWs));
+
+  const query = params.toString() ? `?${params.toString()}` : '';
+  return apiFetch(`/api/workspaces/${targetWs}/reports/members/${userId}${query}`);
+}
+
 export async function getCompanyMembers(workspaceId, { page = 1, limit = 20, search = '', filterWorkspaceId = 'all' } = {}) {
   const params = new URLSearchParams();
   if (page) params.set('page', String(page));
