@@ -91,6 +91,7 @@ export default function ReportsTeamWorkload({
     let overdue = 0;
     let completed = 0;
     let archived = 0;
+    let selfAssigned = 0;
 
     members.forEach((m) => {
       const vm = getMetricsForMode(m, viewMode);
@@ -98,6 +99,7 @@ export default function ReportsTeamWorkload({
       if (vm.overdue > 0) overdue++;
       if (vm.total > 0 && vm.rate === 100) completed++;
       if (vm.archived > 0) archived++;
+      if ((m.self_assigned_tasks || 0) > 0) selfAssigned++;
     });
 
     return {
@@ -105,7 +107,8 @@ export default function ReportsTeamWorkload({
       active,
       overdue,
       completed,
-      archived
+      archived,
+      selfAssigned
     };
   }, [members, viewMode]);
 
@@ -136,6 +139,8 @@ export default function ReportsTeamWorkload({
       });
     } else if (statusFilter === 'archived') {
       list = list.filter((m) => getMetricsForMode(m, viewMode).archived > 0);
+    } else if (statusFilter === 'self_assigned') {
+      list = list.filter((m) => (m.self_assigned_tasks || 0) > 0);
     }
 
     return [...list].sort((a, b) => {
@@ -265,7 +270,8 @@ export default function ReportsTeamWorkload({
               { id: 'active', label: 'Active', count: statusCounts.active },
               { id: 'overdue', label: 'With Overdue', count: statusCounts.overdue },
               { id: 'completed', label: '100% Done', count: statusCounts.completed },
-              { id: 'archived', label: 'With Archived', count: statusCounts.archived }
+              { id: 'archived', label: 'With Archived', count: statusCounts.archived },
+              { id: 'self_assigned', label: 'Self-Assigned', count: statusCounts.selfAssigned }
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -331,6 +337,7 @@ export default function ReportsTeamWorkload({
               {paginatedMembers.map((m) => {
                 const vm = getMetricsForMode(m, viewMode);
                 const delegatedCount = m.created_tasks || 0;
+                const selfAssignedCount = m.self_assigned_tasks || 0;
                 return (
                   <tr
                     key={m.id}
@@ -347,7 +354,7 @@ export default function ReportsTeamWorkload({
                           className="w-7 h-7 text-xs shrink-0"
                         />
                         <div>
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-1.5 flex-wrap">
                             <p className="font-semibold text-text-primary group-hover:text-primary transition-colors">
                               {m.name}
                             </p>
@@ -357,6 +364,14 @@ export default function ReportsTeamWorkload({
                                 className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20"
                               >
                                 Delegated: {formatNumber(delegatedCount)}
+                              </span>
+                            )}
+                            {selfAssignedCount > 0 && (
+                              <span
+                                title={`Self-assigned ${selfAssignedCount} task${selfAssignedCount === 1 ? '' : 's'} (created & assigned only to self)`}
+                                className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20"
+                              >
+                                Self-Assigned: {formatNumber(selfAssignedCount)}
                               </span>
                             )}
                           </div>

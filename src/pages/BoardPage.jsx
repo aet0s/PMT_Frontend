@@ -1549,6 +1549,40 @@ export default function BoardPage() {
       return;
     }
 
+    const cardMembers = Array.isArray(cardObj?.members) ? cardObj.members : [];
+    if (isTargetDone && !cardObj?.is_complete && cardMembers.length >= 2) {
+      setCompletionModalState({
+        card: cardObj,
+        requireCompletedBy: true,
+        requireOutcomeNote: false,
+        onSubmit: async ({ completion_note, completion_evidence_url, completed_by_user_ids }) => {
+          try {
+            await updateCard(cardId, {
+              list_id: targetListId,
+              position: newPosition,
+              is_complete: true,
+              ...(completion_note ? { completion_note } : {}),
+              ...(completion_evidence_url ? { completion_evidence_url } : {}),
+              completed_by_user_ids
+            });
+            loadActiveBoard(activeBoardIdRef.current);
+            setCompletionModalState(null);
+            toast.success('Task marked as complete');
+          } catch (retryErr) {
+            const retryCode = retryErr?.code || retryErr?.response?.data?.error?.code;
+            if (retryCode === 'ONE_LINE_RESULT_REQUIRED') {
+              setCompletionModalState((prev) =>
+                prev ? { ...prev, requireOutcomeNote: true } : prev
+              );
+              throw retryErr;
+            }
+            toast.error(retryErr?.message || 'Failed to complete card');
+          }
+        }
+      });
+      return;
+    }
+
     setBoardData((prev) => {
       if (!prev) return prev;
 
@@ -1597,12 +1631,13 @@ export default function BoardPage() {
       }
       loadWorkspaces(true);
     } catch (err) {
+      const errCode = err?.code || err?.response?.data?.error?.code;
       const isCompletionNoteErr =
-        err?.code === 'ONE_LINE_RESULT_REQUIRED' ||
-        err?.response?.data?.error?.code === 'ONE_LINE_RESULT_REQUIRED' ||
+        errCode === 'ONE_LINE_RESULT_REQUIRED' ||
         err?.message?.includes('at least 20 characters');
+      const isCompletedByErr = errCode === 'COMPLETED_BY_REQUIRED';
 
-      if (isCompletionNoteErr) {
+      if (isCompletionNoteErr || isCompletedByErr) {
         setBoardData(prevBoardData);
         const cardObj = (prevBoardData?.lists || [])
           .flatMap((l) => l.cards || [])
@@ -1610,19 +1645,29 @@ export default function BoardPage() {
 
         setCompletionModalState({
           card: cardObj || { id: cardId },
-          onSubmit: async ({ completion_note, completion_evidence_url }) => {
+          requireCompletedBy: isCompletedByErr || (cardObj?.members || []).length >= 2,
+          requireOutcomeNote: isCompletionNoteErr,
+          onSubmit: async ({ completion_note, completion_evidence_url, completed_by_user_ids }) => {
             try {
               await updateCard(cardId, {
                 list_id: targetListId,
                 position: newPosition,
                 is_complete: true,
-                completion_note,
-                completion_evidence_url
+                ...(completion_note ? { completion_note } : {}),
+                ...(completion_evidence_url ? { completion_evidence_url } : {}),
+                ...(completed_by_user_ids ? { completed_by_user_ids } : {})
               });
               loadActiveBoard(activeBoardIdRef.current);
               setCompletionModalState(null);
               toast.success('Task marked as complete');
             } catch (retryErr) {
+              const retryCode = retryErr?.code || retryErr?.response?.data?.error?.code;
+              if (retryCode === 'ONE_LINE_RESULT_REQUIRED') {
+                setCompletionModalState((prev) =>
+                  prev ? { ...prev, requireOutcomeNote: true } : prev
+                );
+                throw retryErr;
+              }
               setBoardData(prevBoardData);
               toast.error(retryErr?.message || 'Failed to complete card');
             }
@@ -1641,20 +1686,59 @@ export default function BoardPage() {
     const targetCards = targetList?.cards || [];
     const maxPos = targetCards.length > 0 ? targetCards[targetCards.length - 1].position : 0;
     const newPosition = maxPos + 1000.0;
-    const isTargetDone = Boolean(targetList?.is_done_list || ['done', 'completed', 'finished', 'closed', 'archive', 'archived'].includes(String(targetList?.name || '').trim().toLowerCase()));
-
-    setSelectedCard((prev) =>
-      prev && prev.id === cardId ? { ...prev, list_id: targetListId, is_complete: isTargetDone } : prev
-    );
 
     await handleUpdateCardPosition(cardId, targetListId, newPosition);
   };
 
   // Handler: Update Card
   const handleUpdateCard = async (cardId, updates) => {
-    recordLocalUpdate('card', cardId);
     const prevSelectedCard = selectedCard;
     const prevBoardData = boardData;
+    const cardObj =
+      prevSelectedCard?.id === cardId
+        ? prevSelectedCard
+        : (prevBoardData?.lists || [])
+            .flatMap((l) => l.cards || [])
+            .find((c) => c.id === cardId);
+
+    const cardMembers = Array.isArray(cardObj?.members) ? cardObj.members : [];
+    if (updates.is_complete === true && !cardObj?.is_complete && !updates.completed_by_user_ids && cardMembers.length >= 2) {
+      setCompletionModalState({
+        card: cardObj,
+        requireCompletedBy: true,
+        requireOutcomeNote: false,
+        onSubmit: async ({ completion_note, completion_evidence_url, completed_by_user_ids }) => {
+          try {
+            await updateCard(cardId, {
+              ...updates,
+              ...(completion_note ? { completion_note } : {}),
+              ...(completion_evidence_url ? { completion_evidence_url } : {}),
+              completed_by_user_ids
+            });
+            loadActiveBoard(activeBoardIdRef.current);
+            setSelectedCard((prev) =>
+              prev && prev.id === cardId
+                ? { ...prev, ...updates, completion_note, completion_evidence_url }
+                : prev
+            );
+            setCompletionModalState(null);
+            toast.success('Task marked as completed');
+          } catch (retryErr) {
+            const retryCode = retryErr?.code || retryErr?.response?.data?.error?.code;
+            if (retryCode === 'ONE_LINE_RESULT_REQUIRED') {
+              setCompletionModalState((prev) =>
+                prev ? { ...prev, requireOutcomeNote: true } : prev
+              );
+              throw retryErr;
+            }
+            toast.error(retryErr?.message || 'Failed to complete card');
+          }
+        }
+      });
+      return;
+    }
+
+    recordLocalUpdate('card', cardId);
     setSelectedCard((prev) => (prev && prev.id === cardId ? { ...prev, ...updates } : prev));
     setBoardData((prev) => {
       if (!prev) return prev;
@@ -1689,12 +1773,13 @@ export default function BoardPage() {
         });
       }
     } catch (err) {
+      const errCode = err?.code || err?.response?.data?.error?.code;
       const isCompletionNoteErr =
-        err?.code === 'ONE_LINE_RESULT_REQUIRED' ||
-        err?.response?.data?.error?.code === 'ONE_LINE_RESULT_REQUIRED' ||
+        errCode === 'ONE_LINE_RESULT_REQUIRED' ||
         err?.message?.includes('at least 20 characters');
+      const isCompletedByErr = errCode === 'COMPLETED_BY_REQUIRED';
 
-      if (isCompletionNoteErr && updates.is_complete) {
+      if ((isCompletionNoteErr || isCompletedByErr) && updates.is_complete) {
         setSelectedCard(prevSelectedCard);
         setBoardData(prevBoardData);
 
@@ -1707,12 +1792,15 @@ export default function BoardPage() {
 
         setCompletionModalState({
           card: cardObj || { id: cardId },
-          onSubmit: async ({ completion_note, completion_evidence_url }) => {
+          requireCompletedBy: isCompletedByErr || (cardObj?.members || []).length >= 2,
+          requireOutcomeNote: isCompletionNoteErr,
+          onSubmit: async ({ completion_note, completion_evidence_url, completed_by_user_ids }) => {
             try {
               await updateCard(cardId, {
                 ...updates,
-                completion_note,
-                completion_evidence_url
+                ...(completion_note ? { completion_note } : {}),
+                ...(completion_evidence_url ? { completion_evidence_url } : {}),
+                ...(completed_by_user_ids ? { completed_by_user_ids } : {})
               });
               loadActiveBoard(activeBoardIdRef.current);
               setSelectedCard((prev) =>
@@ -1723,6 +1811,13 @@ export default function BoardPage() {
               setCompletionModalState(null);
               toast.success('Task marked as completed');
             } catch (retryErr) {
+              const retryCode = retryErr?.code || retryErr?.response?.data?.error?.code;
+              if (retryCode === 'ONE_LINE_RESULT_REQUIRED') {
+                setCompletionModalState((prev) =>
+                  prev ? { ...prev, requireOutcomeNote: true } : prev
+                );
+                throw retryErr;
+              }
               setSelectedCard(prevSelectedCard);
               setBoardData(prevBoardData);
               toast.error(retryErr?.message || 'Failed to complete card');
@@ -2789,6 +2884,8 @@ export default function BoardPage() {
               isOpen={Boolean(completionModalState)}
               onClose={() => setCompletionModalState(null)}
               card={completionModalState.card}
+              requireCompletedBy={Boolean(completionModalState.requireCompletedBy)}
+              requireOutcomeNote={completionModalState.requireOutcomeNote !== false}
               onSubmit={completionModalState.onSubmit}
             />
           )}

@@ -24,7 +24,7 @@ export default function ReportMemberDetailsDrawer({
   canExport = false,
   getBoardUrl
 }) {
-  const [scope, setScope] = useState('assigned'); // 'assigned' | 'created'
+  const [scope, setScope] = useState('assigned'); // 'assigned' | 'created' | 'self_assigned'
   const [statusTab, setStatusTab] = useState('all');
 
   // Close on Escape key
@@ -47,10 +47,17 @@ export default function ReportMemberDetailsDrawer({
     };
   }, []);
 
+  const selfAssignedTasks = useMemo(() => {
+    if (!member) return [];
+    return (member.tasks || []).filter((t) => t.is_self_assigned);
+  }, [member]);
+
   const activeTaskList = useMemo(() => {
     if (!member) return [];
-    return scope === 'created' ? (member.created_cards || []) : (member.tasks || []);
-  }, [member, scope]);
+    if (scope === 'created') return member.created_cards || [];
+    if (scope === 'self_assigned') return selfAssignedTasks;
+    return member.tasks || [];
+  }, [member, scope, selfAssignedTasks]);
 
   const filteredTasks = useMemo(() => {
     if (!activeTaskList) return [];
@@ -182,7 +189,17 @@ export default function ReportMemberDetailsDrawer({
                       : 'text-text-muted hover:text-text-secondary'
                     }`}
                 >
-                  Created ({member.created_cards?.length || 0})
+                  Delegated ({member.created_cards?.length || 0})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScope('self_assigned')}
+                  className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${scope === 'self_assigned'
+                      ? 'bg-surface text-primary shadow-xs font-semibold'
+                      : 'text-text-muted hover:text-text-secondary'
+                    }`}
+                >
+                  Self-Assigned ({selfAssignedTasks.length})
                 </button>
               </div>
 
@@ -286,6 +303,11 @@ export default function ReportMemberDetailsDrawer({
                       </span>
                       <span>›</span>
                       <span className="truncate max-w-[100px]">{task.list_name}</span>
+                      {scope === 'assigned' && task.is_self_assigned && (
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+                          Self-Assigned
+                        </span>
+                      )}
                       {task.due_date && (
                         <>
                           <span>•</span>
