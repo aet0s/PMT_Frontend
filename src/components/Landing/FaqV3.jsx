@@ -14,7 +14,7 @@ export default function FaqV3({ reducedMotion }) {
       id="faq"
       data-flow-anchor="faq"
       data-flow-side="left"
-      className="relative z-10 py-20 lg:py-28"
+      className="relative z-10 py-10 lg:py-14"
     >
       <div className="max-w-[960px] mx-auto px-5 sm:px-8 lg:px-10">
         <div className="mb-12">

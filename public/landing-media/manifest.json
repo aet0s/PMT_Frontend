@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-02T09:18:10.240Z",
+  "generatedAt": "2026-12-03T07:20:54.897Z",
   "videos": {
     "c1-hero": {
       "poster": "/landing-media/posters/c1-hero.webp",
-      "posterSizeKB": 3,
+      "posterSizeKB": 57,
       "sources": {
         "webm": "/landing-media/videos/c1-hero.webm",
         "mp4": "/landing-media/videos/c1-hero.mp4"
       },
-      "mp4SizeKB": 418,
-      "webmSizeKB": 339
+      "mp4SizeKB": 922,
+      "webmSizeKB": 987
     },
     "c2-boards": {
       "poster": "/landing-media/posters/c2-boards.webp",
-      "posterSizeKB": 12,
+      "posterSizeKB": 51,
       "sources": {
         "webm": "/landing-media/videos/c2-boards.webm",
         "mp4": "/landing-media/videos/c2-boards.mp4"
@@ -23,7 +23,7 @@
     },
     "c3-collaborate": {
       "poster": "/landing-media/posters/c3-collaborate.webp",
-      "posterSizeKB": 16,
+      "posterSizeKB": 57,
       "sources": {
         "webm": "/landing-media/videos/c3-collaborate.webm",
         "mp4": "/landing-media/videos/c3-collaborate.mp4"
@@ -33,7 +33,7 @@
     },
     "c4-daily-tracker": {
       "poster": "/landing-media/posters/c4-daily-tracker.webp",
-      "posterSizeKB": 15,
+      "posterSizeKB": 53,
       "sources": {
         "webm": "/landing-media/videos/c4-daily-tracker.webm",
         "mp4": "/landing-media/videos/c4-daily-tracker.mp4"
@@ -43,7 +43,7 @@
     },
     "c5-roles-audit": {
       "poster": "/landing-media/posters/c5-roles-audit.webp",
-      "posterSizeKB": 3,
+      "posterSizeKB": 52,
       "sources": {
         "webm": "/landing-media/videos/c5-roles-audit.webm",
         "mp4": "/landing-media/videos/c5-roles-audit.mp4"
@@ -53,7 +53,7 @@
     },
     "c6-reports": {
       "poster": "/landing-media/posters/c6-reports.webp",
-      "posterSizeKB": 3,
+      "posterSizeKB": 27,
       "sources": {
         "webm": "/landing-media/videos/c6-reports.webm",
         "mp4": "/landing-media/videos/c6-reports.mp4"
@@ -63,7 +63,7 @@
     },
     "c7-notes": {
       "poster": "/landing-media/posters/c7-notes.webp",
-      "posterSizeKB": 15,
+      "posterSizeKB": 47,
       "sources": {
         "webm": "/landing-media/videos/c7-notes.webm",
         "mp4": "/landing-media/videos/c7-notes.mp4"
@@ -73,7 +73,7 @@
     },
     "c8-mytasks": {
       "poster": "/landing-media/posters/c8-mytasks.webp",
-      "posterSizeKB": 12,
+      "posterSizeKB": 65,
       "sources": {
         "webm": "/landing-media/videos/c8-mytasks.webm",
         "mp4": "/landing-media/videos/c8-mytasks.mp4"
@@ -87,79 +87,109 @@
       "src": "/landing-media/screenshots/audit-log.webp",
       "width": 1440,
       "height": 900,
-      "sizeKB": 70
+      "sizeKB": 109
     },
     "board": {
       "src": "/landing-media/screenshots/board.webp",
       "width": 1440,
       "height": 900,
-      "sizeKB": 95
+      "sizeKB": 303
     },
     "card-detail": {
       "src": "/landing-media/screenshots/card-detail.webp",
       "width": 1440,
       "height": 900,
+      "sizeKB": 237
+    },
+    "crop-calendar": {
+      "src": "/landing-media/screenshots/crop-calendar.webp",
+      "width": 1440,
+      "height": 900,
+      "sizeKB": 26
+    },
+    "crop-my-tasks": {
+      "src": "/landing-media/screenshots/crop-my-tasks.webp",
+      "width": 1440,
+      "height": 900,
+      "sizeKB": 171
+    },
+    "crop-notes": {
+      "src": "/landing-media/screenshots/crop-notes.webp",
+      "width": 1440,
+      "height": 900,
+      "sizeKB": 97
+    },
+    "crop-notifications": {
+      "src": "/landing-media/screenshots/crop-notifications.webp",
+      "width": 1440,
+      "height": 900,
       "sizeKB": 72
+    },
+    "crop-workspaces": {
+      "src": "/landing-media/screenshots/crop-workspaces.webp",
+      "width": 1440,
+      "height": 900,
+      "sizeKB": 82
     },
     "daily-tracker": {
       "src": "/landing-media/screenshots/daily-tracker.webp",
       "width": 1440,
       "height": 900,
-      "sizeKB": 78
+      "sizeKB": 236
     },
     "home-workspaces": {
       "src": "/landing-media/screenshots/home-workspaces.webp",
       "width": 1440,
       "height": 900,
-      "sizeKB": 69
+      "sizeKB": 224
     },
     "members": {
       "src": "/landing-media/screenshots/members.webp",
       "width": 1440,
       "height": 900,
-      "sizeKB": 67
+      "sizeKB": 217
     },
     "mobile-board": {
       "src": "/landing-media/screenshots/mobile-board.webp",
-      "width": 780,
-      "height": 1688,
+      "width": 390,
+      "height": 844,
       "sizeKB": 86
     },
     "mobile-tracker": {
       "src": "/landing-media/screenshots/mobile-tracker.webp",
-      "width": 780,
-      "height": 1688,
+      "width": 390,
+      "height": 844,
       "sizeKB": 68
     },
     "my-tasks": {
       "src": "/landing-media/screenshots/my-tasks.webp",
       "width": 1440,
       "height": 900,
-      "sizeKB": 106
+      "sizeKB": 343
     },
     "notes": {
       "src": "/landing-media/screenshots/notes.webp",
       "width": 1440,
       "height": 900,
-      "sizeKB": 63
+      "sizeKB": 199
     },
     "notifications": {
       "src": "/landing-media/screenshots/notifications.webp",
       "width": 1440,
       "height": 900,
-      "sizeKB": 105
+      "sizeKB": 189
     },
     "reports": {
       "src": "/landing-media/screenshots/reports.webp",
       "width": 1440,
       "height": 900,
-      "sizeKB": 66
+      "sizeKB": 218
     },
     "roles": {
       "src": "/landing-media/screenshots/roles.webp",
       "width": 1440,
       "height": 900,
-      "sizeKB": 70
+      "sizeKB": 116
     },
     "workspace-settings": {
       "src": "/landing-media/screenshots/workspace-settings.webp",

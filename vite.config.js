@@ -36,6 +36,7 @@ function cspPlugin(isProd) {
       const styleSrc = "'self' 'unsafe-inline' https://fonts.googleapis.com";
       const fontSrc = "'self' https://fonts.gstatic.com data:";
       const workerSrc = "'self' blob:";
+      const mediaSrc = "'self'";
       const frameSrc = "'self' blob: data: https://view.officeapps.live.com https://docs.google.com";
       const objectSrc = "'none'";
       const baseUri = "'self'";
@@ -47,6 +48,7 @@ function cspPlugin(isProd) {
         `style-src ${styleSrc}`,
         `font-src ${fontSrc}`,
         `img-src ${imgSrc}`,
+        `media-src ${mediaSrc}`,
         `connect-src ${connectSrc}`,
         `worker-src ${workerSrc}`,
         `frame-src ${frameSrc}`,

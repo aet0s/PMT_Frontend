@@ -45,12 +45,11 @@ export function useSplitText(ref, enabled = true) {
           }
 
           gsap.from(split.words, {
-            yPercent: 105,
-            opacity: 0,
-            duration: 0.52,
-            stagger: 0.015,
+            yPercent: 32,
+            duration: 0.48,
+            stagger: 0.012,
             ease: 'expo.out',
-            clearProps: 'transform,opacity',
+            clearProps: 'transform',
             onComplete: () => {
               if (split?.lines) {
                 split.lines.forEach((line) => {

@@ -16,16 +16,17 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { ROLES_DATA } from '../../lib/landingConfig';
+import { BUILT_FOR_AUDIENCES } from '../../lib/landingDataV3';
 
 const ROLE_META = {
   owner: { Icon: Crown, chip: 'bg-primary text-white', level: 'Full Org Control', member: 'Ananya Deshmukh', initials: 'AD' },
-  admin: { Icon: ShieldAlert, chip: 'bg-indigo-700 text-white', level: 'Org Administration', member: 'Rohan Kulkarni', initials: 'RK' },
-  pm: { Icon: Briefcase, chip: 'bg-cyan-700 text-white', level: 'Project Delivery', member: 'Meera Nair', initials: 'MN' },
-  lead: { Icon: Users, chip: 'bg-emerald-700 text-white', level: 'Team Execution', member: 'Arjun Verma', initials: 'AV' },
-  member: { Icon: UserCheck, chip: 'bg-blue-700 text-white', level: 'Task Contributor', member: 'Kabir Malhotra', initials: 'KM' },
-  viewer: { Icon: Eye, chip: 'bg-indigo-700 text-white', level: 'Read-Only Visibility', member: 'Divya Menon', initials: 'DM' },
-  auditor: { Icon: FileSearch, chip: 'bg-amber-700 text-white', level: 'Compliance & Logs', member: 'Tarun Joshi', initials: 'TJ' },
-  guest: { Icon: UserPlus, chip: 'bg-rose-700 text-white', level: 'External Scoped', member: 'Elena Vance', initials: 'EV' },
+  admin: { Icon: ShieldAlert, chip: 'bg-indigo-600 text-white', level: 'Org Administration', member: 'Rohan Kulkarni', initials: 'RK' },
+  pm: { Icon: Briefcase, chip: 'bg-primary text-white', level: 'Project Delivery', member: 'Meera Nair', initials: 'MN' },
+  lead: { Icon: Users, chip: 'bg-success-tint text-success-text', level: 'Team Execution', member: 'Arjun Verma', initials: 'AV' },
+  member: { Icon: UserCheck, chip: 'bg-blue-600 text-white', level: 'Task Contributor', member: 'Kabir Malhotra', initials: 'KM' },
+  viewer: { Icon: Eye, chip: 'bg-indigo-600 text-white', level: 'Read-Only Visibility', member: 'Divya Menon', initials: 'DM' },
+  auditor: { Icon: FileSearch, chip: 'bg-warning-tint text-warning-text', level: 'Compliance & Logs', member: 'Tarun Joshi', initials: 'TJ' },
+  guest: { Icon: UserPlus, chip: 'bg-rose-600 text-white', level: 'External Scoped', member: 'Elena Vance', initials: 'EV' },
 };
 
 const PERMISSION_SCOPES = [
@@ -81,7 +82,7 @@ export default function RolesExplorerV3() {
       id="roles"
       data-flow-anchor="roles"
       data-flow-side="left"
-      className="relative z-10 py-20 lg:py-28"
+      className="relative z-10 py-10 lg:py-14"
     >
       {/* Role names marquee */}
       <div className="landing-marquee-group landing-marquee-mask overflow-hidden mb-14 py-2" aria-hidden="true">
@@ -134,11 +135,10 @@ export default function RolesExplorerV3() {
                   tabIndex={isSelected ? 0 : -1}
                   onClick={() => setSelectedKey(role.key)}
                   onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                  className={`flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl border text-left transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                    isSelected
-                      ? 'bg-surface border-primary/40 shadow-xs'
-                      : 'bg-transparent border-transparent hover:bg-surface/80'
-                  }`}
+                  className={`flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl border text-left transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isSelected
+                    ? 'bg-surface border-primary/40 shadow-xs'
+                    : 'bg-transparent border-transparent hover:bg-surface/80'
+                    }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${meta.chip}`}>
@@ -218,6 +218,29 @@ export default function RolesExplorerV3() {
                 ))}
               </ul>
             </div>
+          </div>
+        </div>
+
+        {/* Compact text-only "Built for" 3-column strip (replaces standalone Use-cases section) */}
+        <div className="mt-12 pt-10 border-t border-border-strong/60">
+          <p className="landing-font-mono text-[11px] tracking-[0.14em] uppercase text-text-muted font-semibold mb-5">
+            Built for structured teams
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {BUILT_FOR_AUDIENCES.map((item, idx) => {
+              const Icon = idx === 0 ? Briefcase : idx === 1 ? Users : FileSearch;
+              return (
+                <div key={item.id} className="rounded-2xl bg-surface/85 border border-border/80 p-5 flex items-start gap-3.5">
+                  <span className="w-9 h-9 rounded-xl bg-primary-tint text-primary flex items-center justify-center shrink-0">
+                    <Icon className="w-4.5 h-4.5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h4 className="text-[16px] font-bold text-text-primary">{item.title}</h4>
+                    <p className="text-[13px] leading-[20px] text-text-secondary mt-1">{item.outcome}</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
