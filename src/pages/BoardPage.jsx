@@ -1505,6 +1505,9 @@ export default function BoardPage() {
       if (activeBoardIdRef.current) await loadActiveBoard(activeBoardIdRef.current, true);
       toast.success('Card restored');
     } catch (err) {
+      if (err?.status === 404 || err?.code === 'NOT_FOUND') {
+        await loadArchive();
+      }
       toast.error(err?.message || 'Failed to restore card');
     }
   };
