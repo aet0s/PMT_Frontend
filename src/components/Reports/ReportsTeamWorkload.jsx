@@ -1,190 +1,238 @@
 // client/src/components/Reports/ReportsTeamWorkload.jsx
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Users,
   Search,
-  AlertTriangle,
   ChevronRight,
   ChevronLeft,
-  ArrowRight
+  ArrowUpDown,
+  ArrowRight,
+  HelpCircle,
+  CheckCircle2,
+  AlertTriangle,
+  AlertOctagon,
+  MinusCircle
 } from 'lucide-react';
 import Avatar from '../ui/Avatar';
 import Badge from '../ui/Badge';
-import Select from '../ui/Select';
-import { formatNumber, formatPercent } from './reportsUtils';
+import { formatNumber } from './reportsUtils';
 
-const VIEW_MODES = [
-  { id: 'assigned', label: 'Assigned to Member' },
-  { id: 'delegated', label: 'Assigned by Member (Delegated / QA)' },
-  { id: 'all', label: 'All Involvement' }
-];
+export const STATUS_ORDER = {
+  at_risk: 0,
+  needs_attention: 1,
+  on_track: 2,
+  no_work: 3
+};
 
-function getMetricsForMode(m, viewMode) {
-  if (viewMode === 'delegated') {
-    return {
-      total: m.created_tasks || 0,
-      todo: m.created_todo_tasks || 0,
-      inProgress: m.created_in_progress_tasks || 0,
-      review: m.created_review_tasks || 0,
-      completed: m.created_completed_tasks || 0,
-      archived: m.created_archived_tasks || 0,
-      overdue: m.created_overdue_tasks || 0,
-      rate: m.created_resolution_rate || 0
-    };
+const STATUS_META = {
+  at_risk: {
+    Icon: AlertOctagon,
+    classes: 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/25'
+  },
+  needs_attention: {
+    Icon: AlertTriangle,
+    classes: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25'
+  },
+  on_track: {
+    Icon: CheckCircle2,
+    classes: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25'
+  },
+  no_work: {
+    Icon: MinusCircle,
+    classes: 'bg-surface-elevated text-text-muted border-border'
   }
-  if (viewMode === 'all') {
-    return {
-      total: m.combined_tasks || 0,
-      todo: m.combined_todo_tasks || 0,
-      inProgress: m.combined_in_progress_tasks || 0,
-      review: m.combined_review_tasks || 0,
-      completed: m.combined_completed_tasks || 0,
-      archived: m.combined_archived_tasks || 0,
-      overdue: m.combined_overdue_tasks || 0,
-      rate: m.combined_completion_rate || 0
-    };
+};
+
+export function StatusChip({ status }) {
+  const code = status?.code || 'on_track';
+  const label = status?.label || 'On track';
+  const meta = STATUS_META[code] || STATUS_META.on_track;
+  const Icon = meta.Icon;
+
+  return (
+    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border whitespace-nowrap ${meta.classes}`}>
+      <Icon className="w-3 h-3 shrink-0" aria-hidden="true" />
+      <span>{label}</span>
+    </span>
+  );
+}
+
+function sortMembers(list, sortKey, sortDir) {
+  const dir = sortDir === 'asc' ? 1 : -1;
+  return [...list].sort((a, b) => {
+    if (sortKey === 'status') {
+      const pa = STATUS_ORDER[a.status?.code] ?? 9;
+      const pb = STATUS_ORDER[b.status?.code] ?? 9;
+      if (pa !== pb) return (pa - pb) * (sortDir === 'desc' ? -1 : 1);
+      return (a.name || '').localeCompare(b.name || '');
+    }
+    if (sortKey === 'name') {
+      return (a.name || '').localeCompare(b.name || '') * dir;
+    }
+    const rawA = a.metrics?.[sortKey];
+    const rawB = b.metrics?.[sortKey];
+    const va = rawA === null || rawA === undefined ? -1 : Number(rawA);
+    const vb = rawB === null || rawB === undefined ? -1 : Number(rawB);
+    if (va !== vb) return (va - vb) * dir;
+    return (a.name || '').localeCompare(b.name || '');
+  });
+}
+
+function SortTh({ label, colKey, activeKey, onSort, align = 'center' }) {
+  const isActive = activeKey === colKey;
+  return (
+    <th className={`py-2.5 px-3 text-[11px] font-semibold text-text-muted whitespace-nowrap ${align === 'left' ? 'text-left' : 'text-center'}`}>
+      <button
+        type="button"
+        onClick={() => onSort(colKey)}
+        className={`inline-flex items-center gap-1 hover:text-text-primary transition-colors cursor-pointer ${align === 'left' ? 'justify-start' : 'justify-center'}`}
+      >
+        <span>{label}</span>
+        <ArrowUpDown className={`w-3 h-3 ${isActive ? 'text-primary' : 'opacity-40'}`} aria-hidden="true" />
+      </button>
+    </th>
+  );
+}
+
+function ProgressCell({ pct }) {
+  if (pct === null || pct === undefined) {
+    return (
+      <span className="text-xs text-text-muted" title="Shown when at least 3 items are in the period">
+        n/a
+      </span>
+    );
   }
-  return {
-    total: m.assigned_tasks || 0,
-    todo: m.todo_tasks || 0,
-    inProgress: m.in_progress_tasks || 0,
-    review: m.review_tasks || 0,
-    completed: m.completed_tasks || 0,
-    archived: m.archived_tasks || 0,
-    overdue: m.overdue_tasks || 0,
-    rate: m.completion_rate || 0
-  };
+  return (
+    <div className="inline-flex items-center gap-2 min-w-[84px]">
+      <div className="w-14 bg-surface-elevated rounded-full h-1.5 overflow-hidden border border-border/60">
+        <div className="bg-primary h-full rounded-full" style={{ width: `${Math.min(100, pct)}%` }} />
+      </div>
+      <span className="text-xs font-semibold text-text-primary tabular-nums">{pct}%</span>
+    </div>
+  );
 }
 
 export default function ReportsTeamWorkload({
   members = [],
   onSelectMember,
   canViewTeam = false,
-  defaultPageSize = 6,
+  isPreview = false,
   onViewAll = null,
-  title = 'Team Workload & Performance'
+  title = 'Team Report'
 }) {
-  const [viewMode, setViewMode] = useState('assigned'); // 'assigned' | 'delegated' | 'all'
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [sortBy, setSortBy] = useState('assigned'); // 'assigned' | 'completion' | 'overdue' | 'active' | 'name'
-  const [pageSize, setPageSize] = useState(defaultPageSize);
-  const [currentPage, setCurrentPage] = useState(1);
+  const [needsAttentionOnly, setNeedsAttentionOnly] = useState(false);
+  const [showHowCalculated, setShowHowCalculated] = useState(false);
+  const [deliverySort, setDeliverySort] = useState({ key: 'status', dir: 'asc' });
+  const [qaSort, setQaSort] = useState({ key: 'status', dir: 'asc' });
+  const [page, setPage] = useState(1);
 
-  useEffect(() => {
-    setPageSize(defaultPageSize);
-  }, [defaultPageSize]);
-
-  const sortOptions = useMemo(() => [
-    {
-      value: 'assigned',
-      label: viewMode === 'delegated' ? 'Most Delegated' : viewMode === 'all' ? 'Most Involved' : 'Most Assigned'
-    },
-    { value: 'completion', label: viewMode === 'delegated' ? 'Highest Resolution' : 'Highest Progress' },
-    { value: 'overdue', label: 'Most Overdue' },
-    { value: 'active', label: 'Most Active' },
-    { value: 'name', label: 'Name (A–Z)' }
-  ], [viewMode]);
-
-  const statusCounts = useMemo(() => {
-    let active = 0;
-    let overdue = 0;
-    let completed = 0;
-    let archived = 0;
-    let selfAssigned = 0;
-
-    members.forEach((m) => {
-      const vm = getMetricsForMode(m, viewMode);
-      if (vm.inProgress > 0 || vm.review > 0) active++;
-      if (vm.overdue > 0) overdue++;
-      if (vm.total > 0 && vm.rate === 100) completed++;
-      if (vm.archived > 0) archived++;
-      if ((m.self_assigned_tasks || 0) > 0) selfAssigned++;
+  const toggleSort = (setter, key) => {
+    setter((prev) => {
+      if (prev.key === key) {
+        return { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' };
+      }
+      return { key, dir: key === 'status' || key === 'name' ? 'asc' : 'desc' };
     });
+  };
+
+  const { deliveryMembers, qaMembers, attentionCount } = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    let attn = 0;
+
+    const filtered = members.filter((m) => {
+      const code = m.status?.code;
+      if (code === 'needs_attention' || code === 'at_risk') attn++;
+      if (q && !(m.name || '').toLowerCase().includes(q)) return false;
+      if (needsAttentionOnly && code !== 'needs_attention' && code !== 'at_risk') return false;
+      return true;
+    });
+
+    const deliv = filtered.filter((m) => !m.is_tester);
+    const qa = filtered.filter((m) => Boolean(m.is_tester));
 
     return {
-      all: members.length,
-      active,
-      overdue,
-      completed,
-      archived,
-      selfAssigned
+      deliveryMembers: sortMembers(deliv, deliverySort.key, deliverySort.dir),
+      qaMembers: sortMembers(qa, qaSort.key, qaSort.dir),
+      attentionCount: attn
     };
-  }, [members, viewMode]);
+  }, [members, searchQuery, needsAttentionOnly, deliverySort, qaSort]);
 
-  const processedMembers = useMemo(() => {
-    let list = members;
+  if (!canViewTeam) return null;
 
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      list = list.filter((member) => {
-        const matchesName = (member.name || '').toLowerCase().includes(q);
-        const matchesEmail = (member.email || '').toLowerCase().includes(q);
-        const matchesRole = (member.role || '').toLowerCase().includes(q);
-        return matchesName || matchesEmail || matchesRole;
-      });
-    }
+  // Compact 5-row preview for Overview tab
+  if (isPreview) {
+    const previewRows = sortMembers(members, 'status', 'asc').slice(0, 5);
+    return (
+      <div className="bg-surface border border-border rounded-xl shadow-xs overflow-hidden">
+        <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between gap-3 flex-wrap">
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-bold text-text-primary">{title}</h2>
+              <Badge variant="outline" className="text-xs">{members.length} members</Badge>
+            </div>
+            <p className="text-xs text-text-muted mt-0.5">
+              Top members needing attention across Delivery and QA
+            </p>
+          </div>
+          {onViewAll && (
+            <button
+              type="button"
+              onClick={onViewAll}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline cursor-pointer"
+            >
+              <span>View team report</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
 
-    if (statusFilter === 'active') {
-      list = list.filter((m) => {
-        const vm = getMetricsForMode(m, viewMode);
-        return vm.inProgress > 0 || vm.review > 0;
-      });
-    } else if (statusFilter === 'overdue') {
-      list = list.filter((m) => getMetricsForMode(m, viewMode).overdue > 0);
-    } else if (statusFilter === 'completed') {
-      list = list.filter((m) => {
-        const vm = getMetricsForMode(m, viewMode);
-        return vm.total > 0 && vm.rate === 100;
-      });
-    } else if (statusFilter === 'archived') {
-      list = list.filter((m) => getMetricsForMode(m, viewMode).archived > 0);
-    } else if (statusFilter === 'self_assigned') {
-      list = list.filter((m) => (m.self_assigned_tasks || 0) > 0);
-    }
-
-    return [...list].sort((a, b) => {
-      const va = getMetricsForMode(a, viewMode);
-      const vb = getMetricsForMode(b, viewMode);
-      if (sortBy === 'assigned') return vb.total - va.total;
-      if (sortBy === 'completion') return vb.rate - va.rate;
-      if (sortBy === 'overdue') return vb.overdue - va.overdue;
-      if (sortBy === 'active') return (vb.inProgress + vb.review) - (va.inProgress + va.review);
-      if (sortBy === 'name') return (a.name || '').localeCompare(b.name || '');
-      return 0;
-    });
-  }, [members, searchQuery, statusFilter, sortBy, viewMode]);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery, statusFilter, sortBy, pageSize, viewMode]);
-
-  if (!canViewTeam) {
-    return null;
+        {previewRows.length === 0 ? (
+          <div className="p-6 text-center text-xs text-text-muted">No team members in scope.</div>
+        ) : (
+          <div className="divide-y divide-border/60">
+            {previewRows.map((m) => (
+              <button
+                type="button"
+                key={m.id}
+                onClick={() => onSelectMember(m)}
+                className="w-full text-left px-4 sm:px-5 py-3 hover:bg-surface-elevated/40 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <Avatar src={m.avatar_url} alt={m.name} name={m.name} size="sm" className="w-8 h-8 text-xs shrink-0" />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-semibold text-text-primary truncate">{m.name}</span>
+                      {m.is_tester && <Badge variant="outline" className="text-[10px] font-bold px-1.5 py-0">QA</Badge>}
+                    </div>
+                    <p className="text-[11px] text-text-muted truncate">{m.summary}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <StatusChip status={m.status} />
+                  <ChevronRight className="w-4 h-4 text-text-muted" />
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
   }
 
-  const totalItems = processedMembers.length;
-  const isAll = pageSize === 'all' || pageSize >= 9999;
-  const actualPageSize = isAll ? Math.max(1, totalItems) : Number(pageSize);
-  const totalPages = Math.max(1, Math.ceil(totalItems / actualPageSize));
-  const safePage = Math.min(currentPage, totalPages);
-
-  const paginatedMembers = useMemo(() => {
-    if (isAll) return processedMembers;
-    const start = (safePage - 1) * actualPageSize;
-    return processedMembers.slice(start, start + actualPageSize);
-  }, [processedMembers, isAll, safePage, actualPageSize]);
-
-  const startIndex = totalItems === 0 ? 0 : (safePage - 1) * actualPageSize + 1;
-  const endIndex = isAll ? totalItems : Math.min(safePage * actualPageSize, totalItems);
-
-  const primaryColLabel = viewMode === 'delegated' ? 'Delegated' : viewMode === 'all' ? 'Involved' : 'Assigned';
-  const rateColLabel = viewMode === 'delegated' ? 'Resolution Rate' : 'Completion Rate';
+  // Full Team tab: show all when < 25, otherwise 25 per page
+  const usePager = members.length >= 25;
+  const pageSize = 25;
+  const totalPages = Math.max(1, Math.ceil(Math.max(deliveryMembers.length, qaMembers.length) / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const sliceList = (list) => (usePager ? list.slice((safePage - 1) * pageSize, safePage * pageSize) : list);
+  const visibleDelivery = sliceList(deliveryMembers);
+  const visibleQa = sliceList(qaMembers);
 
   return (
     <div className="bg-surface border border-border rounded-xl shadow-xs overflow-hidden">
-      {/* Header & Controls */}
-      <div className="p-4 sm:p-5 border-b border-border flex flex-col gap-3.5">
+      {/* Header */}
+      <div className="p-4 sm:p-5 border-b border-border space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
@@ -192,293 +240,292 @@ export default function ReportsTeamWorkload({
               <Badge variant="outline" className="text-xs">
                 {members.length} {members.length === 1 ? 'member' : 'members'}
               </Badge>
-              {onViewAll && members.length > Number(pageSize) && (
-                <button
-                  onClick={onViewAll}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-hover hover:underline transition-colors ml-2"
-                >
-                  <span>View All ({members.length})</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              )}
             </div>
             <p className="text-xs text-text-muted mt-0.5">
-              {viewMode === 'delegated'
-                ? 'Tasks created or assigned to others by each member (QA / delegation tracking)'
-                : viewMode === 'all'
-                ? 'Combined unique tasks owned or delegated by each member (no double-counting)'
-                : 'Individual task allocations, completion rates, and workload capacity'}
+              Each person is measured on the work their role does — Delivery or QA / Testing.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap w-full sm:w-auto">
-            <div className="w-full sm:w-44">
-              <Select
-                value={sortBy}
-                onChange={(val) => setSortBy(val)}
-                options={sortOptions}
-                size="sm"
-                className="text-xs"
-                aria-label="Sort team workload by"
-              />
-            </div>
+          <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+            <button
+              type="button"
+              onClick={() => { setNeedsAttentionOnly((p) => !p); setPage(1); }}
+              aria-pressed={needsAttentionOnly}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer ${
+                needsAttentionOnly
+                  ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/35 font-semibold'
+                  : 'bg-surface-elevated text-text-secondary border-border hover:text-text-primary'
+              }`}
+            >
+              Needs attention only{attentionCount > 0 ? ` (${attentionCount})` : ''}
+            </button>
 
-            <div className="relative w-full sm:w-56">
+            <div className="relative w-full sm:w-52">
               <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />
               <input
                 type="text"
-                placeholder="Search member..."
+                placeholder="Search by name..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
+                aria-label="Search team members by name"
                 className="w-full text-xs pl-8 pr-3 py-1.5 rounded-lg border border-border bg-surface-elevated text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-colors"
               />
             </div>
-          </div>
-        </div>
 
-        {/* 3-Way View Mode Toggle */}
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div
-            role="tablist"
-            aria-label="Team workload view mode"
-            className="inline-flex items-center bg-surface-elevated p-0.5 rounded-xl border border-border text-xs overflow-x-auto max-w-full"
-          >
-            {VIEW_MODES.map((mode) => (
+            <div className="relative">
               <button
-                key={mode.id}
                 type="button"
-                role="tab"
-                aria-selected={viewMode === mode.id}
-                onClick={() => setViewMode(mode.id)}
-                className={`px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap cursor-pointer ${
-                  viewMode === mode.id
-                    ? 'bg-primary text-white shadow-xs font-semibold'
-                    : 'text-text-secondary hover:text-text-primary'
-                }`}
+                onClick={() => setShowHowCalculated((p) => !p)}
+                aria-expanded={showHowCalculated}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border bg-surface-elevated text-xs font-medium text-text-secondary hover:text-text-primary cursor-pointer whitespace-nowrap"
               >
-                {mode.label}
+                <HelpCircle className="w-3.5 h-3.5 text-primary" />
+                <span>How is this calculated?</span>
               </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Filter Pills & Density Selector */}
-        <div className="flex items-center justify-between gap-2 flex-wrap text-xs pt-0.5">
-          <div className="flex items-center bg-surface-elevated p-0.5 rounded-lg border border-border text-[11px] overflow-x-auto">
-            {[
-              { id: 'all', label: 'All Members', count: statusCounts.all },
-              { id: 'active', label: 'Active', count: statusCounts.active },
-              { id: 'overdue', label: 'With Overdue', count: statusCounts.overdue },
-              { id: 'completed', label: '100% Done', count: statusCounts.completed },
-              { id: 'archived', label: 'With Archived', count: statusCounts.archived },
-              { id: 'self_assigned', label: 'Self-Assigned', count: statusCounts.selfAssigned }
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setStatusFilter(tab.id)}
-                className={`px-2.5 py-1 rounded-md font-medium transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-                  statusFilter === tab.id
-                    ? 'bg-surface text-primary shadow-xs font-semibold'
-                    : 'text-text-muted hover:text-text-secondary'
-                }`}
-              >
-                <span>{tab.label}</span>
-                <span className="text-[10px] opacity-75">({tab.count})</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-2 text-xs text-text-muted">
-            <span>Rows:</span>
-            <div className="flex items-center bg-surface-elevated p-0.5 rounded-lg border border-border text-[11px]">
-              {[5, 10, 25, 'all'].map((size) => (
-                <button
-                  key={size}
-                  onClick={() => setPageSize(size)}
-                  className={`px-2 py-0.5 rounded capitalize font-medium transition-colors cursor-pointer ${
-                    pageSize === size
-                      ? 'bg-surface text-primary shadow-xs font-bold'
-                      : 'text-text-muted hover:text-text-secondary'
-                  }`}
-                >
-                  {size === 'all' ? 'All' : size}
-                </button>
-              ))}
             </div>
           </div>
         </div>
+
+        {showHowCalculated && (
+          <div className="p-3.5 rounded-lg bg-surface-elevated border border-border grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div className="space-y-1">
+              <p className="font-semibold text-text-primary">Delivery team</p>
+              <p className="text-text-secondary"><strong>Assigned / Completed:</strong> Non-archived cards assigned to the member in the period (multi-assignee completions credit the person in card_completed_by).</p>
+              <p className="text-text-secondary"><strong>Open / Overdue:</strong> Non-archived, non-done cards currently assigned to them.</p>
+              <p className="text-text-secondary"><strong>Completion %:</strong> Shown when at least 3 items are in the period (otherwise n/a).</p>
+            </div>
+            <div className="space-y-1">
+              <p className="font-semibold text-text-primary">QA / Testers</p>
+              <p className="text-text-secondary"><strong>Raised for others:</strong> Distinct non-archived cards created or assigned to at least one other teammate in the period (self-only cards excluded).</p>
+              <p className="text-text-secondary"><strong>Verified / Awaiting / Overdue:</strong> Raised cards that reached Done, are waiting in Review, or are open past due date.</p>
+              <p className="text-text-secondary"><strong>Status chip:</strong> On track (0 overdue), Needs attention (1–2 overdue &le; 30% of open), At risk (3+ overdue or &gt; 30% of open), No work in period (neutral).</p>
+            </div>
+          </div>
+        )}
       </div>
 
-      {paginatedMembers.length === 0 ? (
-        <div className="p-8 text-center bg-surface">
+      {visibleDelivery.length === 0 && visibleQa.length === 0 ? (
+        <div className="p-8 text-center">
           <Users className="w-8 h-8 text-text-muted mx-auto mb-2 opacity-50" />
-          <p className="text-xs font-semibold text-text-secondary">No members found</p>
-          <p className="text-[11px] text-text-muted mt-0.5">Try refining your search query or status filter</p>
+          <p className="text-xs font-semibold text-text-secondary">No team members match this filter</p>
+          <p className="text-[11px] text-text-muted mt-0.5">Try clearing your search or turning off &ldquo;Needs attention only&rdquo;.</p>
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr className="bg-surface-elevated/80 border-b border-border text-text-muted font-semibold">
-                <th className="py-2.5 px-4">Member</th>
-                <th className="py-2.5 px-4">Role</th>
-                <th className="py-2.5 px-4 text-center">{primaryColLabel}</th>
-                <th className="py-2.5 px-4 text-center">To Do</th>
-                <th className="py-2.5 px-4 text-center">In Progress</th>
-                <th className="py-2.5 px-4 text-center">In Review</th>
-                <th className="py-2.5 px-4 text-center">Completed</th>
-                <th className="py-2.5 px-4 text-center">Archived</th>
-                <th className="py-2.5 px-4 text-center">Overdue</th>
-                <th className="py-2.5 px-4 min-w-[130px]">{rateColLabel}</th>
-                <th className="py-2.5 px-4 text-right">Details</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/60">
-              {paginatedMembers.map((m) => {
-                const vm = getMetricsForMode(m, viewMode);
-                const delegatedCount = m.created_tasks || 0;
-                const selfAssignedCount = m.self_assigned_tasks || 0;
-                return (
-                  <tr
+        <div className="divide-y divide-border">
+          {/* DELIVERY TEAM GROUP */}
+          {visibleDelivery.length > 0 && (
+            <section aria-label="Delivery team">
+              <div className="px-4 sm:px-5 py-2.5 bg-surface-elevated/60 border-b border-border flex items-center justify-between">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-text-primary">
+                  Delivery team ({deliveryMembers.length})
+                </h3>
+              </div>
+
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="border-b border-border bg-surface-elevated/30">
+                      <SortTh label="Member" colKey="name" activeKey={deliverySort.key} onSort={(k) => toggleSort(setDeliverySort, k)} align="left" />
+                      <SortTh label="Status" colKey="status" activeKey={deliverySort.key} onSort={(k) => toggleSort(setDeliverySort, k)} />
+                      <SortTh label="Assigned" colKey="assigned" activeKey={deliverySort.key} onSort={(k) => toggleSort(setDeliverySort, k)} />
+                      <SortTh label="Completed" colKey="completed" activeKey={deliverySort.key} onSort={(k) => toggleSort(setDeliverySort, k)} />
+                      <SortTh label="Open" colKey="open" activeKey={deliverySort.key} onSort={(k) => toggleSort(setDeliverySort, k)} />
+                      <SortTh label="Overdue" colKey="overdue" activeKey={deliverySort.key} onSort={(k) => toggleSort(setDeliverySort, k)} />
+                      <SortTh label="Completion" colKey="completion_pct" activeKey={deliverySort.key} onSort={(k) => toggleSort(setDeliverySort, k)} />
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/60">
+                    {visibleDelivery.map((m) => (
+                      <tr
+                        key={m.id}
+                        tabIndex={0}
+                        onClick={() => onSelectMember(m)}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelectMember(m); } }}
+                        className="hover:bg-surface-elevated/50 cursor-pointer transition-colors focus:outline-none focus:bg-surface-elevated"
+                      >
+                        <td className="py-3.5 px-3">
+                          <div className="flex items-center gap-2.5">
+                            <Avatar src={m.avatar_url} alt={m.name} name={m.name} size="sm" className="w-8 h-8 text-xs shrink-0" />
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-semibold text-text-primary truncate">{m.name}</span>
+                                <span className="text-[11px] text-text-muted">· {m.role}</span>
+                              </div>
+                              <p className="text-[11px] text-text-muted truncate max-w-[320px]">{m.summary}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-3 text-center"><StatusChip status={m.status} /></td>
+                        <td className="py-3.5 px-3 text-center font-semibold text-text-primary">{formatNumber(m.metrics?.assigned)}</td>
+                        <td className="py-3.5 px-3 text-center font-semibold text-emerald-700 dark:text-emerald-400">{formatNumber(m.metrics?.completed)}</td>
+                        <td className="py-3.5 px-3 text-center text-text-secondary">{formatNumber(m.metrics?.open)}</td>
+                        <td className="py-3.5 px-3 text-center">
+                          <span className={m.metrics?.overdue > 0 ? 'font-bold text-rose-600 dark:text-rose-400' : 'text-text-muted'}>
+                            {formatNumber(m.metrics?.overdue)}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-3 text-center"><ProgressCell pct={m.metrics?.completion_pct} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile cards */}
+              <div className="md:hidden divide-y divide-border/60">
+                {visibleDelivery.map((m) => (
+                  <button
+                    type="button"
                     key={m.id}
                     onClick={() => onSelectMember(m)}
-                    className="hover:bg-surface-elevated/40 cursor-pointer transition-colors group"
+                    className="w-full text-left p-4 hover:bg-surface-elevated/40 space-y-2.5 cursor-pointer"
                   >
-                    <td className="py-3 px-4 font-medium text-text-primary whitespace-nowrap">
-                      <div className="flex items-center gap-2.5">
-                        <Avatar
-                          src={m.avatar_url}
-                          alt={m.name}
-                          name={m.name}
-                          size="sm"
-                          className="w-7 h-7 text-xs shrink-0"
-                        />
-                        <div>
-                          <p className="font-semibold text-text-primary group-hover:text-primary transition-colors">
-                            {m.name}
-                          </p>
-                          <p className="text-[11px] text-text-muted truncate max-w-[180px]">{m.email}</p>
-                          {(((viewMode === 'assigned' || viewMode === 'all') && delegatedCount > 0) || selfAssignedCount > 0) && (
-                            <div className="flex items-center gap-1.5 mt-1 flex-nowrap">
-                              {(viewMode === 'assigned' || viewMode === 'all') && delegatedCount > 0 && (
-                                <span
-                                  title={`Assigned / created ${delegatedCount} task${delegatedCount === 1 ? '' : 's'} for others`}
-                                  className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20 whitespace-nowrap"
-                                >
-                                  Delegated: {formatNumber(delegatedCount)}
-                                </span>
-                              )}
-                              {selfAssignedCount > 0 && (
-                                <span
-                                  title={`Self-assigned ${selfAssignedCount} task${selfAssignedCount === 1 ? '' : 's'} (created & assigned only to self)`}
-                                  className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 whitespace-nowrap"
-                                >
-                                  Self-Assigned: {formatNumber(selfAssignedCount)}
-                                </span>
-                              )}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Avatar src={m.avatar_url} alt={m.name} name={m.name} size="sm" className="w-8 h-8 text-xs shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-text-primary truncate">{m.name}</p>
+                          <p className="text-[11px] text-text-muted truncate">{m.role}</p>
+                        </div>
+                      </div>
+                      <StatusChip status={m.status} />
+                    </div>
+                    <p className="text-[11px] text-text-muted">{m.summary}</p>
+                    <div className="grid grid-cols-4 gap-2 text-center bg-surface-elevated/60 rounded-lg p-2 border border-border/60">
+                      <div><span className="block text-[10px] text-text-muted">Assigned</span><span className="text-xs font-bold">{formatNumber(m.metrics?.assigned)}</span></div>
+                      <div><span className="block text-[10px] text-text-muted">Completed</span><span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">{formatNumber(m.metrics?.completed)}</span></div>
+                      <div><span className="block text-[10px] text-text-muted">Open</span><span className="text-xs font-bold">{formatNumber(m.metrics?.open)}</span></div>
+                      <div><span className="block text-[10px] text-text-muted">Overdue</span><span className={`text-xs font-bold ${m.metrics?.overdue > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-text-muted'}`}>{formatNumber(m.metrics?.overdue)}</span></div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* QA / TESTERS GROUP (hidden if nobody is flagged) */}
+          {visibleQa.length > 0 && (
+            <section aria-label="QA / Testers">
+              <div className="px-4 sm:px-5 py-2.5 bg-surface-elevated/60 border-b border-border flex items-center justify-between">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-text-primary">
+                  QA / Testers ({qaMembers.length})
+                </h3>
+              </div>
+
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="border-b border-border bg-surface-elevated/30">
+                      <SortTh label="Member" colKey="name" activeKey={qaSort.key} onSort={(k) => toggleSort(setQaSort, k)} align="left" />
+                      <SortTh label="Status" colKey="status" activeKey={qaSort.key} onSort={(k) => toggleSort(setQaSort, k)} />
+                      <SortTh label="Raised for others" colKey="raised" activeKey={qaSort.key} onSort={(k) => toggleSort(setQaSort, k)} />
+                      <SortTh label="Verified/Closed" colKey="verified_closed" activeKey={qaSort.key} onSort={(k) => toggleSort(setQaSort, k)} />
+                      <SortTh label="Awaiting verification" colKey="awaiting_verification" activeKey={qaSort.key} onSort={(k) => toggleSort(setQaSort, k)} />
+                      <SortTh label="Open overdue" colKey="open_overdue" activeKey={qaSort.key} onSort={(k) => toggleSort(setQaSort, k)} />
+                      <SortTh label="Resolution" colKey="resolution_pct" activeKey={qaSort.key} onSort={(k) => toggleSort(setQaSort, k)} />
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/60">
+                    {visibleQa.map((m) => (
+                      <tr
+                        key={m.id}
+                        tabIndex={0}
+                        onClick={() => onSelectMember(m)}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelectMember(m); } }}
+                        className="hover:bg-surface-elevated/50 cursor-pointer transition-colors focus:outline-none focus:bg-surface-elevated"
+                      >
+                        <td className="py-3.5 px-3">
+                          <div className="flex items-center gap-2.5">
+                            <Avatar src={m.avatar_url} alt={m.name} name={m.name} size="sm" className="w-8 h-8 text-xs shrink-0" />
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-semibold text-text-primary truncate">{m.name}</span>
+                                <Badge variant="outline" className="text-[10px] font-bold px-1.5 py-0">QA</Badge>
+                                <span className="text-[11px] text-text-muted">· {m.role}</span>
+                                {m.metrics?.own_tasks > 0 && (
+                                  <span className="text-[10px] text-text-muted">· Own tasks: {m.metrics.own_tasks}</span>
+                                )}
+                              </div>
+                              <p className="text-[11px] text-text-muted truncate max-w-[340px]">{m.summary}</p>
                             </div>
-                          )}
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-3 text-center"><StatusChip status={m.status} /></td>
+                        <td className="py-3.5 px-3 text-center font-semibold text-text-primary">{formatNumber(m.metrics?.raised)}</td>
+                        <td className="py-3.5 px-3 text-center font-semibold text-emerald-700 dark:text-emerald-400">{formatNumber(m.metrics?.verified_closed)}</td>
+                        <td className="py-3.5 px-3 text-center text-text-secondary">{formatNumber(m.metrics?.awaiting_verification)}</td>
+                        <td className="py-3.5 px-3 text-center">
+                          <span className={m.metrics?.open_overdue > 0 ? 'font-bold text-rose-600 dark:text-rose-400' : 'text-text-muted'}>
+                            {formatNumber(m.metrics?.open_overdue)}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-3 text-center"><ProgressCell pct={m.metrics?.resolution_pct} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile cards */}
+              <div className="md:hidden divide-y divide-border/60">
+                {visibleQa.map((m) => (
+                  <button
+                    type="button"
+                    key={m.id}
+                    onClick={() => onSelectMember(m)}
+                    className="w-full text-left p-4 hover:bg-surface-elevated/40 space-y-2.5 cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Avatar src={m.avatar_url} alt={m.name} name={m.name} size="sm" className="w-8 h-8 text-xs shrink-0" />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <p className="text-xs font-semibold text-text-primary truncate">{m.name}</p>
+                            <Badge variant="outline" className="text-[10px] font-bold px-1.5 py-0">QA</Badge>
+                          </div>
+                          <p className="text-[11px] text-text-muted truncate">
+                            {m.role}{m.metrics?.own_tasks > 0 ? ` · Own tasks: ${m.metrics.own_tasks}` : ''}
+                          </p>
                         </div>
                       </div>
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <Badge variant="secondary" className="text-[10px] font-medium">
-                        {m.role || 'Member'}
-                      </Badge>
-                    </td>
-                    <td className="py-3 px-4 text-center font-bold text-text-primary">
-                      {formatNumber(vm.total)}
-                    </td>
-                    <td className="py-3 px-4 text-center text-text-secondary">
-                      {formatNumber(vm.todo)}
-                    </td>
-                    <td className="py-3 px-4 text-center text-blue-600 dark:text-blue-400 font-medium">
-                      {formatNumber(vm.inProgress)}
-                    </td>
-                    <td className="py-3 px-4 text-center text-amber-600 dark:text-amber-400 font-medium">
-                      {formatNumber(vm.review)}
-                    </td>
-                    <td className="py-3 px-4 text-center text-emerald-600 dark:text-emerald-400 font-semibold">
-                      {formatNumber(vm.completed)}
-                    </td>
-                    <td className="py-3 px-4 text-center text-text-muted">
-                      {vm.archived > 0 ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium bg-surface-muted px-1.5 py-0.5 rounded border border-border/60">
-                          {formatNumber(vm.archived)}
-                        </span>
-                      ) : (
-                        '0'
-                      )}
-                    </td>
-                    <td className="py-3 px-4 text-center">
-                      {vm.overdue > 0 ? (
-                        <span className="font-bold text-rose-600 dark:text-rose-400 inline-flex items-center gap-0.5">
-                          <AlertTriangle className="w-3 h-3" />
-                          {formatNumber(vm.overdue)}
-                        </span>
-                      ) : (
-                        <span className="text-text-muted">0</span>
-                      )}
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="space-y-1">
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span className="font-semibold text-text-primary">{formatPercent(vm.rate)}</span>
-                        </div>
-                        <div className="w-full bg-surface-elevated rounded-full h-1.5 overflow-hidden">
-                          <div
-                            className="bg-primary h-full rounded-full transition-all duration-300"
-                            style={{ width: `${Math.min(100, vm.rate || 0)}%` }}
-                          />
-                        </div>
-                      </div>
-                    </td>
-                    <td className="py-3 px-4 text-right whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-text-muted group-hover:text-primary transition-colors">
-                        View
-                        <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+                      <StatusChip status={m.status} />
+                    </div>
+                    <p className="text-[11px] text-text-muted">{m.summary}</p>
+                    <div className="grid grid-cols-4 gap-2 text-center bg-surface-elevated/60 rounded-lg p-2 border border-border/60">
+                      <div><span className="block text-[10px] text-text-muted">Raised</span><span className="text-xs font-bold">{formatNumber(m.metrics?.raised)}</span></div>
+                      <div><span className="block text-[10px] text-text-muted">Verified</span><span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">{formatNumber(m.metrics?.verified_closed)}</span></div>
+                      <div><span className="block text-[10px] text-text-muted">Awaiting</span><span className="text-xs font-bold">{formatNumber(m.metrics?.awaiting_verification)}</span></div>
+                      <div><span className="block text-[10px] text-text-muted">Overdue</span><span className={`text-xs font-bold ${m.metrics?.open_overdue > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-text-muted'}`}>{formatNumber(m.metrics?.open_overdue)}</span></div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
 
-      {/* Pagination Footer */}
-      {totalItems > 0 && (
-        <div className="p-3 sm:px-5 border-t border-border bg-surface-elevated/30 flex items-center justify-between flex-wrap gap-2 text-xs">
-          <div className="text-text-muted text-[11px]">
-            Showing <span className="font-semibold text-text-primary">{startIndex}</span> to{' '}
-            <span className="font-semibold text-text-primary">{endIndex}</span> of{' '}
-            <span className="font-semibold text-text-primary">{totalItems}</span> members
-          </div>
-
-          {!isAll && totalPages > 1 && (
-            <div className="flex items-center gap-1.5">
-              <button
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={safePage <= 1}
-                className="w-7 h-7 rounded-md border border-border bg-surface flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-elevated disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                title="Previous page"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-
-              <span className="text-[11px] text-text-muted px-2 font-medium">
-                Page <span className="font-bold text-text-primary">{safePage}</span> of {totalPages}
-              </span>
-
-              <button
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                disabled={safePage >= totalPages}
-                className="w-7 h-7 rounded-md border border-border bg-surface flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-elevated disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                title="Next page"
-              >
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
+          {usePager && totalPages > 1 && (
+            <div className="px-4 sm:px-5 py-3 flex items-center justify-between text-xs text-text-muted bg-surface-elevated/30">
+              <span>Page {safePage} of {totalPages}</span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={safePage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="p-1.5 rounded border border-border bg-surface disabled:opacity-40 cursor-pointer"
+                  aria-label="Previous page"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="p-1.5 rounded border border-border bg-surface disabled:opacity-40 cursor-pointer"
+                  aria-label="Next page"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           )}
         </div>

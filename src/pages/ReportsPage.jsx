@@ -497,15 +497,15 @@ export default function ReportsPage({ workspace, workspaces = [] }) {
                   title="Project & Board Performance"
                 />
 
-                {/* Section E: Team Workload (Compact preview, 5 rows) */}
+                {/* Section E: Team Report (Compact 5-row preview) */}
                 {canViewTeam && (
                   <ReportsTeamWorkload
                     members={membersWorkload}
                     onSelectMember={(member) => setSelectedMember(member)}
                     canViewTeam={canViewTeam}
-                    defaultPageSize={5}
+                    isPreview={true}
                     onViewAll={() => handleTabChange('team')}
-                    title="Team Workload & Performance"
+                    title="Team Report"
                   />
                 )}
 
@@ -538,15 +538,14 @@ export default function ReportsPage({ workspace, workspaces = [] }) {
               </div>
             )}
 
-            {/* TAB 3: DEDICATED TEAM WORKLOAD */}
+            {/* TAB 3: DEDICATED TEAM REPORT */}
             {activeTab === 'team' && canViewTeam && (
               <div className="space-y-6">
                 <ReportsTeamWorkload
                   members={membersWorkload}
                   onSelectMember={(member) => setSelectedMember(member)}
                   canViewTeam={canViewTeam}
-                  defaultPageSize={12}
-                  title="All Team Members Workload & Capacity"
+                  title="Team Report"
                 />
               </div>
             )}
@@ -572,6 +571,9 @@ export default function ReportsPage({ workspace, workspaces = [] }) {
         <ReportMemberDetailsDrawer
           member={selectedMember}
           workspace={workspace}
+          workspaceId={selectedWorkspaceId}
+          boardId={selectedBoardId}
+          timeframe={selectedTimeframe}
           onClose={() => setSelectedMember(null)}
           canExport={canExportReports}
           getBoardUrl={getBoardUrl}
