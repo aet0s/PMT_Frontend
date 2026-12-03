@@ -286,6 +286,39 @@ export default function ReportsPage({ workspace, workspaces = [] }) {
     }
   }, [canExportReports, reportsData, workspace, selectedBoardId, selectedTimeframe, canViewTeam, addToast]);
 
+  // Reset server-paginated team overrides when global report filters reload
+  useEffect(() => {
+    setTeamPage(1);
+    setTeamMembers(null);
+    setTeamPagination(null);
+  }, [selectedWorkspaceId, selectedBoardId, selectedTimeframe, reportsData]);
+
+  // Fetch server-paginated Team Report page when page/search/filter changes
+  const fetchTeamPage = useCallback(async ({ page = teamPage, search = teamSearch, needsAttention = teamNeedsAttention } = {}) => {
+    if (!canViewTeam) return;
+    setTeamLoading(true);
+    try {
+      const res = await getTeamReportPage(selectedWorkspaceId, {
+        boardId: selectedBoardId,
+        timeframe: selectedTimeframe,
+        page,
+        limit: 20,
+        search,
+        needsAttentionOnly: needsAttention
+      });
+      setTeamMembers(res?.members || []);
+      setTeamPagination(res?.pagination || null);
+    } catch (err) {
+      addToast?.({
+        title: 'Team report error',
+        message: err?.message || 'Failed to load team report page',
+        type: 'danger'
+      });
+    } finally {
+      setTeamLoading(false);
+    }
+  }, [canViewTeam, selectedWorkspaceId, selectedBoardId, selectedTimeframe, teamPage, teamSearch, teamNeedsAttention, addToast]);
+
   // --- ACCESS & PERMISSION GUARDS ---
 
   // 1. Loading permissions state
@@ -365,35 +398,6 @@ export default function ReportsPage({ workspace, workspaces = [] }) {
   const stageBreakdown = reportsData?.stage_breakdown || {};
   const membersWorkload = teamMembers ?? (reportsData?.members_workload || []);
   const effectiveTeamPagination = teamPagination ?? (reportsData?.team_pagination || null);
-
-  // Reset server-paginated team overrides when global report filters reload
-  useEffect(() => {
-    setTeamPage(1);
-    setTeamMembers(null);
-    setTeamPagination(null);
-  }, [selectedWorkspaceId, selectedBoardId, selectedTimeframe, reportsData]);
-
-  // Fetch server-paginated Team Report page when page/search/filter changes
-  const fetchTeamPage = useCallback(async ({ page = teamPage, search = teamSearch, needsAttention = teamNeedsAttention } = {}) => {
-    if (!canViewTeam) return;
-    setTeamLoading(true);
-    try {
-      const res = await getTeamReportPage(selectedWorkspaceId, {
-        boardId: selectedBoardId,
-        timeframe: selectedTimeframe,
-        page,
-        limit: 20,
-        search,
-        needsAttentionOnly: needsAttention
-      });
-      setTeamMembers(res?.members || []);
-      setTeamPagination(res?.pagination || null);
-    } catch (err) {
-      addToast(err?.message || 'Failed to load team report page', 'error');
-    } finally {
-      setTeamLoading(false);
-    }
-  }, [canViewTeam, selectedWorkspaceId, selectedBoardId, selectedTimeframe, teamPage, teamSearch, teamNeedsAttention, addToast]);
   const overdueTasksList = reportsData?.overdue_tasks_list || [];
   const velocity = reportsData?.velocity || [];
   const labelsBreakdown = reportsData?.labels_breakdown || {};
