@@ -44,7 +44,7 @@ export default function WorkflowStackSection({ reducedMotion }) {
         scrollTrigger: {
           trigger: pinWrap,
           start: 'top top+=76',
-          end: () => `+=${cards.length * 620}`,
+          end: () => `+=${Math.round(cards.length * window.innerHeight * 0.78)}`,
           pin: true,
           pinSpacing: true,
           scrub: 0.45,
@@ -82,7 +82,7 @@ export default function WorkflowStackSection({ reducedMotion }) {
       ref={sectionRef}
       data-flow-anchor="workflow"
       data-flow-side="right"
-      className="relative z-10 py-20 lg:py-28"
+      className="relative z-10 py-10 lg:py-14"
     >
       <div className="max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-10">
         <div className="max-w-2xl mb-12">
@@ -116,7 +116,7 @@ export default function WorkflowStackSection({ reducedMotion }) {
             </div>
 
             {/* Stacked card stage */}
-            <div className="relative h-[520px] lg:h-[560px]">
+            <div className="relative h-[560px] lg:h-[600px]">
               {WORKFLOW_STAGES.map((stage, idx) => (
                 <article
                   key={stage.id}
@@ -124,7 +124,7 @@ export default function WorkflowStackSection({ reducedMotion }) {
                   style={{ zIndex: idx + 1 }}
                   className="absolute inset-0 rounded-[28px] bg-surface border border-border/90 landing-shadow-v3 p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center overflow-hidden"
                 >
-                  <div className="lg:col-span-5 flex flex-col justify-between h-full py-2">
+                  <div className="lg:col-span-4 flex flex-col justify-between h-full py-2">
                     <div>
                       <span className="landing-font-mono text-[44px] lg:text-[56px] leading-none font-bold landing-gradient-text">
                         {stage.numeral}
@@ -146,16 +146,16 @@ export default function WorkflowStackSection({ reducedMotion }) {
                     </div>
                   </div>
 
-                  <div className="lg:col-span-7">
-                    <div className="rounded-2xl border border-border overflow-hidden bg-surface-muted">
+                  <div className="lg:col-span-8">
+                    <div className="rounded-2xl border border-border overflow-hidden bg-surface">
                       <img
                         src={stage.screenshot}
                         alt={`${stage.eyebrow}: ${stage.title}`}
-                        width={1440}
-                        height={900}
+                        width={2880}
+                        height={1800}
                         loading="eager"
                         decoding="async"
-                        className="w-full h-auto block object-cover"
+                        className="w-full h-auto block object-contain"
                       />
                     </div>
                   </div>

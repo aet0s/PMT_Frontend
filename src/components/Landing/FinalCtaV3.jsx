@@ -19,7 +19,7 @@ export default function FinalCtaV3({ reducedMotion, onNavigateSection }) {
       id="cta"
       data-flow-anchor="cta"
       data-flow-side="center"
-      className="relative z-10 pt-20 lg:pt-32 pb-12 overflow-hidden"
+      className="relative z-10 pt-12 lg:pt-16 pb-10 overflow-hidden"
     >
       <div className="max-w-[1160px] mx-auto px-5 sm:px-8 lg:px-10 text-center">
         <p className="landing-font-mono text-[12px] tracking-[0.14em] uppercase text-primary-text font-semibold mb-4">

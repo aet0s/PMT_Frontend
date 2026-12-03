@@ -84,25 +84,34 @@ export default function FlowLineOverlay({ containerRef, reducedMotion }) {
         });
 
         const { d, nodes } = buildFlowPathData(points, isMobile);
-        setGeom({ width, height, d, nodes });
+        setGeom((prev) =>
+          prev.width === width && prev.height === height && prev.d === d
+            ? prev
+            : { width, height, d, nodes }
+        );
       });
     };
 
     measure();
 
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    let resizeTimer = null;
+    const debouncedMeasure = () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(measure, 150);
+    };
+
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(debouncedMeasure) : null;
     if (ro) ro.observe(container);
-    window.addEventListener('resize', measure, { passive: true });
-    ScrollTrigger.addEventListener('refresh', measure);
+    window.addEventListener('resize', debouncedMeasure, { passive: true });
     if (document.fonts?.ready) {
       document.fonts.ready.then(measure).catch(() => {});
     }
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      clearTimeout(resizeTimer);
       if (ro) ro.disconnect();
-      window.removeEventListener('resize', measure);
-      ScrollTrigger.removeEventListener('refresh', measure);
+      window.removeEventListener('resize', debouncedMeasure);
     };
   }, [containerRef]);
 

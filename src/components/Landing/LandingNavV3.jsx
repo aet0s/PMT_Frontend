@@ -11,8 +11,7 @@ import { TaskFlowLogoMark } from './LandingNav';
 
 const V3_NAV_LINKS = [
   { label: 'Workflow', href: '#workflow' },
-  { label: 'Modules', href: '#modules' },
-  { label: 'Use cases', href: '#use-cases' },
+  { label: 'Tools', href: '#tools' },
   { label: 'Roles', href: '#roles' },
   { label: 'Security', href: '#security' },
   { label: 'FAQ', href: '#faq' },

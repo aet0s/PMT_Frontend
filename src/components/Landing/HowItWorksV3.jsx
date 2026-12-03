@@ -10,7 +10,7 @@ export default function HowItWorksV3() {
       id="how-it-works"
       data-flow-anchor="how-it-works"
       data-flow-side="right"
-      className="relative z-10 py-20 lg:py-28"
+      className="relative z-10 py-10 lg:py-14"
     >
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-10">
         <div className="max-w-2xl mb-12">

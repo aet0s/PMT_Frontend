@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource/instrument-serif/400-italic.css";
 
 :root {
   color-scheme: light;
@@ -1043,7 +1046,8 @@ html.reduce-motion [id^="card-"]:hover,
   -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 35%, transparent 100%);
 }
 
-.landing-gradient-text {
+.landing-gradient-text,
+.landing-gradient-text * {
   background-image: linear-gradient(120deg, var(--color-primary) 0%, var(--color-landing-indigo) 55%, var(--color-landing-cyan) 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -1133,4 +1137,64 @@ html.reduce-motion .landing-marquee-track-right,
 :root.reduce-motion .landing-marquee-track-left,
 :root.reduce-motion .landing-marquee-track-right {
   animation: none !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Landing V3 Continuous Light-Mode Canvas & Typography                       */
+/* -------------------------------------------------------------------------- */
+@property --landing-wash-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.landing-v3-root {
+  font-family: "Geist Variable", "Inter Variable", system-ui, -apple-system, sans-serif;
+  background-color: var(--color-surface);
+}
+
+.landing-canvas-v3 {
+  background:
+    linear-gradient(
+      180deg,
+      var(--color-surface) 0%,
+      color-mix(in srgb, var(--color-landing-wash-blue) 68%, var(--color-surface)) 28%,
+      color-mix(in srgb, var(--color-landing-wash-indigo) 62%, var(--color-surface)) 54%,
+      color-mix(in srgb, var(--color-landing-wash-cyan) 65%, var(--color-surface)) 78%,
+      var(--color-surface) 100%
+    );
+}
+
+.landing-fixed-glow-v3 {
+  background:
+    radial-gradient(ellipse 68% 45% at 20% 25%, var(--color-landing-wash-blue) 0%, transparent 70%),
+    radial-gradient(ellipse 62% 48% at 82% 55%, var(--color-landing-wash-indigo) 0%, transparent 72%),
+    radial-gradient(ellipse 60% 42% at 48% 82%, var(--color-landing-wash-cyan) 0%, transparent 72%);
+  will-change: transform;
+}
+
+.landing-font-mono {
+  font-family: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.landing-font-serif-accent {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-style: italic;
+}
+
+.landing-shadow-v3 {
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 14px 36px rgba(37, 99, 235, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.landing-window-frame {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  box-shadow:
+    0 8px 24px rgba(15, 23, 42, 0.05),
+    0 28px 64px rgba(37, 99, 235, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
