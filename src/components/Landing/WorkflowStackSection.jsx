@@ -147,12 +147,12 @@ export default function WorkflowStackSection({ reducedMotion }) {
                   </div>
 
                   <div className="lg:col-span-8">
-                    <div className="rounded-2xl border border-border overflow-hidden bg-surface">
+                    <div className="rounded-2xl border border-border overflow-hidden bg-surface-muted">
                       <img
                         src={stage.screenshot}
                         alt={`${stage.eyebrow}: ${stage.title}`}
-                        width={2880}
-                        height={1800}
+                        width={2560}
+                        height={1600}
                         loading="eager"
                         decoding="async"
                         className="w-full h-auto block object-contain"
