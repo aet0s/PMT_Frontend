@@ -130,8 +130,8 @@ export default function ReportsTeamWorkload({
   const [localSearch, setLocalSearch] = useState('');
   const [localNeedsAttention, setLocalNeedsAttention] = useState(false);
   const [showHowCalculated, setShowHowCalculated] = useState(false);
-  const [deliverySort, setDeliverySort] = useState({ key: 'status', dir: 'asc' });
-  const [qaSort, setQaSort] = useState({ key: 'status', dir: 'asc' });
+  const [deliverySort, setDeliverySort] = useState({ key: 'completed', dir: 'desc' });
+  const [qaSort, setQaSort] = useState({ key: 'verified_closed', dir: 'desc' });
   const [localPage, setLocalPage] = useState(1);
 
   const isServerPaged = Boolean(pagination && onPageChange);
