@@ -497,15 +497,16 @@ export default function ReportsPage({ workspace, workspaces = [] }) {
                   title="Project & Board Performance"
                 />
 
-                {/* Section E: Team Workload (Compact preview, 5 rows) */}
+                {/* Section E: Team Contribution (Compact preview, 5 rows per lane) */}
                 {canViewTeam && (
                   <ReportsTeamWorkload
                     members={membersWorkload}
+                    teamMeta={reportsData?.team_meta || null}
                     onSelectMember={(member) => setSelectedMember(member)}
                     canViewTeam={canViewTeam}
                     defaultPageSize={5}
                     onViewAll={() => handleTabChange('team')}
-                    title="Team Workload & Performance"
+                    title="Team Contribution"
                   />
                 )}
 
@@ -538,15 +539,16 @@ export default function ReportsPage({ workspace, workspaces = [] }) {
               </div>
             )}
 
-            {/* TAB 3: DEDICATED TEAM WORKLOAD */}
+            {/* TAB 3: DEDICATED TEAM CONTRIBUTION */}
             {activeTab === 'team' && canViewTeam && (
               <div className="space-y-6">
                 <ReportsTeamWorkload
                   members={membersWorkload}
+                  teamMeta={reportsData?.team_meta || null}
                   onSelectMember={(member) => setSelectedMember(member)}
                   canViewTeam={canViewTeam}
                   defaultPageSize={12}
-                  title="All Team Members Workload & Capacity"
+                  title="Team Contribution"
                 />
               </div>
             )}
@@ -572,6 +574,9 @@ export default function ReportsPage({ workspace, workspaces = [] }) {
         <ReportMemberDetailsDrawer
           member={selectedMember}
           workspace={workspace}
+          workspaceId={selectedWorkspaceId}
+          boardId={selectedBoardId}
+          timeframe={selectedTimeframe}
           onClose={() => setSelectedMember(null)}
           canExport={canExportReports}
           getBoardUrl={getBoardUrl}

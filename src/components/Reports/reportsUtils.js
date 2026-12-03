@@ -2,6 +2,7 @@
 // Safe formatting and spreadsheet formula injection prevention utilities
 
 import { formatDate } from '../../lib/dateFormat.js';
+import { METRIC_DEFINITIONS, formatReviewDuration } from './teamContributionConfig.js';
 
 /**
  * Escapes a cell value for CSV output and prevents spreadsheet formula injection.
@@ -91,12 +92,22 @@ export function exportWorkspaceReportCsv({ reportsData, workspace, selectedBoard
   });
   csv += `\n`;
 
-  // Section 3: Team Workload (if permitted)
+  // Section 3: Team Contribution (if permitted)
   if (canViewTeam && members.length > 0) {
-    csv += `TEAM WORKLOAD & PERFORMANCE\n`;
-    csv += `Name,Email,Role,Assigned Tasks,To Do,In Progress,Review,Completed,Archived,Overdue,Completion Rate,Delegated (Assigned by Member),Delegated Resolved,Delegated Resolution Rate,All Involvement\n`;
+    csv += `TEAM CONTRIBUTION METRIC DEFINITIONS\n`;
+    csv += `Metric,Lane,Definition\n`;
+    METRIC_DEFINITIONS.forEach((def) => {
+      csv += `${escapeCsvValue(def.label)},${escapeCsvValue(def.lane)},${escapeCsvValue(def.description)}\n`;
+    });
+    csv += `\n`;
+
+    csv += `TEAM CONTRIBUTION\n`;
+    csv += `Name,Email,Role,Primary Lane,Secondary Activity,Status,Status Reason,Open Now,Done In Period,On Time %,Overdue Now,Cards Raised,Verified & Closed,Sent Back for Rework,Waiting on Others,Avg Review Time\n`;
     members.forEach((m) => {
-      csv += `${escapeCsvValue(m.name)},${escapeCsvValue(m.email)},${escapeCsvValue(m.role || 'Member')},${m.assigned_tasks || 0},${m.todo_tasks || 0},${m.in_progress_tasks || 0},${m.review_tasks || 0},${m.completed_tasks || 0},${m.archived_tasks || 0},${m.overdue_tasks || 0},${formatPercent(m.completion_rate)},${m.created_tasks || 0},${m.created_completed_tasks || 0},${formatPercent(m.created_resolution_rate)},${m.combined_tasks || 0}\n`;
+      const onTimeStr = m.on_time_pct === null || m.on_time_pct === undefined ? 'n/a' : `${m.on_time_pct}%`;
+      const reviewStr = formatReviewDuration(m.avg_review_hours);
+      const laneLabel = m.lane === 'quality' ? 'Quality & coordination' : m.lane === 'delivery' ? 'Delivery' : 'No activity';
+      csv += `${escapeCsvValue(m.name)},${escapeCsvValue(m.email)},${escapeCsvValue(m.role || 'Member')},${escapeCsvValue(laneLabel)},${escapeCsvValue(m.secondary_chip || '')},${escapeCsvValue(m.status_label || '')},${escapeCsvValue(m.status_reason || '')},${m.open_now || 0},${m.done_in_period || 0},${escapeCsvValue(onTimeStr)},${m.overdue_now || 0},${m.cards_raised || 0},${m.verified_closed || 0},${m.sent_back || 0},${m.waiting_on_others || 0},${escapeCsvValue(reviewStr)}\n`;
     });
     csv += `\n`;
   }
@@ -147,56 +158,46 @@ export function exportWorkspaceReportCsv({ reportsData, workspace, selectedBoard
 /**
  * Generates and downloads individual member dossier CSV report safely.
  */
-export function exportMemberDossierCsv({ member, workspace }) {
+export function exportMemberDossierCsv({ member, workspace, ownedCards = [], qualityCards = [] }) {
   if (!member) return;
 
+  const onTimeStr = member.on_time_pct === null || member.on_time_pct === undefined ? 'n/a' : `${member.on_time_pct}%`;
+  const reviewStr = formatReviewDuration(member.avg_review_hours);
+  const laneLabel = member.lane === 'quality' ? 'Quality & coordination' : member.lane === 'delivery' ? 'Delivery' : 'No activity';
+
   let csv = `sep=,\n`;
-  csv += `MEMBER PERFORMANCE REPORT\n`;
+  csv += `MEMBER CONTRIBUTION REPORT\n`;
   csv += `Name,${escapeCsvValue(member.name)}\n`;
   csv += `Email,${escapeCsvValue(member.email)}\n`;
   csv += `Role,${escapeCsvValue(member.role || 'Member')}\n`;
   csv += `Workspace,${escapeCsvValue(workspace?.name || 'Workspace')}\n`;
-  csv += `Total Assigned,${member.assigned_tasks || 0}\n`;
-  csv += `Completed,${member.completed_tasks || 0}\n`;
-  csv += `Archived,${member.archived_tasks || 0}\n`;
-  csv += `In Progress,${member.in_progress_tasks || 0}\n`;
-  csv += `To Do,${member.todo_tasks || 0}\n`;
-  csv += `Overdue,${member.overdue_tasks || 0}\n`;
-  csv += `Completion Rate,${formatPercent(member.completion_rate)}\n\n`;
+  csv += `Primary Lane,${escapeCsvValue(laneLabel)}\n`;
+  csv += `Status,${escapeCsvValue(member.status_label || '')}\n`;
+  csv += `Open Now,${member.open_now || 0}\n`;
+  csv += `Done In Period,${member.done_in_period || 0}\n`;
+  csv += `On Time %,${escapeCsvValue(onTimeStr)}\n`;
+  csv += `Overdue Now,${member.overdue_now || 0}\n`;
+  csv += `Cards Raised,${member.cards_raised || 0}\n`;
+  csv += `Verified & Closed,${member.verified_closed || 0}\n`;
+  csv += `Sent Back for Rework,${member.sent_back || 0}\n`;
+  csv += `Waiting on Others,${member.waiting_on_others || 0}\n`;
+  csv += `Avg Review Time,${escapeCsvValue(reviewStr)}\n\n`;
 
-  // Assigned Tasks Breakdown
-  csv += `ASSIGNED TASKS BREAKDOWN\n`;
-  csv += `Task Title,Description,Workspace,Board,List,Stage,Status,Created Date,Due Date\n`;
-  (member.tasks || []).forEach((t) => {
-    let status = 'In Progress';
-    if (t.is_complete || t.stage === 'done') status = t.is_archived ? 'Completed (Archived)' : 'Completed';
-    else if (t.is_archived) status = 'Archived';
-    else if (t.is_overdue) status = 'Overdue';
-    else if (t.stage === 'todo') status = 'To Do';
-    else if (t.stage === 'review') status = 'In Review';
-    else if (t.is_due_soon) status = 'Due Soon';
-
-    const cleanDesc = stripHtmlToText(t.description);
-    csv += `${escapeCsvValue(t.title)},${escapeCsvValue(cleanDesc)},${escapeCsvValue(t.workspace_name || '')},${escapeCsvValue(t.board_name)},${escapeCsvValue(t.list_name)},${escapeCsvValue(t.stage || 'in_progress')},${escapeCsvValue(status)},${escapeCsvValue(t.created_at ? formatDate(t.created_at) : '')},${escapeCsvValue(t.due_date ? formatDate(t.due_date) : 'No due date')}\n`;
+  const ownedList = ownedCards.length > 0 ? ownedCards : (member.tasks || []);
+  csv += `CARDS THEY OWN\n`;
+  csv += `Task Title,Workspace,Board,List,Stage,Status,Age (Days),Due Date\n`;
+  ownedList.forEach((t) => {
+    const status = t.is_done || t.is_complete ? 'Done' : t.is_overdue ? 'Overdue' : t.is_archived ? 'Archived' : 'Open';
+    csv += `${escapeCsvValue(t.title)},${escapeCsvValue(t.workspace_name || '')},${escapeCsvValue(t.board_name)},${escapeCsvValue(t.list_name)},${escapeCsvValue(t.stage || '')},${escapeCsvValue(status)},${t.age_days ?? ''},${escapeCsvValue(t.due_date ? formatDate(t.due_date) : 'No due date')}\n`;
   });
   csv += `\n`;
 
-  // Created / Reported Tasks Breakdown
-  if (member.created_cards && member.created_cards.length > 0) {
-    csv += `TASKS CREATED / REPORTED BY MEMBER\n`;
-    csv += `Task Title,Description,Workspace,Board,List,Stage,Status,Created Date,Due Date,Assignees\n`;
-    member.created_cards.forEach((t) => {
-      let status = 'In Progress';
-      if (t.is_complete || t.stage === 'done') status = t.is_archived ? 'Completed (Archived)' : 'Completed';
-      else if (t.is_archived) status = 'Archived';
-      else if (t.is_overdue) status = 'Overdue';
-      else if (t.stage === 'todo') status = 'To Do';
-      else if (t.stage === 'review') status = 'In Review';
-      else if (t.is_due_soon) status = 'Due Soon';
-
-      const assigneesStr = (t.members || []).map((m) => m.name).join('; ');
-      const cleanDesc = stripHtmlToText(t.description);
-      csv += `${escapeCsvValue(t.title)},${escapeCsvValue(cleanDesc)},${escapeCsvValue(t.workspace_name || '')},${escapeCsvValue(t.board_name)},${escapeCsvValue(t.list_name)},${escapeCsvValue(t.stage || 'in_progress')},${escapeCsvValue(status)},${escapeCsvValue(t.created_at ? formatDate(t.created_at) : '')},${escapeCsvValue(t.due_date ? formatDate(t.due_date) : 'No due date')},${escapeCsvValue(assigneesStr)}\n`;
+  const qualityList = qualityCards.length > 0 ? qualityCards : (member.created_cards || []);
+  if (qualityList.length > 0) {
+    csv += `CARDS THEY RAISED, VERIFIED OR SENT BACK\n`;
+    csv += `Task Title,Action,Workspace,Board,List,Stage,Age (Days),Due Date\n`;
+    qualityList.forEach((t) => {
+      csv += `${escapeCsvValue(t.title)},${escapeCsvValue(t.action_kind || '')},${escapeCsvValue(t.workspace_name || '')},${escapeCsvValue(t.board_name)},${escapeCsvValue(t.list_name)},${escapeCsvValue(t.stage || '')},${t.age_days ?? ''},${escapeCsvValue(t.due_date ? formatDate(t.due_date) : 'No due date')}\n`;
     });
   }
 
