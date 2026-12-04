@@ -5,7 +5,6 @@ import {
   Search,
   Layers,
   Trash2,
-  Pencil,
   ChevronDown,
   Eye
 } from 'lucide-react';
@@ -42,7 +41,6 @@ export default function MembersPage({ workspace, boards = [] }) {
     }
   }, [permissionsLoading, userRole, canViewMembers, workspace?.id, navigate, toast]);
 
-  const canManage = hasPermission('member.assign_role') || hasPermission('member.remove') || isOwner || userRole?.name === 'Admin';
   const canRemove = hasPermission('member.remove') || isOwner || userRole?.name === 'Admin';
 
   const [members, setMembers] = useState([]);
@@ -133,11 +131,6 @@ export default function MembersPage({ workspace, boards = [] }) {
         }
       }
     });
-  };
-
-  const handleEditMember = (member) => {
-    if (!workspace?.id) return;
-    navigate(`/w/${workspace.id}/company-members/${member.id}`);
   };
 
   const filteredMembers = useMemo(() => {
@@ -238,7 +231,7 @@ export default function MembersPage({ workspace, boards = [] }) {
                     <th className="py-3 px-4">User</th>
                     <th className="py-3 px-4">Role</th>
                     <th className="py-3 px-4">Boards</th>
-                    {canManage && <th className="py-3 px-4 text-right">Actions</th>}
+                    {canRemove && <th className="py-3 px-4 text-right">Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/40 text-sm">
@@ -335,34 +328,23 @@ export default function MembersPage({ workspace, boards = [] }) {
                           )}
                         </td>
 
-                        {/* Actions: Edit & Remove (matches CompanyMembersPage) */}
-                        {canManage && (
+                        {/* Actions: Remove from workspace only */}
+                        {canRemove && (
                           <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                            <div className="flex items-center justify-end gap-2">
+                            {!member.is_owner && member.role !== 'Owner' ? (
                               <Button
-                                variant="secondary"
+                                variant="ghost"
                                 size="sm"
-                                onClick={() => handleEditMember(member)}
-                                leftIcon={<Pencil className="w-3.5 h-3.5" />}
-                                className="text-xs font-semibold cursor-pointer shadow-2xs"
-                                title={`Edit ${member.name}`}
+                                onClick={() => handleRemove(member)}
+                                leftIcon={<Trash2 className="w-3.5 h-3.5" />}
+                                className="text-xs font-semibold text-danger hover:text-danger hover:bg-danger-tint cursor-pointer"
+                                title={`Remove ${member.name} from workspace`}
                               >
-                                Edit
+                                Remove
                               </Button>
-
-                              {canRemove && !member.is_owner && member.role !== 'Owner' && (
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => handleRemove(member)}
-                                  leftIcon={<Trash2 className="w-3.5 h-3.5" />}
-                                  className="text-xs font-semibold text-danger hover:text-danger hover:bg-danger-tint cursor-pointer"
-                                  title={`Remove ${member.name} from workspace`}
-                                >
-                                  Remove
-                                </Button>
-                              )}
-                            </div>
+                            ) : (
+                              <span className="text-xs text-text-muted">—</span>
+                            )}
                           </td>
                         )}
                       </tr>
