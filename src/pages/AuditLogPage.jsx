@@ -298,7 +298,7 @@ export default function AuditLogPage({ workspace }) {
     // Auto-fetch trigger and anchor verification status on mount (Item 9)
     verifyWorkspaceAuditIntegrity(workspace.id)
       .then((res) => setVerifyResult(res))
-      .catch(() => {});
+      .catch(() => { });
   }, [workspace?.id, canView]);
 
   // Load audit events
@@ -648,10 +648,10 @@ export default function AuditLogPage({ workspace }) {
                 {fromParam && toParam
                   ? `${fromParam} → ${toParam}`
                   : fromParam
-                  ? `From ${fromParam}`
-                  : toParam
-                  ? `Until ${toParam}`
-                  : 'Select dates'}
+                    ? `From ${fromParam}`
+                    : toParam
+                      ? `Until ${toParam}`
+                      : 'Select dates'}
               </span>
             </button>
             <DatePicker
@@ -946,30 +946,27 @@ export default function AuditLogPage({ workspace }) {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <span className="text-xs text-text-secondary font-medium px-2.5 py-1 rounded-md bg-surface-muted border border-border">
-            Page {cursorHistory.length + 1}
+          <span className="text-xs text-text-muted">
+            Page {cursorHistory.length + 1} · 20 per page
           </span>
 
-          <div className="inline-flex items-center rounded-lg border border-border bg-surface shadow-2xs p-0.5">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={handlePrevPage}
               disabled={cursorHistory.length === 0 || loading}
-              className="h-7 px-2.5 text-xs font-medium text-text-primary hover:bg-surface-muted disabled:opacity-35 disabled:hover:bg-transparent rounded-md flex items-center gap-1 transition-colors cursor-pointer"
-              title="Previous page"
+              className="p-1.5 rounded-lg border border-border bg-surface hover:bg-surface-elevated disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
+              aria-label="Previous page"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
-              <span>Previous</span>
             </button>
-            <span className="w-px h-3.5 bg-border my-auto" />
             <button
               type="button"
               onClick={handleNextPage}
               disabled={!nextCursor || loading}
-              className="h-7 px-2.5 text-xs font-medium text-text-primary hover:bg-surface-muted disabled:opacity-35 disabled:hover:bg-transparent rounded-md flex items-center gap-1 transition-colors cursor-pointer"
-              title="Next page"
+              className="p-1.5 rounded-lg border border-border bg-surface hover:bg-surface-elevated disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
+              aria-label="Next page"
             >
-              <span>Next</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>

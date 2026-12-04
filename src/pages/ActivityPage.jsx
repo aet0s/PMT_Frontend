@@ -33,6 +33,7 @@ import {
 import { getWorkspaceActivity } from '../api/workspaces';
 import { formatDate, formatRelativeTime } from '../lib/dateFormat';
 import Avatar from '../components/ui/Avatar';
+import Pagination from '../components/ui/Pagination';
 import Button from '../components/ui/Button';
 import Select from '../components/ui/Select';
 import Spinner from '../components/ui/Spinner';
@@ -646,70 +647,16 @@ export default function ActivityPage({ workspace }) {
 
         {/* Server-Side Pagination Bar (20 per page) */}
         {!isLoading && pagination.total > 0 && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface p-4 rounded-2xl border border-border shadow-xs text-xs">
-            <div className="text-text-secondary">
-              Showing{' '}
-              <span className="font-semibold text-text-primary">
-                {(pagination.page - 1) * pagination.limit + 1}
-              </span>{' '}
-              to{' '}
-              <span className="font-semibold text-text-primary">
-                {Math.min(pagination.page * pagination.limit, pagination.total)}
-              </span>{' '}
-              of <span className="font-semibold text-text-primary">{pagination.total}</span> activities{' '}
-              <span className="text-text-muted">(20 per page)</span>
-            </div>
-
-            <div className="flex items-center gap-1.5 self-center sm:self-auto">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={pagination.page <= 1}
-                leftIcon={<ChevronLeft className="w-4 h-4" />}
-              >
-                Previous
-              </Button>
-
-              {/* Page Number Pills */}
-              <div className="flex items-center gap-1 px-1">
-                {Array.from({ length: Math.min(5, pagination.total_pages) }, (_, idx) => {
-                  let pNum = idx + 1;
-                  if (pagination.total_pages > 5 && pagination.page > 3) {
-                    pNum = pagination.page - 3 + idx;
-                    if (pNum > pagination.total_pages) {
-                      pNum = pagination.total_pages - (4 - idx);
-                    }
-                  }
-                  const isCurrent = pNum === pagination.page;
-                  return (
-                    <button
-                      key={pNum}
-                      type="button"
-                      onClick={() => setPage(pNum)}
-                      className={`w-7 h-7 rounded-lg font-semibold text-xs flex items-center justify-center transition-all cursor-pointer ${
-                        isCurrent
-                          ? 'bg-primary text-white shadow-xs'
-                          : 'bg-surface-muted text-text-secondary hover:text-text-primary hover:bg-surface-muted/80'
-                      }`}
-                    >
-                      {pNum}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPage((p) => Math.min(pagination.total_pages, p + 1))}
-                disabled={!pagination.has_more && pagination.page >= pagination.total_pages}
-                rightIcon={<ChevronRight className="w-4 h-4" />}
-              >
-                Next
-              </Button>
-            </div>
-          </div>
+          <Pagination
+            page={pagination.page}
+            totalPages={pagination.total_pages}
+            total={pagination.total}
+            limit={pagination.limit || 20}
+            itemLabel="activities"
+            onPageChange={setPage}
+            disabled={isLoading}
+            className="rounded-2xl border border-border bg-surface shadow-xs"
+          />
         )}
       </div>
     </div>

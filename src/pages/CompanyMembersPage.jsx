@@ -5,7 +5,6 @@ import {
   UserPlus,
   Search,
   Mail,
-  Shield,
   Layers,
   Briefcase,
   Copy,
@@ -16,18 +15,12 @@ import {
   ExternalLink,
   ChevronRight,
   ChevronLeft,
-  ChevronDown,
   Pencil,
   Filter,
   CheckSquare,
   Square,
-  Activity,
-  KeyRound,
-  Eye,
-  EyeOff,
-  Lock
+  Eye
 } from 'lucide-react';
-import MemberAuditModal from '../components/Members/MemberAuditModal';
 import ProfilePreviewModal from '../components/shared/ProfilePreviewModal';
 import Avatar from '../components/ui/Avatar';
 import Button from '../components/ui/Button';
@@ -36,16 +29,12 @@ import Select from '../components/ui/Select';
 import { Modal } from '../components/ui/Modal';
 import { Tabs } from '../components/ui/Tabs';
 import Spinner from '../components/ui/Spinner';
+import Pagination from '../components/ui/Pagination';
 import { useToast } from '../components/ui/Toast';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import {
   getCompanyMembers,
-  updateCompanyMemberRole,
-  assignCompanyMemberWorkspaces,
-  assignCompanyMemberBoards,
-  removeCompanyMember,
-  updateCompanyMemberCredentials,
-  updateCompanyMemberTester
+  removeCompanyMember
 } from '../api/workspaces';
 import {
   createInvitation,
@@ -80,22 +69,6 @@ export default function CompanyMembersPage({ workspace, workspaces = [], boards 
   const canManage = hasPermission('member.assign_role') || hasPermission('member.remove') || isOwner || userRole?.name === 'Admin';
   const canInvite = hasPermission('member.invite') || isOwner || userRole?.name === 'Admin';
 
-  const handleToggleTester = async (member) => {
-    if (!isOwner || !workspace?.id) return;
-    const nextVal = !member.is_tester;
-    setMembers((prev) => prev.map((m) => (m.id === member.id ? { ...m, is_tester: nextVal } : m)));
-    try {
-      await updateCompanyMemberTester(workspace.id, member.id, nextVal);
-      toast.show(
-        nextVal ? `${member.name} marked as Tester / QA` : `${member.name} removed from Tester / QA`,
-        'success'
-      );
-    } catch (err) {
-      setMembers((prev) => prev.map((m) => (m.id === member.id ? { ...m, is_tester: !nextVal } : m)));
-      toast.show(err?.message || 'Failed to update Tester / QA flag', 'error');
-    }
-  };
-
   const [activeTab, setActiveTab] = useState('members'); // 'members' | 'pending'
   const [members, setMembers] = useState([]);
   const [allWorkspaces, setAllWorkspaces] = useState(workspaces || []);
@@ -118,20 +91,6 @@ export default function CompanyMembersPage({ workspace, workspaces = [], boards 
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [filterWorkspaceId, setFilterWorkspaceId] = useState('all');
 
-  // Single Edit Employee Modal state
-  const [editEmployeeUser, setEditEmployeeUser] = useState(null);
-  const [editEmail, setEditEmail] = useState('');
-  const [editPassword, setEditPassword] = useState('');
-  const [showEditPassword, setShowEditPassword] = useState(false);
-  const [editMustChangePassword, setEditMustChangePassword] = useState(false);
-  const [editRoleId, setEditRoleId] = useState('');
-  const [editWsIds, setEditWsIds] = useState([]);
-  const [editBoardIds, setEditBoardIds] = useState([]);
-  const [editModalSearch, setEditModalSearch] = useState('');
-  const [editWsFilterTab, setEditWsFilterTab] = useState('all'); // 'all' | 'assigned' | 'unassigned'
-  const [expandedWsIds, setExpandedWsIds] = useState(new Set());
-  const [isSavingEmployee, setIsSavingEmployee] = useState(false);
-
   // Single Invite Modal state
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [previewMember, setPreviewMember] = useState(null);
@@ -148,9 +107,6 @@ export default function CompanyMembersPage({ workspace, workspaces = [], boards 
   const [copiedId, setCopiedId] = useState(null);
   const [regeneratingId, setRegeneratingId] = useState(null);
   const [resendingEmailId, setResendingEmailId] = useState(null);
-
-  // Member audit log modal
-  const [auditMember, setAuditMember] = useState(null);
 
   // Remove confirmation dialog
   const [confirmDialog, setConfirmDialog] = useState({
@@ -265,126 +221,17 @@ export default function CompanyMembersPage({ workspace, workspaces = [], boards 
     loadData(newPage, debouncedSearch, filterWorkspaceId);
   };
 
-  // Open Edit Employee Modal
-  const openEditEmployeeModal = (member) => {
-    setEditEmployeeUser(member);
-    setEditEmail(member.email || '');
-    setEditPassword('');
-    setShowEditPassword(false);
-    setEditMustChangePassword(false);
-    const existingRoleId = member.workspaces?.[0]?.role_id || (roles.find((r) => r.name === member.role)?.id || '');
-    setEditRoleId(existingRoleId ? String(existingRoleId) : '');
-    const wsIds = (member.workspaces || []).map((w) => w.id);
-    setEditWsIds(wsIds);
-    setEditBoardIds((member.boards || []).map((b) => b.id));
-    setEditModalSearch('');
-    setEditWsFilterTab('all');
-    // Auto-expand workspaces the member already has access to
-    setExpandedWsIds(new Set(wsIds));
-  };
-
-  const handleToggleWorkspaceInEdit = (wsId) => {
-    setEditWsIds((prev) => {
-      const isSelected = prev.includes(wsId);
-      if (isSelected) {
-        // Also remove boards in this removed workspace
-        const wsBoardIds = allBoards.filter((b) => b.workspace_id === wsId).map((b) => b.id);
-        setEditBoardIds((prevB) => prevB.filter((bId) => !wsBoardIds.includes(bId)));
-        return prev.filter((id) => id !== wsId);
-      } else {
-        // Auto-expand newly assigned workspace so owner can inspect its boards
-        setExpandedWsIds((prevExp) => new Set([...prevExp, wsId]));
-        return [...prev, wsId];
+  // Navigate to dedicated Edit Member page
+  const handleOpenEditMember = (member) => {
+    if (!workspace?.id) return;
+    navigate(`/w/${workspace.id}/company-members/${member.id}`, {
+      state: {
+        member,
+        workspaces: allWorkspaces,
+        boards: allBoards,
+        roles
       }
     });
-  };
-
-  const handleToggleBoardInEdit = (boardId, wsId) => {
-    setEditBoardIds((prev) => {
-      const isSelected = prev.includes(boardId);
-      if (isSelected) {
-        return prev.filter((id) => id !== boardId);
-      } else {
-        // Auto-select parent workspace if not checked
-        if (!editWsIds.includes(wsId)) {
-          setEditWsIds((prevW) => [...prevW, wsId]);
-        }
-        return [...prev, boardId];
-      }
-    });
-  };
-
-  const handleToggleAllBoardsInWorkspace = (wsId) => {
-    const wsBoards = allBoards.filter((b) => b.workspace_id === wsId);
-    const wsBoardIds = wsBoards.map((b) => b.id);
-    if (wsBoardIds.length === 0) return;
-
-    const allSelected = wsBoardIds.every((id) => editBoardIds.includes(id));
-    if (allSelected) {
-      setEditBoardIds((prev) => prev.filter((id) => !wsBoardIds.includes(id)));
-    } else {
-      setEditBoardIds((prev) => Array.from(new Set([...prev, ...wsBoardIds])));
-      if (!editWsIds.includes(wsId)) {
-        setEditWsIds((prevW) => [...prevW, wsId]);
-      }
-      setExpandedWsIds((prevExp) => new Set([...prevExp, wsId]));
-    }
-  };
-
-  const toggleExpandWorkspace = (wsId) => {
-    setExpandedWsIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(wsId)) {
-        next.delete(wsId);
-      } else {
-        next.add(wsId);
-      }
-      return next;
-    });
-  };
-
-  const handleExpandAllWorkspaces = (wsList) => {
-    setExpandedWsIds(new Set(wsList.map((w) => w.id)));
-  };
-
-  const handleCollapseAllWorkspaces = () => {
-    setExpandedWsIds(new Set());
-  };
-
-  const handleSaveEmployee = async () => {
-    if (!editEmployeeUser) return;
-    setIsSavingEmployee(true);
-    try {
-      // If Owner changed email or password, update credentials
-      if (isOwner) {
-        const cleanEmail = editEmail.trim();
-        const cleanPassword = editPassword.trim();
-        const hasEmailChange = cleanEmail && cleanEmail.toLowerCase() !== editEmployeeUser.email.toLowerCase();
-        const hasPasswordChange = Boolean(cleanPassword);
-
-        if (hasEmailChange || hasPasswordChange) {
-          await updateCompanyMemberCredentials(workspace.id, editEmployeeUser.id, {
-            email: hasEmailChange ? cleanEmail : undefined,
-            password: hasPasswordChange ? cleanPassword : undefined,
-            must_change_password: editMustChangePassword
-          });
-        }
-      }
-
-      if (editRoleId) {
-        await updateCompanyMemberRole(workspace.id, editEmployeeUser.id, Number(editRoleId));
-      }
-      await assignCompanyMemberWorkspaces(workspace.id, editEmployeeUser.id, editWsIds);
-      await assignCompanyMemberBoards(workspace.id, editEmployeeUser.id, editBoardIds);
-
-      toast.show(`Updated details & access for ${editEmployeeUser.name}`, 'success');
-      setEditEmployeeUser(null);
-      loadData(currentPage, debouncedSearch, filterWorkspaceId);
-    } catch (err) {
-      toast.show(err.message || 'Failed to update employee', 'error');
-    } finally {
-      setIsSavingEmployee(false);
-    }
   };
 
   // Remove Employee
@@ -538,47 +385,6 @@ export default function CompanyMembersPage({ workspace, workspaces = [], boards 
     { id: 'pending', label: 'Pending Invitations', count: invitations.length }
   ];
 
-  // Filtered workspaces for edit employee modal (Hierarchical search across workspace name and child board names)
-  const filteredWorkspacesForModal = useMemo(() => {
-    let list = allWorkspaces;
-    const q = editModalSearch.trim().toLowerCase();
-
-    if (q) {
-      list = list.filter((ws) => {
-        const wsMatch = ws.name.toLowerCase().includes(q);
-        const boardMatch = allBoards.some(
-          (b) => b.workspace_id === ws.id && b.name.toLowerCase().includes(q)
-        );
-        return wsMatch || boardMatch;
-      });
-    }
-
-    if (editWsFilterTab === 'assigned') {
-      list = list.filter((ws) => editWsIds.includes(ws.id));
-    } else if (editWsFilterTab === 'unassigned') {
-      list = list.filter((ws) => !editWsIds.includes(ws.id));
-    }
-
-    return list;
-  }, [allWorkspaces, allBoards, editModalSearch, editWsFilterTab, editWsIds]);
-
-  // Auto-expand matching workspaces when search query is typed
-  useEffect(() => {
-    if (editModalSearch.trim()) {
-      const q = editModalSearch.trim().toLowerCase();
-      const matchingIds = allWorkspaces
-        .filter((ws) => {
-          const wsMatch = ws.name.toLowerCase().includes(q);
-          const boardMatch = allBoards.some(
-            (b) => b.workspace_id === ws.id && b.name.toLowerCase().includes(q)
-          );
-          return wsMatch || boardMatch;
-        })
-        .map((w) => w.id);
-      setExpandedWsIds(new Set(matchingIds));
-    }
-  }, [editModalSearch, allWorkspaces, allBoards]);
-
   return (
     <div className="flex-1 flex flex-col h-screen overflow-y-auto bg-app select-none text-left p-3.5 sm:p-6 md:p-8">
       <div className="max-w-6xl mx-auto w-full space-y-6">
@@ -673,11 +479,8 @@ export default function CompanyMembersPage({ workspace, workspaces = [], boards 
                       <tr className="border-b border-border/60 bg-surface-muted/40 text-[11px] font-bold uppercase tracking-wider text-text-muted">
                         <th className="py-3 px-4">User</th>
                         <th className="py-3 px-4">Role</th>
-                        <th className="py-3 px-4" title="Tester/QA members are reported on the cards they raise and verify, not only on cards assigned to them.">
-                          Tester / QA
-                        </th>
-                        <th className="py-3 px-4">Workspaces Assigned</th>
-                        <th className="py-3 px-4">Boards Assigned</th>
+                        <th className="py-3 px-4">Workspaces</th>
+                        <th className="py-3 px-4">Boards</th>
                         {canManage && <th className="py-3 px-4 text-right">Actions</th>}
                       </tr>
                     </thead>
@@ -735,41 +538,6 @@ export default function CompanyMembersPage({ workspace, workspaces = [], boards 
                             </Badge>
                           </td>
 
-                          {/* Tester / QA Flag (Interactive switch for Owner only; read-only badge for others) */}
-                          <td className="py-3.5 px-4 whitespace-nowrap">
-                            {isOwner ? (
-                              <button
-                                type="button"
-                                role="switch"
-                                aria-checked={Boolean(member.is_tester)}
-                                aria-label={`Toggle Tester / QA for ${member.name}`}
-                                title="Tester/QA members are reported on the cards they raise and verify, not only on cards assigned to them."
-                                onClick={() => handleToggleTester(member)}
-                                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus:outline-none focus:ring-2 focus:ring-primary/40 ${
-                                  member.is_tester
-                                    ? 'bg-primary border-primary'
-                                    : 'bg-surface-muted border-border'
-                                }`}
-                              >
-                                <span
-                                  className={`pointer-events-none inline-block h-3.5 w-3.5 transform rounded-full bg-surface shadow-xs transition-transform ${
-                                    member.is_tester ? 'translate-x-4' : 'translate-x-0.5'
-                                  }`}
-                                />
-                              </button>
-                            ) : member.is_tester ? (
-                              <Badge
-                                variant="outline"
-                                className="text-[11px] font-semibold"
-                                title="Tester/QA members are reported on the cards they raise and verify, not only on cards assigned to them."
-                              >
-                                QA
-                              </Badge>
-                            ) : (
-                              <span className="text-xs text-text-muted">—</span>
-                            )}
-                          </td>
-
                           {/* Workspaces Assigned - COUNT ONLY */}
                           <td className="py-3.5 px-4 whitespace-nowrap">
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-primary-tint text-primary border border-primary/20">
@@ -797,20 +565,9 @@ export default function CompanyMembersPage({ workspace, workspaces = [], boards 
                             <td className="py-3.5 px-4 text-right whitespace-nowrap">
                               <div className="flex items-center justify-end gap-2">
                                 <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => setAuditMember(member)}
-                                  leftIcon={<Activity className="w-3.5 h-3.5" />}
-                                  className="text-xs font-semibold text-text-secondary hover:text-primary hover:bg-primary-tint cursor-pointer"
-                                  title={`View audit log for ${member.name}`}
-                                >
-                                  Audit
-                                </Button>
-
-                                <Button
                                   variant="secondary"
                                   size="sm"
-                                  onClick={() => openEditEmployeeModal(member)}
+                                  onClick={() => handleOpenEditMember(member)}
                                   leftIcon={<Pencil className="w-3.5 h-3.5" />}
                                   className="text-xs font-semibold cursor-pointer shadow-2xs"
                                   title={`Edit ${member.name}`}
@@ -840,69 +597,15 @@ export default function CompanyMembersPage({ workspace, workspaces = [], boards 
 
               {/* Server-Side Pagination Footer */}
               {!isLoading && pagination.total > 0 && (
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border-t border-border/60 bg-surface-muted/20">
-                  <div className="text-xs font-semibold text-text-muted">
-                    Showing {(currentPage - 1) * pagination.limit + 1} to{' '}
-                    {Math.min(currentPage * pagination.limit, pagination.total)} of{' '}
-                    {pagination.total} employees
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      disabled={currentPage <= 1 || isLoading}
-                      onClick={() => handlePageChange(currentPage - 1)}
-                      leftIcon={<ChevronLeft className="w-4 h-4" />}
-                      className="text-xs font-semibold cursor-pointer"
-                    >
-                      Previous
-                    </Button>
-
-                    <div className="flex items-center gap-1">
-                      {Array.from({ length: pagination.totalPages }, (_, i) => i + 1).map((p) => {
-                        if (
-                          p === 1 ||
-                          p === pagination.totalPages ||
-                          (p >= currentPage - 2 && p <= currentPage + 2)
-                        ) {
-                          return (
-                            <button
-                              key={p}
-                              type="button"
-                              onClick={() => handlePageChange(p)}
-                              className={`min-w-[32px] h-8 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${p === currentPage
-                                  ? 'bg-primary text-white shadow-2xs'
-                                  : 'text-text-secondary hover:text-text-primary hover:bg-surface-muted'
-                                }`}
-                            >
-                              {p}
-                            </button>
-                          );
-                        }
-                        if (p === currentPage - 3 || p === currentPage + 3) {
-                          return (
-                            <span key={p} className="px-1 text-xs text-text-muted select-none">
-                              ...
-                            </span>
-                          );
-                        }
-                        return null;
-                      })}
-                    </div>
-
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      disabled={currentPage >= pagination.totalPages || isLoading}
-                      onClick={() => handlePageChange(currentPage + 1)}
-                      rightIcon={<ChevronRight className="w-4 h-4" />}
-                      className="text-xs font-semibold cursor-pointer"
-                    >
-                      Next
-                    </Button>
-                  </div>
-                </div>
+                <Pagination
+                  page={currentPage}
+                  totalPages={pagination.totalPages}
+                  total={pagination.total}
+                  limit={pagination.limit || 20}
+                  itemLabel="members"
+                  onPageChange={handlePageChange}
+                  disabled={isLoading}
+                />
               )}
             </div>
           </div>
@@ -1057,361 +760,6 @@ export default function CompanyMembersPage({ workspace, workspaces = [], boards 
             </div>
           </div>
         )}
-
-        {/* ======================================================== */}
-        {/* COMPREHENSIVE EDIT EMPLOYEE MODAL                        */}
-        {/* Adds and removes Workspaces & Boards, changes Role       */}
-        {/* ======================================================== */}
-        <Modal
-          isOpen={Boolean(editEmployeeUser)}
-          onClose={() => setEditEmployeeUser(null)}
-          title="Edit Employee Access & Role"
-          size="lg"
-        >
-          {editEmployeeUser && (
-            <div className="space-y-6">
-              {/* Employee Summary Card */}
-              <div className="flex items-center gap-3.5 p-3.5 bg-surface-muted/40 rounded-xl border border-border/70">
-                <Avatar name={editEmployeeUser.name} src={editEmployeeUser.avatar_url || editEmployeeUser.avatar} user={editEmployeeUser} size="md" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-text-primary text-base truncate">
-                      {editEmployeeUser.name}
-                    </span>
-                    <Badge variant={getRoleBadgeVariant(editEmployeeUser.role)} className="text-xs">
-                      {editEmployeeUser.role || 'Member'}
-                    </Badge>
-                  </div>
-                  <span className="text-xs text-text-muted block truncate">
-                    {editEmployeeUser.email}
-                  </span>
-                </div>
-              </div>
-
-              {/* Owner Security Controls: Edit Email & Password */}
-              {isOwner && (
-                <div className="p-4 bg-primary-tint/20 border border-primary/30 rounded-xl space-y-3.5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
-                      <Shield className="w-4 h-4 text-primary" />
-                      <span>Owner Security Controls (Credentials)</span>
-                    </div>
-                    <span className="text-[10px] font-bold text-primary px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20">
-                      Owner Only
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    {/* Edit Email */}
-                    <div className="space-y-1">
-                      <label className="block text-xs font-bold text-text-secondary">
-                        Email Address
-                      </label>
-                      <div className="relative">
-                        <Mail className="w-3.5 h-3.5 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <input
-                          type="email"
-                          value={editEmail}
-                          onChange={(e) => setEditEmail(e.target.value)}
-                          placeholder="user@company.com"
-                          className="w-full pl-9 pr-3 py-1.5 bg-surface border border-border focus:border-primary rounded-lg text-xs font-medium text-text-primary outline-hidden"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Change Password */}
-                    <div className="space-y-1">
-                      <label className="block text-xs font-bold text-text-secondary">
-                        New Password
-                      </label>
-                      <div className="relative">
-                        <KeyRound className="w-3.5 h-3.5 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <input
-                          type={showEditPassword ? 'text' : 'password'}
-                          value={editPassword}
-                          onChange={(e) => setEditPassword(e.target.value)}
-                          placeholder="Leave blank to keep unchanged"
-                          className="w-full pl-9 pr-8 py-1.5 bg-surface border border-border focus:border-primary rounded-lg text-xs font-medium text-text-primary outline-hidden"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowEditPassword(!showEditPassword)}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary p-1 cursor-pointer"
-                          title={showEditPassword ? 'Hide password' : 'Show password'}
-                        >
-                          {showEditPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Force Password Change Checkbox */}
-                  {editPassword.trim() && (
-                    <label className="flex items-center gap-2 cursor-pointer text-xs text-text-secondary select-none pt-0.5">
-                      <input
-                        type="checkbox"
-                        checked={editMustChangePassword}
-                        onChange={(e) => setEditMustChangePassword(e.target.checked)}
-                        className="rounded border-border text-primary focus:ring-primary/30"
-                      />
-                      <span>Force user to change password upon next login</span>
-                    </label>
-                  )}
-                </div>
-              )}
-
-              {/* 1. Role Selection */}
-              <div className="space-y-2">
-                <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider">
-                  Organization Role
-                </label>
-                <Select
-                  value={editRoleId}
-                  onChange={setEditRoleId}
-                  className="w-full text-sm font-semibold"
-                  options={roles.map((r) => ({
-                    value: String(r.id),
-                    label: `${r.name}${r.is_system ? ' (System)' : ''}`
-                  }))}
-                />
-                <p className="text-[11px] text-text-muted">
-                  Changing the role applies it across all assigned workspaces for this employee.
-                </p>
-              </div>
-
-              {/* 2. Unified Workspace & Board Access Management */}
-              <div className="space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider">
-                      Workspace & Board Access
-                    </label>
-                    <span className="text-[11px] text-text-muted">
-                      Grant access to workspaces and select specific boards.
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-primary px-2.5 py-0.5 rounded-full bg-primary-tint border border-primary/20">
-                      {editWsIds.length} {editWsIds.length === 1 ? 'Workspace' : 'Workspaces'}
-                    </span>
-                    <span className="text-xs font-bold text-info px-2.5 py-0.5 rounded-full bg-info/10 border border-info/20">
-                      {editBoardIds.length} {editBoardIds.length === 1 ? 'Board' : 'Boards'}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Toolbar: Live Search + Fast Filter Tabs + Expand/Collapse Controls */}
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 p-2 bg-surface-muted/50 rounded-xl border border-border/70">
-                  {/* Search Input */}
-                  <div className="relative flex-1 min-w-[200px]">
-                    <Search className="w-3.5 h-3.5 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      type="text"
-                      value={editModalSearch}
-                      onChange={(e) => setEditModalSearch(e.target.value)}
-                      placeholder="Search workspaces or boards..."
-                      className="w-full pl-8 pr-3 py-1.5 bg-surface border border-border rounded-lg text-xs font-medium text-text-primary placeholder:text-text-muted outline-hidden focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
-                    />
-                    {editModalSearch && (
-                      <button
-                        type="button"
-                        onClick={() => setEditModalSearch('')}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary text-xs cursor-pointer"
-                        title="Clear search"
-                      >
-                        ×
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Filter Tabs: All, Assigned, Unassigned */}
-                  <div className="flex items-center gap-1 shrink-0 bg-surface p-0.5 rounded-lg border border-border/60">
-                    {[
-                      { id: 'all', label: 'All', count: allWorkspaces.length },
-                      { id: 'assigned', label: 'Assigned', count: allWorkspaces.filter((w) => editWsIds.includes(w.id)).length },
-                      { id: 'unassigned', label: 'Unassigned', count: allWorkspaces.filter((w) => !editWsIds.includes(w.id)).length }
-                    ].map((tab) => (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setEditWsFilterTab(tab.id)}
-                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${editWsFilterTab === tab.id
-                            ? 'bg-primary text-white shadow-2xs'
-                            : 'text-text-secondary hover:text-text-primary hover:bg-surface-muted'
-                          }`}
-                      >
-                        {tab.label} ({tab.count})
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Expand / Collapse All Toggle */}
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => handleExpandAllWorkspaces(filteredWorkspacesForModal)}
-                      className="text-[11px] font-semibold text-text-secondary hover:text-primary px-2 py-1 rounded-md hover:bg-surface transition-colors cursor-pointer"
-                      title="Expand all workspaces"
-                    >
-                      Expand All
-                    </button>
-                    <span className="text-border">|</span>
-                    <button
-                      type="button"
-                      onClick={handleCollapseAllWorkspaces}
-                      className="text-[11px] font-semibold text-text-secondary hover:text-primary px-2 py-1 rounded-md hover:bg-surface transition-colors cursor-pointer"
-                      title="Collapse all workspaces"
-                    >
-                      Collapse All
-                    </button>
-                  </div>
-                </div>
-
-                {/* Optimized Hierarchical Workspace & Board Cards Area */}
-                <div className="max-h-[380px] overflow-y-auto space-y-2 p-1 border border-border/70 rounded-xl bg-surface-muted/20">
-                  {filteredWorkspacesForModal.length > 0 ? (
-                    filteredWorkspacesForModal.map((ws) => {
-                      const isWsChecked = editWsIds.includes(ws.id);
-                      const isExpanded = expandedWsIds.has(ws.id);
-                      const wsBoards = allBoards.filter((b) => b.workspace_id === ws.id);
-                      const selectedBoardsInWs = wsBoards.filter((b) => editBoardIds.includes(b.id));
-                      const allBoardsSelected = wsBoards.length > 0 && selectedBoardsInWs.length === wsBoards.length;
-
-                      // Filter boards if search query is present
-                      const q = editModalSearch.trim().toLowerCase();
-                      const visibleBoards = q
-                        ? wsBoards.filter((b) => b.name.toLowerCase().includes(q) || ws.name.toLowerCase().includes(q))
-                        : wsBoards;
-
-                      return (
-                        <div
-                          key={ws.id}
-                          className={`rounded-xl border transition-all ${isWsChecked
-                              ? 'bg-surface border-primary/40 shadow-xs'
-                              : 'bg-surface/80 border-border/70 hover:border-border-strong'
-                            }`}
-                        >
-                          {/* Workspace Header Row */}
-                          <div className="flex items-center justify-between p-3 gap-2 select-none">
-                            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                              {/* Workspace Checkbox Button */}
-                              <button
-                                type="button"
-                                onClick={() => handleToggleWorkspaceInEdit(ws.id)}
-                                className="cursor-pointer text-left flex items-center gap-2.5 min-w-0 flex-1"
-                              >
-                                {isWsChecked ? (
-                                  <CheckSquare className="w-4.5 h-4.5 text-primary shrink-0" />
-                                ) : (
-                                  <Square className="w-4.5 h-4.5 text-text-muted shrink-0" />
-                                )}
-                                <Briefcase className="w-4 h-4 text-primary shrink-0" />
-                                <span className={`text-xs truncate ${isWsChecked ? 'font-bold text-text-primary' : 'font-semibold text-text-secondary'}`}>
-                                  {ws.name}
-                                </span>
-                              </button>
-
-                              {/* Selected Boards Badge */}
-                              <span
-                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${selectedBoardsInWs.length > 0
-                                    ? 'bg-primary-tint text-primary border border-primary/20'
-                                    : 'bg-surface-muted text-text-muted border border-border/60'
-                                  }`}
-                              >
-                                {selectedBoardsInWs.length} of {wsBoards.length} boards
-                              </span>
-                            </div>
-
-                            {/* Right Actions: Select All Boards + Expand Chevron */}
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              {wsBoards.length > 0 && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleToggleAllBoardsInWorkspace(ws.id)}
-                                  className="text-[11px] font-semibold text-text-secondary hover:text-primary px-2 py-1 rounded-md hover:bg-surface-muted transition-colors cursor-pointer"
-                                >
-                                  {allBoardsSelected ? 'Deselect all' : 'Select all'}
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => toggleExpandWorkspace(ws.id)}
-                                className="p-1 rounded-md hover:bg-surface-muted text-text-muted hover:text-text-primary transition-colors cursor-pointer"
-                                aria-label={isExpanded ? `Collapse ${ws.name}` : `Expand ${ws.name}`}
-                              >
-                                <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
-                              </button>
-                            </div>
-                          </div>
-
-                          {/* Collapsible Boards Section */}
-                          {isExpanded && (
-                            <div className="px-3 pb-3 pt-1 border-t border-border/40 bg-surface-muted/20">
-                              {visibleBoards.length > 0 ? (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 mt-2">
-                                  {visibleBoards.map((board) => {
-                                    const isBoardChecked = editBoardIds.includes(board.id);
-                                    return (
-                                      <div
-                                        key={board.id}
-                                        onClick={() => handleToggleBoardInEdit(board.id, ws.id)}
-                                        className={`flex items-center gap-2 p-2 rounded-lg border transition-all cursor-pointer text-xs select-none ${isBoardChecked
-                                            ? 'bg-primary-tint/30 border-primary text-text-primary font-semibold shadow-2xs'
-                                            : 'bg-surface hover:bg-surface-muted/60 border-border/60 text-text-secondary'
-                                          }`}
-                                      >
-                                        {isBoardChecked ? (
-                                          <CheckSquare className="w-3.5 h-3.5 text-primary shrink-0" />
-                                        ) : (
-                                          <Square className="w-3.5 h-3.5 text-text-muted shrink-0" />
-                                        )}
-                                        <Layers className="w-3.5 h-3.5 text-primary shrink-0" />
-                                        <span className="truncate flex-1">{board.name}</span>
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                              ) : (
-                                <p className="text-xs text-text-muted italic py-1 pl-1">
-                                  {q ? 'No boards matching filter.' : 'No active boards in this workspace.'}
-                                </p>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })
-                  ) : (
-                    <div className="py-8 text-center text-xs text-text-muted">
-                      No workspaces found matching current filter or search.
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Modal Actions */}
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-border/60">
-                <Button
-                  variant="ghost"
-                  onClick={() => setEditEmployeeUser(null)}
-                  disabled={isSavingEmployee}
-                  className="cursor-pointer"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  variant="primary"
-                  onClick={handleSaveEmployee}
-                  loading={isSavingEmployee}
-                  leftIcon={<Check className="w-4 h-4" />}
-                  className="cursor-pointer shadow-xs"
-                >
-                  Save Changes
-                </Button>
-              </div>
-            </div>
-          )}
-        </Modal>
 
         {/* ======================================================== */}
         {/* SINGLE INVITE MEMBER MODAL IN ENTIRE APP                */}
@@ -1616,14 +964,6 @@ export default function CompanyMembersPage({ workspace, workspaces = [], boards 
           variant={confirmDialog.variant}
           onConfirm={confirmDialog.onConfirm}
           onClose={() => setConfirmDialog((prev) => ({ ...prev, isOpen: false }))}
-        />
-
-        {/* Member Audit Log Modal */}
-        <MemberAuditModal
-          isOpen={!!auditMember}
-          onClose={() => setAuditMember(null)}
-          member={auditMember}
-          workspaceId={workspace?.id}
         />
 
         {/* Profile Image Preview Modal (Owner only) */}

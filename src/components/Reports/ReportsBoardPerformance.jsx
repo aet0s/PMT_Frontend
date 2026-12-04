@@ -16,6 +16,7 @@ import {
 import Button from '../ui/Button';
 import Badge from '../ui/Badge';
 import Select from '../ui/Select';
+import Pagination from '../ui/Pagination';
 import { formatNumber, formatPercent } from './reportsUtils';
 
 const BOARD_SORT_OPTIONS = [
@@ -346,40 +347,15 @@ export default function ReportsBoardPerformance({
       )}
 
       {/* Pagination Footer */}
-      {totalItems > 0 && (
-        <div className="p-3 sm:px-5 border-t border-border bg-surface-elevated/30 flex items-center justify-between flex-wrap gap-2 text-xs">
-          <div className="text-text-muted text-[11px]">
-            Showing <span className="font-semibold text-text-primary">{startIndex}</span> to{' '}
-            <span className="font-semibold text-text-primary">{endIndex}</span> of{' '}
-            <span className="font-semibold text-text-primary">{totalItems}</span> boards
-          </div>
-
-          {!isAll && totalPages > 1 && (
-            <div className="flex items-center gap-1.5">
-              <button
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={safePage <= 1}
-                className="w-7 h-7 rounded-md border border-border bg-surface flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-elevated disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                title="Previous page"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-
-              <span className="text-[11px] text-text-muted px-2 font-medium">
-                Page <span className="font-bold text-text-primary">{safePage}</span> of {totalPages}
-              </span>
-
-              <button
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                disabled={safePage >= totalPages}
-                className="w-7 h-7 rounded-md border border-border bg-surface flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-elevated disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                title="Next page"
-              >
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
-        </div>
+      {totalItems > 0 && !isAll && (
+        <Pagination
+          page={safePage}
+          totalPages={totalPages}
+          total={totalItems}
+          limit={actualPageSize}
+          itemLabel="boards"
+          onPageChange={setCurrentPage}
+        />
       )}
     </div>
   );

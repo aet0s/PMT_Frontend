@@ -30,6 +30,7 @@ import { format, parseISO, addDays, subDays, isToday, isYesterday } from 'date-f
 import { getWorkspaceDailyTracker } from '../api/workspaces';
 import { getCard } from '../api/cards';
 import Avatar from '../components/ui/Avatar';
+import Pagination from '../components/ui/Pagination';
 import Badge from '../components/ui/Badge';
 import Spinner from '../components/ui/Spinner';
 import Select from '../components/ui/Select';
@@ -1319,47 +1320,17 @@ export default function DailyTrackerPage({
       )}
 
       {/* Footer: Server-Side Pagination Bar */}
-      {mainTab === 'tasks' && (
-        <div className="px-4 sm:px-6 lg:px-8 py-3 bg-surface border-t border-border/80 flex items-center justify-between shrink-0 text-xs font-semibold text-text-secondary select-none">
-          <div>
-            {pagination.total > 0 ? (
-              <span>
-                Showing <span className="font-bold text-text-primary">{(page - 1) * limit + 1}</span> -{' '}
-                <span className="font-bold text-text-primary">{Math.min(page * limit, pagination.total)}</span> of{' '}
-                <span className="font-bold text-text-primary">{pagination.total}</span> cards made
-              </span>
-            ) : (
-              <span>0 cards</span>
-            )}
-          </div>
-
-          {/* Pagination Controls */}
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page <= 1 || loading}
-              className="p-1.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-text-primary disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors shadow-2xs"
-              title="Previous Page"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-
-            <span className="px-3 py-1 rounded-lg bg-surface-muted border border-border/60 text-text-primary font-bold text-xs">
-              {page} / {Math.max(1, pagination.totalPages)}
-            </span>
-
-            <button
-              type="button"
-              onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
-              disabled={page >= pagination.totalPages || loading}
-              className="p-1.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-text-primary disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors shadow-2xs"
-              title="Next Page"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
+      {mainTab === 'tasks' && pagination.total > 0 && (
+        <Pagination
+          page={page}
+          totalPages={pagination.totalPages}
+          total={pagination.total}
+          limit={limit || 20}
+          itemLabel="cards"
+          onPageChange={setPage}
+          disabled={loading}
+          className="bg-surface border-t border-border/80 shrink-0"
+        />
       )}
     </div>
   );

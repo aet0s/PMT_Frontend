@@ -25,6 +25,7 @@ import { useAuth } from '../hooks/useAuth';
 import { usePermissions } from '../context/PermissionContext';
 import { useSocket } from '../context/SocketProvider';
 import Avatar from '../components/ui/Avatar';
+import Pagination from '../components/ui/Pagination';
 import Spinner from '../components/ui/Spinner';
 import Select from '../components/ui/Select';
 import LabelPill from '../components/shared/LabelPill';
@@ -130,7 +131,7 @@ export default function MyTasksPage({
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
-  const [pagination, setPagination] = useState({ page: 1, limit: 50, total: 0, totalPages: 1 });
+  const [pagination, setPagination] = useState({ page: 1, limit: 20, total: 0, totalPages: 1 });
 
   // Data Loading & Status States
   const [loading, setLoading] = useState(true);
@@ -156,7 +157,7 @@ export default function MyTasksPage({
     try {
       const params = {
         page: currentPage,
-        limit: 50,
+        limit: 20,
         tab: activeTab,
         workspaceId: selectedWorkspaceId,
         boardId: selectedBoardId,
@@ -172,7 +173,7 @@ export default function MyTasksPage({
       const data = await getWorkspaceMyTasks(requestWsId, params);
       setTasksData(data || {});
       setCards(data?.cards || []);
-      setPagination(data?.pagination || { page: 1, limit: 50, total: 0, totalPages: 1 });
+      setPagination(data?.pagination || { page: 1, limit: 20, total: 0, totalPages: 1 });
     } catch (err) {
       console.error('Failed to load my-tasks:', err);
       setError(err?.message || 'Failed to load tasks.');
@@ -754,40 +755,15 @@ export default function MyTasksPage({
                   </div>
                 )}
 
-                {/* Server-Side Pagination Footer */}
-                {pagination.total > 0 && (
-                  <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 border-t border-border/60">
-                    <span className="text-xs text-text-secondary">
-                      Showing <span className="font-bold text-text-primary">{(pagination.page - 1) * pagination.limit + 1}</span>–<span className="font-bold text-text-primary">{Math.min(pagination.page * pagination.limit, pagination.total)}</span> of <span className="font-bold text-text-primary">{pagination.total}</span> tasks
-                    </span>
-
-                    {pagination.totalPages > 1 && (
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          disabled={pagination.page <= 1 || loading}
-                          onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                          className="px-3 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-text-secondary disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                        >
-                          Previous
-                        </button>
-
-                        <span className="px-3 py-1.5 text-xs font-semibold text-text-primary">
-                          Page {pagination.page} of {pagination.totalPages}
-                        </span>
-
-                        <button
-                          type="button"
-                          disabled={pagination.page >= pagination.totalPages || loading}
-                          onClick={() => setCurrentPage((p) => Math.min(pagination.totalPages, p + 1))}
-                          className="px-3 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-text-secondary disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                        >
-                          Next
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                )}
+                <Pagination
+                  page={pagination.page}
+                  totalPages={pagination.totalPages}
+                  total={pagination.total}
+                  limit={pagination.limit || 20}
+                  itemLabel="tasks"
+                  onPageChange={setCurrentPage}
+                  disabled={loading}
+                />
               </div>
             </div>
           )}

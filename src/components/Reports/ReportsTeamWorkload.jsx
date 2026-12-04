@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import Avatar from '../ui/Avatar';
 import Badge from '../ui/Badge';
+import Pagination from '../ui/Pagination';
 import { formatNumber } from './reportsUtils';
 
 export const STATUS_ORDER = {
@@ -553,31 +554,15 @@ export default function ReportsTeamWorkload({
           )}
 
           {usePager && totalPages > 1 && (
-            <div className="px-4 sm:px-5 py-3 flex items-center justify-between text-xs text-text-muted bg-surface-elevated/30">
-              <span>
-                Showing {(safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, totalCount)} of {totalCount} members · Page {safePage} of {totalPages}
-              </span>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  disabled={safePage <= 1 || loading}
-                  onClick={() => handlePageChange(Math.max(1, safePage - 1))}
-                  className="p-1.5 rounded border border-border bg-surface disabled:opacity-40 cursor-pointer"
-                  aria-label="Previous page"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  disabled={safePage >= totalPages || loading}
-                  onClick={() => handlePageChange(Math.min(totalPages, safePage + 1))}
-                  className="p-1.5 rounded border border-border bg-surface disabled:opacity-40 cursor-pointer"
-                  aria-label="Next page"
-                >
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
+            <Pagination
+              page={safePage}
+              totalPages={totalPages}
+              total={totalCount}
+              limit={pageSize}
+              itemLabel="members"
+              onPageChange={handlePageChange}
+              disabled={loading}
+            />
           )}
         </div>
       )}

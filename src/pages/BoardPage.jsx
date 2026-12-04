@@ -20,6 +20,7 @@ const InviteModal = safeLazy(() => import('../components/Board/InviteModal'), 'I
 const WorkspaceHomePage = safeLazy(() => import('../pages/WorkspaceHomePage'), 'WorkspaceHomePage');
 const MembersPage = safeLazy(() => import('../pages/MembersPage'), 'MembersPage');
 const CompanyMembersPage = safeLazy(() => import('../pages/CompanyMembersPage'), 'CompanyMembersPage');
+const EditCompanyMemberPage = safeLazy(() => import('../pages/EditCompanyMemberPage'), 'EditCompanyMemberPage');
 const ActivityPage = safeLazy(() => import('../pages/ActivityPage'), 'ActivityPage');
 const ReportsPage = safeLazy(() => import('../pages/ReportsPage'), 'ReportsPage');
 const SettingsPage = safeLazy(() => import('../pages/SettingsPage'), 'SettingsPage');
@@ -543,6 +544,8 @@ export default function BoardPage() {
       document.title = `${activeWorkspace?.name || 'Workspace'} - Workspace Members | TaskFlow`;
     } else if (subPath === 'company-members') {
       document.title = 'Members Directory | TaskFlow';
+    } else if (subPath.startsWith('company-members/')) {
+      document.title = 'Edit Member | TaskFlow';
     } else if (subPath === 'activity') {
       document.title = `${activeWorkspace?.name || 'Workspace'} - Activity | TaskFlow`;
     } else if (subPath === 'reports') {
@@ -2460,6 +2463,7 @@ export default function BoardPage() {
             <Suspense fallback={<div className="flex-1 flex items-center justify-center"><Spinner size="lg" /></div>}>
               <MembersPage
                 workspace={activeWorkspace}
+                boards={boards}
               />
             </Suspense>
           ) : subPath === 'company-members' ? (
@@ -2468,6 +2472,15 @@ export default function BoardPage() {
                 workspace={activeWorkspace}
                 workspaces={workspaces}
                 boards={boards}
+              />
+            </Suspense>
+          ) : subPath.startsWith('company-members/') && subPath.split('/')[1] ? (
+            <Suspense fallback={<div className="flex-1 flex items-center justify-center"><Spinner size="lg" /></div>}>
+              <EditCompanyMemberPage
+                workspace={activeWorkspace}
+                workspaces={workspaces}
+                boards={boards}
+                memberId={subPath.split('/')[1]}
               />
             </Suspense>
           ) : subPath === 'my-tasks' ? (
