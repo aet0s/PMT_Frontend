@@ -299,7 +299,7 @@ export default function ReportMemberDetailsDrawer({
             )}
 
             {/* Filter Tabs */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar" role="tablist" aria-label="Filter member cards">
+            <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter member cards">
               {filterTabs.map((tab) => {
                 const isActive = activeTab === tab.key;
                 return (
