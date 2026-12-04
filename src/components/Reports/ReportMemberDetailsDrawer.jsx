@@ -1,5 +1,5 @@
 // client/src/components/Reports/ReportMemberDetailsDrawer.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   X,
   Download,
@@ -40,6 +40,7 @@ export default function ReportMemberDetailsDrawer({
   const [error, setError] = useState(null);
   const [cards, setCards] = useState([]);
   const [detailMember, setDetailMember] = useState(member);
+  const [activeTab, setActiveTab] = useState('all');
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -63,6 +64,7 @@ export default function ReportMemberDetailsDrawer({
     setLoading(true);
     setError(null);
     setDetailMember(member);
+    setActiveTab('all');
 
     getReportMemberDetails(workspaceId, member.id, { boardId, timeframe })
       .then((res) => {
@@ -87,6 +89,50 @@ export default function ReportMemberDetailsDrawer({
 
   const m = detailMember || member;
   const met = m.metrics || {};
+
+  const { filterTabs, filteredCards } = useMemo(() => {
+    const isRaised = (c) => Boolean(c.is_raised || c.relation_kind === 'raised');
+    const isAssigned = (c) => Boolean(c.is_assigned || c.relation_kind === 'assigned');
+
+    if (m.is_tester) {
+      const raisedCards = cards.filter(isRaised);
+      const verifiedCards = cards.filter((c) => isRaised(c) && c.is_done);
+      const awaitingCards = cards.filter((c) => isRaised(c) && !c.is_done && !c.is_archived && c.stage === 'review');
+      const overdueCards = cards.filter((c) => c.is_overdue);
+      const assignedCards = cards.filter(isAssigned);
+      const assignedDoneCards = cards.filter((c) => isAssigned(c) && c.is_done);
+
+      const tabs = [
+        { key: 'all', label: 'All', count: cards.length, list: cards },
+        { key: 'raised', label: 'Raised', count: met.raised ?? raisedCards.length, list: raisedCards },
+        { key: 'verified', label: 'Verified', count: met.verified_closed ?? verifiedCards.length, list: verifiedCards },
+        { key: 'awaiting', label: 'Awaiting QA', count: met.awaiting_verification ?? awaitingCards.length, list: awaitingCards },
+        { key: 'overdue', label: 'Overdue', count: (met.open_overdue || 0) + (met.own_overdue || 0), list: overdueCards },
+        { key: 'assigned', label: 'Assigned to Tester', count: met.own_tasks ?? assignedCards.length, list: assignedCards },
+        { key: 'assigned_done', label: 'Assigned Completed', count: met.own_completed ?? assignedDoneCards.length, list: assignedDoneCards }
+      ];
+      const active = tabs.find((t) => t.key === activeTab) || tabs[0];
+      return { filterTabs: tabs, filteredCards: active.list };
+    }
+
+    const completedCards = cards.filter((c) => c.is_done);
+    const openCards = cards.filter((c) => !c.is_done && !c.is_archived);
+    const overdueCards = cards.filter((c) => c.is_overdue);
+
+    const tabs = [
+      { key: 'all', label: 'All', count: cards.length, list: cards },
+      { key: 'assigned', label: 'Assigned', count: met.assigned ?? cards.length, list: cards },
+      { key: 'completed', label: 'Completed', count: met.completed ?? completedCards.length, list: completedCards },
+      { key: 'open', label: 'Open', count: met.open ?? openCards.length, list: openCards },
+      { key: 'overdue', label: 'Overdue', count: met.overdue ?? overdueCards.length, list: overdueCards }
+    ];
+    const active = tabs.find((t) => t.key === activeTab) || tabs[0];
+    return { filterTabs: tabs, filteredCards: active.list };
+  }, [cards, m.is_tester, met, activeTab]);
+
+  const toggleTab = (key) => {
+    setActiveTab((prev) => (prev === key ? 'all' : key));
+  };
 
   const handleExport = () => {
     exportMemberDossierCsv({ member: m, workspace, cards });
@@ -135,67 +181,151 @@ export default function ReportMemberDetailsDrawer({
               </div>
             </div>
 
-            {/* 4 Stat Tiles */}
+            {/* Clickable Stat Tiles (act as quick filters) */}
             {m.is_tester ? (
               <div className="space-y-2">
                 <div className="grid grid-cols-4 gap-2 text-center">
-                  <div className="bg-surface p-2 rounded-lg border border-border">
+                  <button
+                    type="button"
+                    onClick={() => toggleTab('raised')}
+                    className={`bg-surface p-2 rounded-lg border transition-colors cursor-pointer ${
+                      activeTab === 'raised' ? 'border-primary ring-1 ring-primary/40 bg-primary/5' : 'border-border hover:border-primary/40'
+                    }`}
+                  >
                     <span className="text-[10px] text-text-muted block">Raised</span>
                     <span className="text-sm font-bold text-text-primary">{formatNumber(met.raised)}</span>
-                  </div>
-                  <div className="bg-surface p-2 rounded-lg border border-border">
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleTab('verified')}
+                    className={`bg-surface p-2 rounded-lg border transition-colors cursor-pointer ${
+                      activeTab === 'verified' ? 'border-primary ring-1 ring-primary/40 bg-primary/5' : 'border-border hover:border-primary/40'
+                    }`}
+                  >
                     <span className="text-[10px] text-text-muted block">Verified</span>
                     <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">{formatNumber(met.verified_closed)}</span>
-                  </div>
-                  <div className="bg-surface p-2 rounded-lg border border-border">
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleTab('awaiting')}
+                    className={`bg-surface p-2 rounded-lg border transition-colors cursor-pointer ${
+                      activeTab === 'awaiting' ? 'border-primary ring-1 ring-primary/40 bg-primary/5' : 'border-border hover:border-primary/40'
+                    }`}
+                  >
                     <span className="text-[10px] text-text-muted block">Awaiting QA</span>
                     <span className="text-sm font-bold text-text-primary">{formatNumber(met.awaiting_verification)}</span>
-                  </div>
-                  <div className="bg-surface p-2 rounded-lg border border-border">
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleTab('overdue')}
+                    className={`bg-surface p-2 rounded-lg border transition-colors cursor-pointer ${
+                      activeTab === 'overdue' ? 'border-primary ring-1 ring-primary/40 bg-primary/5' : 'border-border hover:border-primary/40'
+                    }`}
+                  >
                     <span className="text-[10px] text-text-muted block">Overdue</span>
                     <span className={`text-sm font-bold ${(met.open_overdue || 0) + (met.own_overdue || 0) > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-text-muted'}`}>
                       {formatNumber((met.open_overdue || 0) + (met.own_overdue || 0))}
                     </span>
-                  </div>
+                  </button>
                 </div>
-                {met.own_tasks > 0 && (
-                  <div className="grid grid-cols-2 gap-2 text-center">
-                    <div className="bg-surface p-2 rounded-lg border border-border">
-                      <span className="text-[10px] text-text-muted block">Assigned to Tester</span>
-                      <span className="text-sm font-bold text-text-primary">{formatNumber(met.own_tasks)}</span>
-                    </div>
-                    <div className="bg-surface p-2 rounded-lg border border-border">
-                      <span className="text-[10px] text-text-muted block">Assigned Completed</span>
-                      <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">{formatNumber(met.own_completed || 0)}</span>
-                    </div>
-                  </div>
-                )}
+                <div className="grid grid-cols-2 gap-2 text-center">
+                  <button
+                    type="button"
+                    onClick={() => toggleTab('assigned')}
+                    className={`bg-surface p-2 rounded-lg border transition-colors cursor-pointer ${
+                      activeTab === 'assigned' ? 'border-primary ring-1 ring-primary/40 bg-primary/5' : 'border-border hover:border-primary/40'
+                    }`}
+                  >
+                    <span className="text-[10px] text-text-muted block">Assigned to Tester</span>
+                    <span className="text-sm font-bold text-text-primary">{formatNumber(met.own_tasks || 0)}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleTab('assigned_done')}
+                    className={`bg-surface p-2 rounded-lg border transition-colors cursor-pointer ${
+                      activeTab === 'assigned_done' ? 'border-primary ring-1 ring-primary/40 bg-primary/5' : 'border-border hover:border-primary/40'
+                    }`}
+                  >
+                    <span className="text-[10px] text-text-muted block">Assigned Completed</span>
+                    <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">{formatNumber(met.own_completed || 0)}</span>
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="grid grid-cols-4 gap-2 text-center">
-                <div className="bg-surface p-2 rounded-lg border border-border">
+                <button
+                  type="button"
+                  onClick={() => toggleTab('assigned')}
+                  className={`bg-surface p-2 rounded-lg border transition-colors cursor-pointer ${
+                    activeTab === 'assigned' ? 'border-primary ring-1 ring-primary/40 bg-primary/5' : 'border-border hover:border-primary/40'
+                  }`}
+                >
                   <span className="text-[10px] text-text-muted block">Assigned</span>
                   <span className="text-sm font-bold text-text-primary">{formatNumber(met.assigned)}</span>
-                </div>
-                <div className="bg-surface p-2 rounded-lg border border-border">
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleTab('completed')}
+                  className={`bg-surface p-2 rounded-lg border transition-colors cursor-pointer ${
+                    activeTab === 'completed' ? 'border-primary ring-1 ring-primary/40 bg-primary/5' : 'border-border hover:border-primary/40'
+                  }`}
+                >
                   <span className="text-[10px] text-text-muted block">Completed</span>
                   <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">{formatNumber(met.completed)}</span>
-                </div>
-                <div className="bg-surface p-2 rounded-lg border border-border">
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleTab('open')}
+                  className={`bg-surface p-2 rounded-lg border transition-colors cursor-pointer ${
+                    activeTab === 'open' ? 'border-primary ring-1 ring-primary/40 bg-primary/5' : 'border-border hover:border-primary/40'
+                  }`}
+                >
                   <span className="text-[10px] text-text-muted block">Open</span>
                   <span className="text-sm font-bold text-text-primary">{formatNumber(met.open)}</span>
-                </div>
-                <div className="bg-surface p-2 rounded-lg border border-border">
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleTab('overdue')}
+                  className={`bg-surface p-2 rounded-lg border transition-colors cursor-pointer ${
+                    activeTab === 'overdue' ? 'border-primary ring-1 ring-primary/40 bg-primary/5' : 'border-border hover:border-primary/40'
+                  }`}
+                >
                   <span className="text-[10px] text-text-muted block">Overdue</span>
                   <span className={`text-sm font-bold ${met.overdue > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-text-muted'}`}>
                     {formatNumber(met.overdue)}
                   </span>
-                </div>
+                </button>
               </div>
             )}
+
+            {/* Filter Tabs */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar" role="tablist" aria-label="Filter member cards">
+              {filterTabs.map((tab) => {
+                const isActive = activeTab === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveTab(tab.key)}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border whitespace-nowrap transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-primary text-white border-primary shadow-xs'
+                        : 'bg-surface text-text-secondary border-border hover:text-text-primary hover:bg-surface-elevated'
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span className={`text-[10px] tabular-nums ${isActive ? 'text-white/90' : 'text-text-muted'}`}>
+                      {formatNumber(tab.count)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Single Card List */}
+          {/* Filtered Card List */}
           <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-2.5 custom-scrollbar overscroll-contain">
             {loading ? (
               <div className="space-y-2.5">
@@ -207,13 +337,15 @@ export default function ReportMemberDetailsDrawer({
               <div className="p-4 rounded-lg border border-rose-500/30 bg-rose-500/10 text-xs text-rose-600 dark:text-rose-400">
                 {error}
               </div>
-            ) : cards.length === 0 ? (
+            ) : filteredCards.length === 0 ? (
               <div className="py-12 text-center text-text-muted border border-dashed border-border rounded-xl">
                 <ListTodo className="w-8 h-8 mx-auto mb-2 opacity-40" />
-                <p className="text-xs font-semibold text-text-secondary">No cards in this period</p>
+                <p className="text-xs font-semibold text-text-secondary">
+                  {cards.length === 0 ? 'No cards in this period' : 'No cards in this tab'}
+                </p>
               </div>
             ) : (
-              cards.map((task) => {
+              filteredCards.map((task) => {
                 const targetWsId = task.workspace_id || workspace?.id;
                 const cardUrl = targetWsId
                   ? `/w/${targetWsId}/p/${task.board_id}/board?card=${task.id}`
