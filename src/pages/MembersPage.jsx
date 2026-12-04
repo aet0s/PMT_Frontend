@@ -242,54 +242,54 @@ export default function MembersPage({ workspace, boards = [] }) {
                     const isExpanded = expandedBoardsUserId === member.id;
 
                     return (
-                      <tr key={member.id} className="hover:bg-surface-muted/30 transition-colors">
-                        {/* User: Avatar + Name + QA badge + Email */}
-                        <td className="py-3.5 px-4 min-w-[220px]">
-                          <div className="flex items-center gap-3">
-                            <button
-                              type="button"
-                              onClick={() => setPreviewMember(member)}
-                              className="relative group cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/50 rounded-full shrink-0 transition-transform duration-200 hover:scale-110 hover:ring-2 hover:ring-primary/60 hover:shadow-xs overflow-hidden"
-                              title={`Click to preview ${member.name}'s profile photo`}
-                              aria-label={`Preview ${member.name}'s profile picture`}
-                            >
-                              <Avatar
-                                name={member.name}
-                                src={member.avatar_url || member.avatar}
-                                user={member}
-                                size="sm"
-                              />
-                              <div className="absolute inset-0 rounded-full bg-primary/80 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white">
-                                <Eye className="w-3 h-3 drop-shadow-xs" />
+                      <React.Fragment key={member.id}>
+                        <tr className={`hover:bg-surface-muted/30 transition-colors ${isExpanded ? 'bg-surface-muted/20' : ''}`}>
+                          {/* User: Avatar + Name + QA badge + Email */}
+                          <td className="py-3.5 px-4 min-w-[220px]">
+                            <div className="flex items-center gap-3">
+                              <button
+                                type="button"
+                                onClick={() => setPreviewMember(member)}
+                                className="relative group cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/50 rounded-full shrink-0 transition-transform duration-200 hover:scale-110 hover:ring-2 hover:ring-primary/60 hover:shadow-xs overflow-hidden"
+                                title={`Click to preview ${member.name}'s profile photo`}
+                                aria-label={`Preview ${member.name}'s profile picture`}
+                              >
+                                <Avatar
+                                  name={member.name}
+                                  src={member.avatar_url || member.avatar}
+                                  user={member}
+                                  size="sm"
+                                />
+                                <div className="absolute inset-0 rounded-full bg-primary/80 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white">
+                                  <Eye className="w-3 h-3 drop-shadow-xs" />
+                                </div>
+                              </button>
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <span className="font-bold text-text-primary truncate">{member.name}</span>
+                                  {member.is_tester && (
+                                    <Badge variant="outline" className="text-[10px] font-bold px-1.5 py-0 shrink-0">
+                                      QA
+                                    </Badge>
+                                  )}
+                                </div>
+                                <span className="text-xs text-text-muted block truncate">{member.email}</span>
                               </div>
-                            </button>
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-1.5 min-w-0">
-                                <span className="font-bold text-text-primary truncate">{member.name}</span>
-                                {member.is_tester && (
-                                  <Badge variant="outline" className="text-[10px] font-bold px-1.5 py-0 shrink-0">
-                                    QA
-                                  </Badge>
-                                )}
-                              </div>
-                              <span className="text-xs text-text-muted block truncate">{member.email}</span>
                             </div>
-                          </div>
-                        </td>
+                          </td>
 
-                        {/* Role */}
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          <Badge variant={getRoleBadgeVariant(member.role)} className="font-bold text-xs">
-                            {member.role || 'Team Member'}
-                          </Badge>
-                        </td>
+                          {/* Role */}
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            <Badge variant={getRoleBadgeVariant(member.role)} className="font-bold text-xs">
+                              {member.role || 'Team Member'}
+                            </Badge>
+                          </td>
 
-                        {/* Boards: compact summary pill (e.g. "All 10 Boards" or "6 of 10 Boards") + click to expand board names */}
-                        <td className="py-3.5 px-4 min-w-[180px]">
-                          {boardCount === 0 ? (
-                            <span className="text-xs text-text-muted italic">No boards assigned</span>
-                          ) : (
-                            <div className="space-y-2">
+                          {/* Boards: compact summary pill (e.g. "All 10 Boards" or "6 of 10 Boards") */}
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            {boardCount === 0 ? (
+                              <span className="text-xs text-text-muted italic">No boards assigned</span>
+                            ) : (
                               <button
                                 type="button"
                                 onClick={() => setExpandedBoardsUserId(isExpanded ? null : member.id)}
@@ -310,44 +310,51 @@ export default function MembersPage({ workspace, boards = [] }) {
                                 </span>
                                 <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                               </button>
-
-                              {isExpanded && (
-                                <div className="flex flex-wrap gap-1.5 pt-0.5 max-w-md">
-                                  {memberBoards.map((b) => (
-                                    <span
-                                      key={b.id}
-                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-surface-elevated border border-border/60 text-text-secondary"
-                                    >
-                                      <Layers className="w-3 h-3 text-primary shrink-0" />
-                                      <span>{b.name}</span>
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </td>
-
-                        {/* Actions: Remove from workspace only */}
-                        {canRemove && (
-                          <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                            {!member.is_owner && member.role !== 'Owner' ? (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleRemove(member)}
-                                leftIcon={<Trash2 className="w-3.5 h-3.5" />}
-                                className="text-xs font-semibold text-danger hover:text-danger hover:bg-danger-tint cursor-pointer"
-                                title={`Remove ${member.name} from workspace`}
-                              >
-                                Remove
-                              </Button>
-                            ) : (
-                              <span className="text-xs text-text-muted">—</span>
                             )}
                           </td>
+
+                          {/* Actions: Remove from workspace only */}
+                          {canRemove && (
+                            <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                              {!member.is_owner && member.role !== 'Owner' ? (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => handleRemove(member)}
+                                  leftIcon={<Trash2 className="w-3.5 h-3.5" />}
+                                  className="text-xs font-semibold text-danger hover:text-danger hover:bg-danger-tint cursor-pointer"
+                                  title={`Remove ${member.name} from workspace`}
+                                >
+                                  Remove
+                                </Button>
+                              ) : (
+                                <span className="text-xs text-text-muted">—</span>
+                              )}
+                            </td>
+                          )}
+                        </tr>
+
+                        {isExpanded && boardCount > 0 && (
+                          <tr className="bg-surface-muted/25">
+                            <td colSpan={canRemove ? 4 : 3} className="px-4 py-3 border-t border-border/30">
+                              <div className="flex flex-wrap items-center gap-1.5 pl-11">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted mr-1.5">
+                                  Assigned Boards ({boardCount}):
+                                </span>
+                                {memberBoards.map((b) => (
+                                  <span
+                                    key={b.id}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-surface border border-border/70 text-text-secondary shadow-2xs"
+                                  >
+                                    <Layers className="w-3 h-3 text-primary shrink-0" />
+                                    <span>{b.name}</span>
+                                  </span>
+                                ))}
+                              </div>
+                            </td>
+                          </tr>
                         )}
-                      </tr>
+                      </React.Fragment>
                     );
                   })}
                 </tbody>
