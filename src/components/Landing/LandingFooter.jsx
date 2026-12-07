@@ -2,7 +2,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { LANDING_SITE_CONFIG, NAV_LINKS } from '../../lib/landingConfig';
-import { TaskFlowLogoMark } from './LandingNav';
+import { MeridianLogoMark } from '../shared/MeridianLogo';
 
 export default function LandingFooter({ onNavigateSection }) {
   const handleAnchor = (e, href) => {
@@ -19,8 +19,8 @@ export default function LandingFooter({ onNavigateSection }) {
             onClick={(e) => handleAnchor(e, '#top')}
             className="inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-cyan-bright rounded-xl py-1"
           >
-            <span className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white shrink-0">
-              <TaskFlowLogoMark size={15} />
+            <span className="w-8 h-8 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center text-white shrink-0">
+              <MeridianLogoMark size={18} variant="brand" />
             </span>
             <span className="text-[18px] leading-[26px] font-bold text-landing-ink-text">
               {LANDING_SITE_CONFIG.brandName}

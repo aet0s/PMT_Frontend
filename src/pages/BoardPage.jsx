@@ -533,30 +533,30 @@ export default function BoardPage() {
   // Synchronize Document Title per route
   useEffect(() => {
     if (subPath === 'home') {
-      document.title = `${activeWorkspace?.name || 'Workspace'} - Home | TaskFlow`;
+      document.title = `${activeWorkspace?.name || 'Workspace'} - Home | Meridian`;
     } else if (subPath === 'calendar') {
-      document.title = `${activeWorkspace?.name || 'Workspace'} - Calendar | TaskFlow`;
+      document.title = `${activeWorkspace?.name || 'Workspace'} - Calendar | Meridian`;
     } else if (subPath === 'notifications') {
-      document.title = 'Notifications - TaskFlow';
+      document.title = 'Notifications - Meridian';
     } else if (subPath === 'archive') {
-      document.title = 'Archive - TaskFlow';
+      document.title = 'Archive - Meridian';
     } else if (subPath === 'members') {
-      document.title = `${activeWorkspace?.name || 'Workspace'} - Workspace Members | TaskFlow`;
+      document.title = `${activeWorkspace?.name || 'Workspace'} - Workspace Members | Meridian`;
     } else if (subPath === 'company-members') {
-      document.title = 'Members Directory | TaskFlow';
+      document.title = 'Members Directory | Meridian';
     } else if (subPath.startsWith('company-members/')) {
-      document.title = 'Edit Member | TaskFlow';
+      document.title = 'Edit Member | Meridian';
     } else if (subPath === 'activity') {
-      document.title = `${activeWorkspace?.name || 'Workspace'} - Activity | TaskFlow`;
+      document.title = `${activeWorkspace?.name || 'Workspace'} - Activity | Meridian`;
     } else if (subPath === 'reports') {
-      document.title = `${activeWorkspace?.name || 'Workspace'} - Reports | TaskFlow`;
+      document.title = `${activeWorkspace?.name || 'Workspace'} - Reports | Meridian`;
     } else if (boardData) {
       if (currentView === 'list') {
-        document.title = `${boardData.name} (List) - TaskFlow`;
+        document.title = `${boardData.name} (List) - Meridian`;
       } else if (currentView === 'calendar') {
-        document.title = `${boardData.name} (Calendar) - TaskFlow`;
+        document.title = `${boardData.name} (Calendar) - Meridian`;
       } else {
-        document.title = `${boardData.name} - TaskFlow`;
+        document.title = `${boardData.name} - Meridian`;
       }
     }
   }, [subPath, activeWorkspace, boardData, currentView]);

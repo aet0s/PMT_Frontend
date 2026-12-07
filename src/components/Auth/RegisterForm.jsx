@@ -12,7 +12,6 @@ import {
   LayoutGrid,
   Building,
   User,
-  Trello,
   ArrowRight,
   ArrowLeft,
   RefreshCw,
@@ -25,6 +24,7 @@ import { verifyInvitationToken } from '../../api/invitations';
 import { sendRegistrationOtp, verifyRegistrationOtp } from '../../api/auth';
 import PasswordStrengthIndicator, { isPasswordValid } from './PasswordStrengthIndicator';
 import Button from '../ui/Button';
+import { MeridianLogoMark } from '../shared/MeridianLogo';
 
 export default function RegisterForm({ onSwitchToLogin, showFooter = true }) {
   const navigate = useNavigate();
@@ -270,7 +270,13 @@ export default function RegisterForm({ onSwitchToLogin, showFooter = true }) {
     <div className="w-full max-w-[460px] sm:max-w-[480px] mx-auto text-left box-border">
       {/* Brand Icon & Step Header */}
       <div className="text-center sm:text-left mb-4 sm:mb-5">
-        <div className="inline-flex items-center justify-center w-9 h-9 mb-2.5 rounded-xl bg-primary text-white shadow-xs">
+        <div
+          className={`inline-flex items-center justify-center w-9 h-9 mb-2.5 rounded-xl shadow-xs ${
+            isInvited || step === 'otp' || step === 'password'
+              ? 'bg-primary text-white'
+              : 'bg-surface border border-border/80 text-text-primary'
+          }`}
+        >
           {isInvited ? (
             <Sparkles className="w-5 h-5" />
           ) : step === 'otp' ? (
@@ -278,7 +284,7 @@ export default function RegisterForm({ onSwitchToLogin, showFooter = true }) {
           ) : step === 'password' ? (
             <Lock className="w-5 h-5" />
           ) : (
-            <Trello className="w-5 h-5" />
+            <MeridianLogoMark size={22} variant="brand" />
           )}
         </div>
 

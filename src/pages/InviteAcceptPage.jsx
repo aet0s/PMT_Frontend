@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useParams, useNavigate, Link } from 'react-router-dom';
+import { MeridianLogoMark } from '../components/shared/MeridianLogo';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -141,7 +142,7 @@ export default function InviteAcceptPage() {
         undefined
       );
 
-      toast.show(`Welcome to ${inviteDetails?.workspace_name || 'TaskFlow'}, ${name.trim()}!`, 'success');
+      toast.show(`Welcome to ${inviteDetails?.workspace_name || 'Meridian'}, ${name.trim()}!`, 'success');
 
       const targetWs = res.initial_workspace_id || inviteDetails?.workspace_id;
       const targetBoard = res.initial_board_id;
@@ -169,11 +170,11 @@ export default function InviteAcceptPage() {
       {/* Top Header */}
       <header className="px-6 py-4 flex items-center justify-between border-b border-border bg-surface shrink-0">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-white font-black text-base shadow-sm">
-            TF
+          <div className="w-9 h-9 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-text-primary shadow-xs">
+            <MeridianLogoMark size={22} variant="brand" />
           </div>
           <div>
-            <span className="text-base font-extrabold text-text-primary tracking-tight">TaskFlow</span>
+            <span className="text-base font-extrabold text-text-primary tracking-tight">Meridian</span>
             <span className="text-[11px] text-text-muted block -mt-0.5 font-medium">Workspace Invitation</span>
           </div>
         </div>

@@ -3,7 +3,7 @@
 // Owner-confirmed fields (company name, domain, contact email, legal links) are isolated here.
 
 export const LANDING_SITE_CONFIG = {
-  brandName: 'TaskFlow',
+  brandName: 'Meridian',
   domain: 'https://pmt.solarman.in',
   // To be confirmed by owner before production launch:
   companyName: 'Solarman Engineering Project Pvt. Ltd.',
@@ -228,7 +228,7 @@ export const HOW_IT_WORKS_STEPS = [
 export const FAQ_ITEMS = [
   {
     id: 'faq-data-isolation',
-    question: 'How is company data separated in TaskFlow?',
+    question: 'How is company data separated in Meridian?',
     answer:
       'Every organization operates within its own isolated workspace. Boards, tasks, personal notes, and audit logs are strictly scoped to the company boundary and are never shared across tenants.',
   },

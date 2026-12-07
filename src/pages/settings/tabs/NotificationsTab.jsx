@@ -173,7 +173,7 @@ export default function NotificationsTab({ workspace, setFormDirty }) {
 
   const handlePushToggleAction = async () => {
     if (isIosNeedsInstall) {
-      toast.show('Add TaskFlow to your Home Screen first to enable notifications on iOS.', 'info');
+      toast.show('Add Meridian to your Home Screen first to enable notifications on iOS.', 'info');
       return;
     }
 
@@ -346,7 +346,7 @@ export default function NotificationsTab({ workspace, setFormDirty }) {
                 </span>
               </div>
               <p className="text-xs text-text-secondary mt-0.5">
-                Receive native operating system alerts even when TaskFlow is minimized or in the background.
+                Receive native operating system alerts even when Meridian is minimized or in the background.
               </p>
             </div>
 

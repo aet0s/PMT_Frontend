@@ -22,7 +22,7 @@ const STATEMENT_WORDS = [
   { text: 'in', gradient: false },
   { text: 'separate', gradient: false },
   { text: 'tools.', gradient: false },
-  { text: 'TaskFlow', gradient: false },
+  { text: 'Meridian', gradient: false },
   { text: 'unifies', gradient: false },
   { text: 'boards,', gradient: false },
   { text: 'check-ins,', gradient: false },

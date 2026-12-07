@@ -146,7 +146,7 @@ export default function SettingsPage({
   const currentTab = allowedTabs.find((t) => t.id === currentTabId) || allowedTabs[0] || allTabs[0];
 
   useEffect(() => {
-    document.title = `${currentTab.label} - Workspace Settings | TaskFlow`;
+    document.title = `${currentTab.label} - Workspace Settings | Meridian`;
   }, [currentTab]);
 
   if (!permissionsLoading && !canAccessSettings) {

@@ -11,9 +11,9 @@ import {
   Shield,
   ShieldCheck,
   AlertCircle,
-  RefreshCw,
-  Trello
+  RefreshCw
 } from 'lucide-react';
+import { MeridianLogoMark } from '../components/shared/MeridianLogo';
 import { sendForgotPasswordOtp, verifyForgotPasswordOtp } from '../api/auth';
 
 export default function ForgotPasswordPage() {
@@ -102,8 +102,14 @@ export default function ForgotPasswordPage() {
         <div className="w-full max-w-[460px] sm:max-w-[480px] mx-auto my-auto py-2 min-w-0">
           {/* Header */}
           <div className="text-center sm:text-left mb-6 sm:mb-8">
-            <div className="inline-flex items-center justify-center w-11 h-11 mb-3 rounded-xl bg-primary text-white shadow-xs">
-              {step === 'otp' ? <KeyRound className="w-6 h-6" /> : <Trello className="w-6 h-6" />}
+            <div
+              className={`inline-flex items-center justify-center w-11 h-11 mb-3 rounded-xl shadow-xs ${
+                step === 'otp'
+                  ? 'bg-primary text-white'
+                  : 'bg-surface border border-border/80 text-text-primary'
+              }`}
+            >
+              {step === 'otp' ? <KeyRound className="w-6 h-6" /> : <MeridianLogoMark size={24} variant="brand" />}
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
               {step === 'email' ? 'Reset password' : 'Enter security code'}

@@ -27,7 +27,7 @@ export default function PushNotificationBanner() {
 
   const handleEnable = async () => {
     if (isIosNeedsInstall) {
-      toast.show('Add TaskFlow to your Home Screen first to enable notifications on iOS.', 'info');
+      toast.show('Add Meridian to your Home Screen first to enable notifications on iOS.', 'info');
       dismissBanner();
       return;
     }
@@ -62,7 +62,7 @@ export default function PushNotificationBanner() {
             Turn on desktop notifications?
           </span>
           <span className="text-text-secondary text-[11px]">
-            Get timely alerts for card assignments, mentions, and due dates even when TaskFlow is minimized.
+            Get timely alerts for card assignments, mentions, and due dates even when Meridian is minimized.
           </span>
         </div>
       </div>

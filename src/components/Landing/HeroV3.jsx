@@ -255,7 +255,7 @@ export default function HeroV3({ reducedMotion }) {
             <SmartVideo
               clipName="c1-hero"
               poster="/landing-media/posters/c1-hero.webp"
-              alt="TaskFlow Kanban board in action showing card details and column workflow"
+              alt="Meridian Kanban board in action showing card details and column workflow"
               reducedMotion={reducedMotion}
               width={1280}
               height={800}

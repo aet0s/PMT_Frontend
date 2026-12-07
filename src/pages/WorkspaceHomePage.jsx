@@ -134,7 +134,7 @@ export default function WorkspaceHomePage({
   };
 
   useEffect(() => {
-    document.title = `${workspace?.name || 'Workspace'} - Workspace Overview | TaskFlow`;
+    document.title = `${workspace?.name || 'Workspace'} - Workspace Overview | Meridian`;
   }, [workspace]);
 
   const [greeting, setGreeting] = useState(() => getTimeBasedGreeting(getCurrentServerDate()));
@@ -259,7 +259,7 @@ export default function WorkspaceHomePage({
                     className="w-4 h-4 rounded-sm"
                     imgClassName="w-4 h-4 rounded-sm object-cover"
                   />
-                  {workspace?.name || 'TaskFlow Workspace'}
+                  {workspace?.name || 'Meridian Workspace'}
                 </span>
                 {workspace?.assigned_tasks_count > 0 && (
                   <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-danger/10 text-danger border border-danger/25 flex items-center gap-1.5 shadow-2xs">

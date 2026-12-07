@@ -70,7 +70,7 @@ function LoadingScreen() {
   return (
     <div className="min-h-screen w-screen bg-app flex flex-col items-center justify-center space-y-4">
       <Spinner size="xl" />
-      <p className="text-sm font-semibold text-text-secondary">Loading TaskFlow...</p>
+      <p className="text-sm font-semibold text-text-secondary">Loading Meridian...</p>
     </div>
   );
 }

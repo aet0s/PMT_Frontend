@@ -109,7 +109,7 @@ export default function RolesExplorerV3() {
             The right access for <span className="font-light landing-gradient-text">every role.</span>
           </h2>
           <p className="text-[16px] sm:text-[17px] leading-[26px] text-text-secondary mt-3">
-            Inspect how each of TaskFlow’s 8 built-in roles scopes permissions across boards, Daily Tracker, reports, and audit logs.
+            Inspect how each of Meridian’s 8 built-in roles scopes permissions across boards, Daily Tracker, reports, and audit logs.
           </p>
         </div>
 

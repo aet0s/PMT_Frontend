@@ -70,7 +70,7 @@ export default function SessionsTab() {
             Active Sessions
           </h2>
           <p className="text-xs text-text-secondary mt-0.5">
-            Devices, browsers, and mobile apps currently signed into your TaskFlow account.
+            Devices, browsers, and mobile apps currently signed into your Meridian account.
           </p>
         </div>
 
@@ -150,7 +150,7 @@ export default function SessionsTab() {
               Session Protection
             </h3>
             <p className="text-[11px] text-text-secondary leading-relaxed">
-              TaskFlow uses rotating session tokens with strict IP matching. If you notice any unfamiliar device or location, revoke the session immediately and change your account password.
+              Meridian uses rotating session tokens with strict IP matching. If you notice any unfamiliar device or location, revoke the session immediately and change your account password.
             </p>
           </div>
 

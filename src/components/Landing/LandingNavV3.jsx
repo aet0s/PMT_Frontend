@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 import { Menu, X, ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { LANDING_SITE_CONFIG } from '../../lib/landingConfig';
-import { TaskFlowLogoMark } from './LandingNav';
+import { MeridianLogoMark } from '../shared/MeridianLogo';
 
 const V3_NAV_LINKS = [
   { label: 'Workflow', href: '#workflow' },
@@ -93,8 +93,8 @@ export default function LandingNavV3({ onNavigateSection, reducedMotion }) {
           onClick={(e) => handleAnchorClick(e, '#top')}
           className="inline-flex items-center gap-2.5 py-1.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full"
         >
-          <span className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white shrink-0">
-            <TaskFlowLogoMark size={16} />
+          <span className="w-8 h-8 rounded-full bg-surface border border-border/80 flex items-center justify-center text-text-primary shrink-0 shadow-2xs">
+            <MeridianLogoMark size={19} variant="brand" />
           </span>
           <span className="text-[17px] leading-[24px] tracking-[-0.02em] font-bold text-text-primary">
             {LANDING_SITE_CONFIG.brandName}

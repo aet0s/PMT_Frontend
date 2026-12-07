@@ -216,8 +216,8 @@ export const HOW_IT_WORKS_STEPS = [
 
 export const FAQ_V3 = [
   {
-    q: 'How is company data isolated in TaskFlow?',
-    a: 'TaskFlow uses a multi-tenant database-per-company architecture. When you register an organization, a dedicated MariaDB database is provisioned exclusively for your workspaces, boards, files, and audit logs.',
+    q: 'How is company data isolated in Meridian?',
+    a: 'Meridian uses a multi-tenant database-per-company architecture. When you register an organization, a dedicated MariaDB database is provisioned exclusively for your workspaces, boards, files, and audit logs.',
   },
   {
     q: 'Can we invite external clients or auditors without exposing internal boards?',
@@ -229,11 +229,11 @@ export const FAQ_V3 = [
   },
   {
     q: 'What security controls are included out of the box?',
-    a: 'TaskFlow includes TOTP two-factor authentication, recovery codes, per-device session inspection and revocation, server-enforced RBAC across 86 active permissions, and a hash-chained audit event log.',
+    a: 'Meridian includes TOTP two-factor authentication, recovery codes, per-device session inspection and revocation, server-enforced RBAC across 86 active permissions, and a hash-chained audit event log.',
   },
   {
-    q: 'Does TaskFlow support reduced motion and keyboard navigation?',
-    a: 'Yes. Both the public landing page and the application respect the OS prefers-reduced-motion setting as well as TaskFlow’s in-app reduced-motion toggle, and all interactive controls support full keyboard navigation.',
+    q: 'Does Meridian support reduced motion and keyboard navigation?',
+    a: 'Yes. Both the public landing page and the application respect the OS prefers-reduced-motion setting as well as Meridian’s in-app reduced-motion toggle, and all interactive controls support full keyboard navigation.',
   },
   {
     q: 'How do we get started with our team?',

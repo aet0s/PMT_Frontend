@@ -4,7 +4,7 @@ import NotFoundPage from './NotFoundPage';
 
 export default function AccessDeniedPage() {
   useEffect(() => {
-    document.title = 'Access Denied | TaskFlow';
+    document.title = 'Access Denied | Meridian';
   }, []);
 
   return (

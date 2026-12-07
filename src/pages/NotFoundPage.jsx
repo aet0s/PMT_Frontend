@@ -15,7 +15,7 @@ export default function NotFoundPage({
   const [isNavigating, setIsNavigating] = useState(false);
 
   useEffect(() => {
-    document.title = 'Page Not Found | TaskFlow';
+    document.title = 'Page Not Found | Meridian';
   }, []);
 
   const handleGoHome = async () => {

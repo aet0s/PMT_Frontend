@@ -5,27 +5,27 @@ import React from 'react';
 const STEP_SCREENSHOTS = [
   {
     src: '/landing/step-1-board.png',
-    alt: 'TaskFlow Kanban board showing To Do and In Progress columns, labels, checklists, and member avatars',
+    alt: 'Meridian Kanban board showing To Do and In Progress columns, labels, checklists, and member avatars',
     label: 'Board View',
   },
   {
     src: '/landing/step-2-card-detail.png',
-    alt: 'TaskFlow card detail modal showing task stages, assigners, checklist progress, and comments thread',
+    alt: 'Meridian card detail modal showing task stages, assigners, checklist progress, and comments thread',
     label: 'Card Detail',
   },
   {
     src: '/landing/step-3-daily-tracker.png',
-    alt: 'TaskFlow Daily Tracker showing active tasks, daily update status, and team activity',
+    alt: 'Meridian Daily Tracker showing active tasks, daily update status, and team activity',
     label: 'Daily Tracker',
   },
   {
     src: '/landing/step-4-audit-log.png',
-    alt: 'TaskFlow Enterprise Audit Log showing append-only ledger integrity and timestamped activity records',
+    alt: 'Meridian Enterprise Audit Log showing append-only ledger integrity and timestamped activity records',
     label: 'Audit Log',
   },
   {
     src: '/landing/step-5-reports.png',
-    alt: 'TaskFlow Company Consolidated Report showing task status distribution and 7-day velocity metrics',
+    alt: 'Meridian Company Consolidated Report showing task status distribution and 7-day velocity metrics',
     label: 'Delivery Reports',
   },
 ];

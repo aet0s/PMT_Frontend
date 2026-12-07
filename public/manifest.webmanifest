@@ -1,6 +1,6 @@
 {
-  "name": "TaskFlow Project Management",
-  "short_name": "TaskFlow",
+  "name": "Meridian Project Management",
+  "short_name": "Meridian",
   "description": "Collaborative project and task management tool",
   "start_url": "/",
   "display": "standalone",

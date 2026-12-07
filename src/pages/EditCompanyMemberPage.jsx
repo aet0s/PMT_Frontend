@@ -202,9 +202,9 @@ export default function EditCompanyMemberPage({ workspace, workspaces = [], boar
 
   useEffect(() => {
     if (member?.name) {
-      document.title = `Edit ${member.name} | TaskFlow`;
+      document.title = `Edit ${member.name} | Meridian`;
     } else {
-      document.title = 'Edit Member | TaskFlow';
+      document.title = 'Edit Member | Meridian';
     }
   }, [member?.name]);
 

@@ -13,7 +13,7 @@ export default function ProfilePage() {
   }, [formDirty, setDirty]);
 
   useEffect(() => {
-    document.title = 'Profile - Account | TaskFlow';
+    document.title = 'Profile - Account | Meridian';
   }, []);
 
   return (

@@ -1,0 +1,15 @@
+<svg width="366" height="40" viewBox="0 0 366 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g transform="scale(1.25)"><path d="M0 32L11 8H26L15 32H0Z" fill="#0F172A"/><path d="M22 24L33 0H48L37 24H22Z" fill="#0F172A"/></g>
+  <g transform="translate(80, 2)">
+<g fill="#0F172A">
+  <path d="M0 36V0H6.8L19 20.5L31.2 0H38V36H31.8V11.2L20.8 29H17.2L6.2 11.2V36H0Z"/>
+  <path d="M52 36V0H77V6H58.2V15H73.5V20.8H58.2V30H77V36H52Z"/>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M90 0H106.5C113.8 0 118 4.4 118 10.8C118 15.8 115.2 19.4 110.6 20.8L119 36H111.8L104.2 21.6H96.2V36H90V0ZM96.2 5.8V16H106C109.8 16 111.8 14 111.8 10.9C111.8 7.8 109.8 5.8 106 5.8H96.2Z"/>
+  <path d="M131 0H137.2V36H131V0Z"/>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M151 0H164C174.5 0 180 7 180 18C180 29 174.5 36 164 36H151V0ZM157.2 6V30H163.5C170.2 30 173.8 25.5 173.8 18C173.8 10.5 170.2 6 163.5 6H157.2Z"/>
+  <path d="M194 0H200.2V36H194V0Z"/>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M224.5 0H230.5L243 36H236.4L233.4 27H221.6L218.6 36H212L224.5 0ZM227.5 8.5L223.4 21.2H231.6L227.5 8.5Z"/>
+  <path d="M256 36V0H262.6L279.8 25V0H286V36H279.4L262.2 11V36H256Z"/>
+</g>
+  </g>
+</svg>

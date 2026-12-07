@@ -1,5 +1,6 @@
 import React from 'react';
-import { Trello, Sparkles, ShieldCheck, Lock, CheckCircle2 } from 'lucide-react';
+import { Sparkles, ShieldCheck, Lock, CheckCircle2 } from 'lucide-react';
+import { MeridianLogoMark } from '../shared/MeridianLogo';
 
 export default function AuthProductShowcase({
   badge = 'Agile Project Workspace',
@@ -14,13 +15,13 @@ export default function AuthProductShowcase({
       {/* Top: Brand + Headline */}
       <div className="relative z-10 shrink-0 min-w-0 space-y-5">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center shadow-xs shrink-0">
-            <Trello className="w-5 h-5" aria-hidden="true" />
+          <div className="w-9 h-9 rounded-xl bg-surface border border-border/80 text-text-primary flex items-center justify-center shadow-xs shrink-0">
+            <MeridianLogoMark size={22} variant="brand" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="font-extrabold text-base tracking-tight text-text-primary">
-                TaskFlow
+                Meridian
               </span>
               <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-primary-tint text-primary-text border border-primary/20">
                 Enterprise
@@ -51,7 +52,7 @@ export default function AuthProductShowcase({
         <div className="w-full max-w-[480px] max-h-full rounded-3xl overflow-hidden border border-primary/15 shadow-md bg-surface">
           <img
             src="/auth-illustration.jpg"
-            alt="TaskFlow project boards, team collaboration, and velocity curve"
+            alt="Meridian project boards, team collaboration, and velocity curve"
             className="w-full h-auto max-h-[380px] object-cover block"
           />
         </div>

@@ -102,7 +102,7 @@ export default function LandingPage() {
     >
       <noscript>
         <div className="bg-primary-tint border-b border-border px-6 py-3 text-center text-sm text-text-primary">
-          TaskFlow works best with JavaScript enabled. Core content remains readable below.
+          Meridian works best with JavaScript enabled. Core content remains readable below.
         </div>
       </noscript>
 

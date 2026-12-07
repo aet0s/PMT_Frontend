@@ -158,10 +158,10 @@ export default function ReportsPage({ workspace, workspaces = [] }) {
   // Dynamic document title
   useEffect(() => {
     if (selectedWorkspaceId === 'all') {
-      document.title = 'Report | TaskFlow';
+      document.title = 'Report | Meridian';
     } else {
       const wsName = workspaceOptions.find((w) => String(w.value) === String(selectedWorkspaceId))?.label || workspace?.name || 'Workspace';
-      document.title = `${wsName} - Report | TaskFlow`;
+      document.title = `${wsName} - Report | Meridian`;
     }
   }, [selectedWorkspaceId, workspaceOptions, workspace?.name]);
 

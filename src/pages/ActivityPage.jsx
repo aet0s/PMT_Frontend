@@ -221,7 +221,7 @@ export default function ActivityPage({ workspace }) {
   const [debouncedSearch, setDebouncedSearch] = useState('');
 
   useEffect(() => {
-    document.title = `${workspace?.name || 'Workspace'} - Activity Feed | TaskFlow`;
+    document.title = `${workspace?.name || 'Workspace'} - Activity Feed | Meridian`;
   }, [workspace]);
 
   // Debounce search input

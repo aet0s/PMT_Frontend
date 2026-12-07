@@ -46,7 +46,7 @@ export default function NotesPage() {
   } = useNotes({ canView, canManage });
 
   useEffect(() => {
-    document.title = 'Notes | TaskFlow';
+    document.title = 'Notes | Meridian';
   }, []);
 
   useEffect(() => { setUserPref('notes_view_mode', viewMode); }, [viewMode]);

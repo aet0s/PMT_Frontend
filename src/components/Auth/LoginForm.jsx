@@ -8,7 +8,6 @@ import {
   Eye,
   EyeOff,
   AlertCircle,
-  Trello,
   ArrowRight,
   ShieldCheck,
   KeyRound,
@@ -17,6 +16,7 @@ import {
   Check
 } from 'lucide-react';
 import Button from '../ui/Button';
+import { MeridianLogoMark } from '../shared/MeridianLogo';
 import { validateNextRedirect } from '../../lib/safeRedirect';
 import ForgotPasswordModal from './ForgotPasswordModal';
 
@@ -158,8 +158,8 @@ export default function LoginForm({ onSwitchToRegister, showFooter = true }) {
       <div className="w-full max-w-[460px] sm:max-w-[480px] mx-auto text-left box-border">
         {/* Header */}
         <div className="text-center sm:text-left mb-4 sm:mb-5">
-          <div className="inline-flex items-center justify-center w-9 h-9 mb-2 rounded-xl bg-primary text-white shadow-xs">
-            <Trello className="w-5 h-5" />
+          <div className="inline-flex items-center justify-center w-9 h-9 mb-2 rounded-xl bg-surface border border-border/80 text-text-primary shadow-xs">
+            <MeridianLogoMark size={22} variant="brand" />
           </div>
           <h2 className="text-xl sm:text-2xl font-extrabold text-text-primary tracking-tight">
             {mode === 'credentials' && 'Sign in to workspace'}

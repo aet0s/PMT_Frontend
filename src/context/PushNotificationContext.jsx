@@ -122,7 +122,7 @@ export function PushNotificationProvider({ children }) {
       onMessage(messaging, (payload) => {
         const isTest = payload?.data?.event_type === 'push.test';
         if ((isTest || document.hidden) && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-          const title = payload?.notification?.title || payload?.data?.title || 'TaskFlow Notification';
+          const title = payload?.notification?.title || payload?.data?.title || 'Meridian Notification';
           const body = payload?.notification?.body || payload?.data?.body || '';
           try {
             new Notification(title, {
@@ -209,7 +209,7 @@ export function PushNotificationProvider({ children }) {
       throw new Error('Push notifications are not supported by this browser');
     }
     if (isIosNeedsInstall) {
-      throw new Error('Add TaskFlow to your Home Screen to enable desktop notifications on iOS');
+      throw new Error('Add Meridian to your Home Screen to enable desktop notifications on iOS');
     }
 
     setLoading(true);

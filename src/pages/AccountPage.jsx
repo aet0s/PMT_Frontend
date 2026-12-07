@@ -86,7 +86,7 @@ export default function AccountPage({ tab: propTab, workspace }) {
 
   useEffect(() => {
     if (currentTab?.label) {
-      document.title = `${currentTab.label} - Settings | TaskFlow`;
+      document.title = `${currentTab.label} - Settings | Meridian`;
     }
   }, [currentTab]);
 

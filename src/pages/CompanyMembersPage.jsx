@@ -162,7 +162,7 @@ export default function CompanyMembersPage({ workspace, workspaces = [], boards 
   };
 
   useEffect(() => {
-    document.title = 'Members Directory | TaskFlow';
+    document.title = 'Members Directory | Meridian';
   }, []);
 
   // Fetch data on workspace change or filter change

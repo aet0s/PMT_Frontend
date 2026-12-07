@@ -7,9 +7,9 @@ import PromptDialog from '../shared/PromptDialog';
 import { getThemeDotClass } from '../../lib/palettes';
 import { getFileUrl } from '../../api/config';
 import WorkspaceIcon from '../Workspace/WorkspaceIcon';
+import { MeridianLogoMark } from '../shared/MeridianLogo';
 import { getWorkspacePendingCheckins } from '../../api/workspaces';
 import {
-  Trello,
   Plus,
   Briefcase,
   LayoutGrid,
@@ -410,13 +410,13 @@ export default function WorkspaceSidebar({
           {/* Logo Container at Top */}
           <Link
             to={activeWorkspace ? `/w/${activeWorkspace.id}/home` : '/'}
-            className="w-10 h-10 rounded-full bg-primary bg-white/20 hover:bg-white/30 border border-white/30 flex items-center justify-center text-white font-black text-xl shadow-inner transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white active:scale-95"
-            aria-label="TaskFlow Home"
-            onMouseEnter={(e) => showTooltip(e, 'TaskFlow')}
+            className="w-10 h-10 rounded-full bg-white hover:bg-white/95 border border-white/80 flex items-center justify-center text-[#0F172A] shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white active:scale-95"
+            aria-label="Meridian Home"
+            onMouseEnter={(e) => showTooltip(e, 'Meridian')}
             onMouseLeave={hideTooltip}
             onClick={hideTooltip}
           >
-            <Trello className="w-5.5 h-5.5" />
+            <MeridianLogoMark size={24} variant="brand" />
           </Link>
 
           {/* Expand Sidebar Toggle Button (At TOP of Rail 1 when collapsed) */}

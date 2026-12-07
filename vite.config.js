@@ -96,7 +96,7 @@ if (firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.messagin
     messaging.onBackgroundMessage((payload) => {
       const notif = payload.notification || {};
       const data = payload.data || {};
-      const title = notif.title || data.title || 'TaskFlow Notification';
+      const title = notif.title || data.title || 'Meridian Notification';
       const body = notif.body || data.body || '';
       const icon = notif.icon || data.icon || '/icons/icon-192.png';
       const badge = notif.badge || data.badge || '/icons/icon-192.png';

@@ -4,22 +4,10 @@ import { Link } from 'react-router-dom';
 import { Menu, X, ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { LANDING_SITE_CONFIG, NAV_LINKS } from '../../lib/landingConfig';
+import { MeridianLogoMark } from '../shared/MeridianLogo';
 
-export function TaskFlowLogoMark({ size = 16 }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 16 16"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <rect x="2" y="2.5" width="3.2" height="11" rx="1" fill="currentColor" />
-      <rect x="6.4" y="2.5" width="3.2" height="7.5" rx="1" fill="currentColor" fillOpacity="0.85" />
-      <rect x="10.8" y="2.5" width="3.2" height="9.5" rx="1" fill="currentColor" fillOpacity="0.7" />
-    </svg>
-  );
+export function TaskFlowLogoMark({ size = 16, variant = 'onPrimary' }) {
+  return <MeridianLogoMark size={size} variant={variant} />;
 }
 
 export default function LandingNav({ onNavigateSection, reducedMotion }) {
@@ -64,8 +52,8 @@ export default function LandingNav({ onNavigateSection, reducedMotion }) {
           onClick={(e) => handleAnchorClick(e, '#top')}
           className="inline-flex items-center gap-2.5 py-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl"
         >
-          <span className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-white shrink-0 landing-shadow-primary">
-            <TaskFlowLogoMark size={18} />
+          <span className="w-9 h-9 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-text-primary shrink-0 shadow-xs">
+            <MeridianLogoMark size={20} variant="brand" />
           </span>
           <span className="text-[19px] leading-[26px] tracking-[-0.3px] font-bold text-text-primary">
             {LANDING_SITE_CONFIG.brandName}

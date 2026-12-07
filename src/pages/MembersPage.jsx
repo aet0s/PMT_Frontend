@@ -73,7 +73,7 @@ export default function MembersPage({ workspace, boards = [] }) {
   };
 
   useEffect(() => {
-    document.title = `${workspace?.name || 'Workspace'} - Workspace Members | TaskFlow`;
+    document.title = `${workspace?.name || 'Workspace'} - Workspace Members | Meridian`;
     setCurrentPage(1);
     setExpandedBoardsUserId(null);
     loadMembers();
