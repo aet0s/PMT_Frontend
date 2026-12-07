@@ -28,6 +28,7 @@ import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
 import Select from '../components/ui/Select';
 import Spinner from '../components/ui/Spinner';
+import { Tabs } from '../components/ui/Tabs';
 import Pagination from '../components/ui/Pagination';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import { useToast } from '../components/ui/Toast';
@@ -74,7 +75,7 @@ export default function EditCompanyMemberPage({ workspace, workspaces = [], boar
   const roleName = (typeof userRole === 'string' ? userRole : userRole?.name || workspace?.role_name || workspace?.role || '')?.toLowerCase();
   const isOwner = roleName === 'owner' || roleName === 'super admin' || (userRole?.is_system === 1 && (userRole?.rank >= 100 || userRole?.is_editable === 0));
   const canManage = hasPermission('member.assign_role') || hasPermission('member.remove') || isOwner || userRole?.name === 'Admin';
-  const canRemove = hasPermission('member.remove') || isOwner || userRole?.name === 'Admin';
+  const canRemove = isOwner;
 
   // Persist active tab in URL (?tab=...) so browser refresh keeps the exact same tab active
   const urlTab = searchParams.get('tab');
@@ -444,7 +445,7 @@ export default function EditCompanyMemberPage({ workspace, workspaces = [], boar
     { id: 'access', label: 'Workspaces & Boards', icon: Briefcase },
     { id: 'security', label: 'Reset Password', icon: KeyRound },
     { id: 'audit', label: 'Audit', icon: Activity },
-    { id: 'delete', label: 'Delete User', icon: Trash2, danger: true }
+    ...(isOwner ? [{ id: 'delete', label: 'Delete User', icon: Trash2, danger: true }] : [])
   ];
 
   if (loading && !member) {
@@ -468,17 +469,8 @@ export default function EditCompanyMemberPage({ workspace, workspaces = [], boar
   return (
     <div className="flex-1 flex flex-col h-screen overflow-y-auto bg-app select-none text-left p-3.5 sm:p-6 md:p-8">
       <div className="max-w-5xl mx-auto w-full space-y-6 pb-16">
-        {/* Back link & Member Summary Header */}
-        <div className="space-y-4">
-          <button
-            type="button"
-            onClick={() => navigate(`/w/${workspace.id}/company-members`)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-secondary hover:text-primary transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Members</span>
-          </button>
-
+        {/* Member Summary Header */}
+        <div>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-surface border border-border rounded-2xl shadow-2xs">
             <div className="flex items-center gap-4 min-w-0">
               <Avatar
@@ -520,32 +512,13 @@ export default function EditCompanyMemberPage({ workspace, workspaces = [], boar
         </div>
 
         {/* Persistent URL-backed Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto border-b border-border pb-2" role="tablist" aria-label="Edit member sections">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => handleTabChange(tab.id)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                  isActive
-                    ? tab.danger
-                      ? 'bg-danger text-white shadow-xs'
-                      : 'bg-primary text-white shadow-xs'
-                    : tab.danger
-                      ? 'text-danger hover:bg-danger-tint'
-                      : 'text-text-secondary hover:text-text-primary hover:bg-surface'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+        <div>
+          <Tabs
+            tabs={tabs}
+            activeTab={activeTab}
+            onChange={handleTabChange}
+            ariaLabel="Edit member sections"
+          />
         </div>
 
         {/* TAB 0: MEMBER INFO */}
@@ -1138,12 +1111,7 @@ export default function EditCompanyMemberPage({ workspace, workspaces = [], boar
               </div>
             </div>
 
-            {isTargetOwner ? (
-              <p className="text-xs text-text-muted flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 shrink-0" />
-                <span>The organization Owner cannot be removed.</span>
-              </p>
-            ) : canRemove ? (
+            {canRemove ? (
               <div className="pt-2">
                 <Button
                   variant="danger"
@@ -1157,7 +1125,7 @@ export default function EditCompanyMemberPage({ workspace, workspaces = [], boar
               </div>
             ) : (
               <p className="text-xs text-text-muted">
-                You do not have permission to remove members.
+                Only the organization Owner can remove members.
               </p>
             )}
           </div>

@@ -171,29 +171,8 @@ export default function MembersPage({ workspace, boards = [] }) {
   return (
     <div className="flex-1 flex flex-col h-screen overflow-y-auto bg-app select-none text-left p-3.5 sm:p-6 md:p-8">
       <div className="max-w-6xl mx-auto w-full space-y-6">
-        {/* Page Header (aligned with CompanyMembersPage) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-6">
-          <div>
-            <div className="flex items-center gap-3 mb-1">
-              <div className="w-10 h-10 rounded-xl bg-primary-tint text-primary flex items-center justify-center font-bold shadow-2xs">
-                <Users className="w-5 h-5" />
-              </div>
-              <h1 className="text-2xl font-black text-text-primary tracking-tight">
-                Workspace Members
-              </h1>
-            </div>
-            <p className="text-sm text-text-muted">
-              Viewing members assigned to <strong className="text-text-primary">{workspace?.name}</strong>.
-            </p>
-          </div>
-
-          <Badge variant="outline" className="text-xs px-3 py-1.5 font-semibold w-fit">
-            Total Members: {members.length}
-          </Badge>
-        </div>
-
-        {/* Search */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        {/* Search & Total Count Toolbar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -204,6 +183,10 @@ export default function MembersPage({ workspace, boards = [] }) {
               className="w-full pl-10 pr-4 py-2 bg-surface hover:bg-surface-hover focus:bg-surface border border-border focus:border-primary rounded-xl text-sm font-medium text-text-primary placeholder:text-text-muted outline-hidden transition-colors"
             />
           </div>
+
+          <Badge variant="outline" className="text-xs px-3 py-1.5 font-semibold w-fit">
+            Total Members: {members.length}
+          </Badge>
         </div>
 
         {/* Members Table (matches CompanyMembersPage: User | Role | Boards | Actions) */}

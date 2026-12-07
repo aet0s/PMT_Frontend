@@ -41,7 +41,7 @@ export default function ListView({
   // Search & Filter State
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [selectedBoardId, setSelectedBoardId] = useState(() => (board?.id ? String(board.id) : 'all'));
+  const [selectedBoardId, setSelectedBoardId] = useState('all');
   const [selectedStage, setSelectedStage] = useState('all');
   const [selectedListId, setSelectedListId] = useState('all');
   const [selectedAssigneeId, setSelectedAssigneeId] = useState('all');
@@ -219,7 +219,7 @@ export default function ListView({
   const handleClearFilters = () => {
     setSearchInput('');
     setDebouncedSearch('');
-    setSelectedBoardId(board?.id ? String(board.id) : 'all');
+    setSelectedBoardId('all');
     setSelectedStage('all');
     setSelectedListId('all');
     setSelectedAssigneeId('all');

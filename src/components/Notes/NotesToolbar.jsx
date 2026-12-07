@@ -22,36 +22,30 @@ export default function NotesToolbar({
   return (
     <header className="bg-surface border-b border-border px-4 sm:px-6 py-3 shrink-0">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {/* Title & Subtitle + Save Indicator */}
-        <div className="flex items-center gap-3 min-w-0">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-lg font-bold text-text-primary leading-tight">Notes</h1>
-              {saveStatus === 'saving' && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-text-muted">
-                  <Loader2 className="w-3 h-3 animate-spin" />
-                  Saving…
-                </span>
-              )}
-              {saveStatus === 'saved' && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-text-muted">
-                  <CheckCircle2 className="w-3 h-3 text-success" />
-                  Saved
-                </span>
-              )}
-              {saveStatus === 'error' && (
-                <button
-                  type="button"
-                  onClick={onRetrySave}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-danger hover:underline cursor-pointer"
-                >
-                  <AlertTriangle className="w-3 h-3" />
-                  Not saved, retrying
-                </button>
-              )}
-            </div>
-            <p className="text-xs text-text-muted">Your private notes. Only you can see them.</p>
-          </div>
+        {/* Save Indicator (single page heading lives in GlobalHeader) */}
+        <div className="flex items-center gap-2.5 min-w-0">
+          {saveStatus === 'saving' && (
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted">
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              Saving…
+            </span>
+          )}
+          {saveStatus === 'saved' && (
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted">
+              <CheckCircle2 className="w-3.5 h-3.5 text-success" />
+              Saved
+            </span>
+          )}
+          {saveStatus === 'error' && (
+            <button
+              type="button"
+              onClick={onRetrySave}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-danger hover:underline cursor-pointer"
+            >
+              <AlertTriangle className="w-3.5 h-3.5" />
+              Not saved, retrying
+            </button>
+          )}
         </div>
 
         {/* Controls Row */}

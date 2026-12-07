@@ -16,6 +16,7 @@ import { useSocket } from '../context/SocketProvider';
 import { usePermissions } from '../context/PermissionContext';
 import { useToast } from '../components/ui/Toast';
 import Button from '../components/ui/Button';
+import { Tabs } from '../components/ui/Tabs';
 
 import ReportsHeader from '../components/Reports/ReportsHeader';
 import ReportsKpiSummary from '../components/Reports/ReportsKpiSummary';
@@ -433,83 +434,21 @@ export default function ReportsPage({ workspace, workspaces = [] }) {
           </div>
         ) : (
           <>
-            {/* View Mode Navigation Tabs: 2x2 grid on mobile, horizontal row on desktop */}
-            <div className="grid grid-cols-2 sm:flex sm:items-center gap-1.5 p-1 bg-surface border border-border rounded-xl shadow-xs">
-              <button
-                type="button"
-                onClick={() => handleTabChange('overview')}
-                className={`flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 px-2 sm:px-3.5 py-2 rounded-lg text-xs font-semibold transition-all min-w-0 ${activeTab === 'overview'
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'text-text-muted hover:text-text-primary hover:bg-surface-elevated'
-                  }`}
-              >
-                <LayoutDashboard className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">Executive Overview</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleTabChange('boards')}
-                className={`flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 px-2 sm:px-3.5 py-2 rounded-lg text-xs font-semibold transition-all min-w-0 ${activeTab === 'boards'
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'text-text-muted hover:text-text-primary hover:bg-surface-elevated'
-                  }`}
-              >
-                <FolderKanban className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">Boards & Projects</span>
-                <span
-                  className={`text-[10px] sm:text-[11px] px-1.5 py-0.5 rounded-md font-bold shrink-0 ${activeTab === 'boards'
-                      ? 'bg-white/15 text-white'
-                      : 'bg-surface-elevated text-text-secondary border border-border'
-                    }`}
-                >
-                  {boardsBreakdown.length}
-                </span>
-              </button>
-
-              {canViewTeam && (
-                <button
-                  type="button"
-                  onClick={() => handleTabChange('team')}
-                  className={`flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 px-2 sm:px-3.5 py-2 rounded-lg text-xs font-semibold transition-all min-w-0 ${activeTab === 'team'
-                      ? 'bg-primary text-white shadow-xs'
-                      : 'text-text-muted hover:text-text-primary hover:bg-surface-elevated'
-                    }`}
-                >
-                  <Users className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">Team Workload</span>
-                  <span
-                    className={`text-[10px] sm:text-[11px] px-1.5 py-0.5 rounded-md font-bold shrink-0 ${activeTab === 'team'
-                        ? 'bg-white/15 text-white'
-                        : 'bg-surface-elevated text-text-secondary border border-border'
-                      }`}
-                  >
-                    {membersWorkload.length}
-                  </span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => handleTabChange('risks')}
-                className={`flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 px-2 sm:px-3.5 py-2 rounded-lg text-xs font-semibold transition-all min-w-0 ${canViewTeam ? '' : 'col-span-2'} ${activeTab === 'risks'
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'text-text-muted hover:text-text-primary hover:bg-surface-elevated'
-                  }`}
-              >
-                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">Risks & Attention</span>
-                <span
-                  className={`text-[10px] sm:text-[11px] px-1.5 py-0.5 rounded-md font-bold shrink-0 ${activeTab === 'risks'
-                      ? 'bg-white/15 text-white'
-                      : overdueTasksList.length > 0
-                        ? 'bg-danger/10 text-danger border border-danger/20'
-                        : 'bg-surface-elevated text-text-secondary border border-border'
-                    }`}
-                >
-                  {overdueTasksList.length}
-                </span>
-              </button>
+            {/* View Mode Navigation Tabs (Global Tabs Design) */}
+            <div>
+              <Tabs
+                tabs={[
+                  { id: 'overview', label: 'Executive Overview', icon: LayoutDashboard },
+                  { id: 'boards', label: 'Boards & Projects', icon: FolderKanban, count: boardsBreakdown.length },
+                  ...(canViewTeam
+                    ? [{ id: 'team', label: 'Team Workload', icon: Users, count: membersWorkload.length }]
+                    : []),
+                  { id: 'risks', label: 'Risks & Attention', icon: AlertTriangle, count: overdueTasksList.length }
+                ]}
+                activeTab={activeTab}
+                onChange={handleTabChange}
+                ariaLabel="Report sections"
+              />
             </div>
 
             {/* TAB 1: EXECUTIVE OVERVIEW */}

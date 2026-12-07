@@ -560,85 +560,17 @@ export default function NotificationsPage({
 
   return (
     <div className="flex-1 h-screen bg-app flex flex-col overflow-hidden select-none">
-      {/* Notifications Action Toolbar */}
-      <div className="h-12 px-6 bg-surface/60 border-b border-border flex items-center justify-between shrink-0 z-10">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-text-secondary hover:text-text-primary bg-surface hover:bg-surface-muted border border-border rounded-lg transition-all cursor-pointer shadow-2xs group"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
-            <span>Back</span>
-          </button>
-
-          {globalUnreadCount > 0 && (
-            <span className="px-2 py-0.5 text-[10px] font-bold bg-primary-tint text-primary-text border border-primary/20 rounded-full">
-              {globalUnreadCount} unread
-            </span>
-          )}
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={fetchInitialNotifications}
-            aria-label="Refresh notifications"
-            title="Refresh"
-            className="p-2 text-text-muted hover:text-text-primary bg-surface hover:bg-surface-muted border border-border rounded-lg transition-colors cursor-pointer"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          </button>
-
-          <button
-            type="button"
-            onClick={handleOpenPreferences}
-            aria-label="Notification settings"
-            title="Notification settings"
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-text-secondary hover:text-text-primary bg-surface hover:bg-surface-muted border border-border rounded-lg transition-colors cursor-pointer"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-primary" />
-            <span className="hidden sm:inline">Preferences</span>
-          </button>
-
-          {globalUnreadCount > 0 && (
-            <button
-              type="button"
-              onClick={handleMarkAllRead}
-              aria-label="Mark all notifications as read"
-              title="Mark all notifications as read"
-              className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-primary-text hover:text-primary bg-primary-tint border border-primary/30 rounded-lg transition-colors cursor-pointer shadow-xs"
-            >
-              <CheckCheck className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Mark all read</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setConfirmClearOpen(true)}
-            aria-label="Clear read notifications"
-            title="Clear read notifications"
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-text-secondary hover:text-danger bg-surface hover:bg-danger-tint border border-border hover:border-danger/30 rounded-lg transition-colors cursor-pointer"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Clear read</span>
-          </button>
-        </div>
-      </div>
-
       {/* Main Content Area */}
       <div
         ref={scrollContainerRef}
         className="flex-1 overflow-y-auto flex flex-col items-center p-4 sm:p-6 lg:p-8"
       >
         <div className="w-full max-w-4xl space-y-6">
-          {/* Filter Bar & Search */}
+          {/* Filter Bar, Search & Actions */}
           <div className="p-4 bg-surface border border-border rounded-xl shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+            <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
               {/* Search Box */}
-              <div className="relative flex-1">
+              <div className="relative flex-1 min-w-0">
                 <label htmlFor="notifications-search-input" className="sr-only">
                   Search notifications
                 </label>
@@ -653,21 +585,74 @@ export default function NotificationsPage({
                 />
               </div>
 
-              {/* Workspace Filter */}
-              {workspaces.length > 1 && (
-                <div className="w-full sm:w-52">
-                  <Select
-                    aria-label="Filter by workspace"
-                    value={selectedWorkspaceId || ''}
-                    onChange={handleWorkspaceChange}
-                    size="sm"
-                    options={[
-                      { value: '', label: 'All Workspaces' },
-                      ...workspaces.map((w) => ({ value: w.id, label: w.name }))
-                    ]}
-                  />
-                </div>
-              )}
+              {/* Workspace Filter + Action Buttons */}
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {workspaces.length > 1 && (
+                  <div className="w-full sm:w-48">
+                    <Select
+                      aria-label="Filter by workspace"
+                      value={selectedWorkspaceId || ''}
+                      onChange={handleWorkspaceChange}
+                      size="sm"
+                      options={[
+                        { value: '', label: 'All Workspaces' },
+                        ...workspaces.map((w) => ({ value: w.id, label: w.name }))
+                      ]}
+                    />
+                  </div>
+                )}
+
+                {globalUnreadCount > 0 && (
+                  <span className="px-2 py-0.5 text-[10px] font-bold bg-primary-tint text-primary-text border border-primary/20 rounded-full">
+                    {globalUnreadCount} unread
+                  </span>
+                )}
+
+                <button
+                  type="button"
+                  onClick={fetchInitialNotifications}
+                  aria-label="Refresh notifications"
+                  title="Refresh"
+                  className="p-2 text-text-muted hover:text-text-primary bg-surface hover:bg-surface-muted border border-border rounded-lg transition-colors cursor-pointer"
+                >
+                  <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleOpenPreferences}
+                  aria-label="Notification settings"
+                  title="Notification settings"
+                  className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-text-secondary hover:text-text-primary bg-surface hover:bg-surface-muted border border-border rounded-lg transition-colors cursor-pointer"
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-primary" />
+                  <span className="hidden sm:inline">Preferences</span>
+                </button>
+
+                {globalUnreadCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleMarkAllRead}
+                    aria-label="Mark all notifications as read"
+                    title="Mark all notifications as read"
+                    className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-primary-text hover:text-primary bg-primary-tint border border-primary/30 rounded-lg transition-colors cursor-pointer shadow-xs"
+                  >
+                    <CheckCheck className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Mark all read</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setConfirmClearOpen(true)}
+                  aria-label="Clear read notifications"
+                  title="Clear read notifications"
+                  className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-text-secondary hover:text-danger bg-surface hover:bg-danger-tint border border-border hover:border-danger/30 rounded-lg transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Clear read</span>
+                </button>
+              </div>
             </div>
 
             {/* Filter Category Chips */}

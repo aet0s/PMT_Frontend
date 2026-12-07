@@ -31,6 +31,7 @@ import { getWorkspaceDailyTracker } from '../api/workspaces';
 import { getCard } from '../api/cards';
 import Avatar from '../components/ui/Avatar';
 import Pagination from '../components/ui/Pagination';
+import { Tabs } from '../components/ui/Tabs';
 import Badge from '../components/ui/Badge';
 import Spinner from '../components/ui/Spinner';
 import Select from '../components/ui/Select';
@@ -454,34 +455,16 @@ export default function DailyTrackerPage({
       <div className="px-3 sm:px-6 lg:px-8 py-3.5 bg-app border-b border-border/60 shrink-0 space-y-3">
         {/* Navigation / Tab Switcher Bar & Date Controls */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 flex-wrap">
-          <div className="inline-flex p-1 bg-surface border border-border/80 rounded-xl shadow-2xs self-start shrink-0">
-            <button
-              type="button"
-              onClick={() => handleTabChange('tasks')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                mainTab === 'tasks'
-                  ? 'bg-primary text-white shadow-xs'
-                  : 'text-text-secondary hover:text-text-primary hover:bg-surface-muted'
-              }`}
-            >
-              <Layers className="w-3.5 h-3.5" />
-              <span>Tasks & Activity</span>
-            </button>
-            {canViewPeople && (
-              <button
-                type="button"
-                onClick={() => handleTabChange('people')}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  mainTab === 'people'
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'text-text-secondary hover:text-text-primary hover:bg-surface-muted'
-                }`}
-              >
-                <Users className="w-3.5 h-3.5" />
-                <span>People</span>
-              </button>
-            )}
-          </div>
+          <Tabs
+            tabs={[
+              { id: 'tasks', label: 'Tasks & Activity', icon: Layers },
+              ...(canViewPeople ? [{ id: 'people', label: 'People', icon: Users }] : [])
+            ]}
+            activeTab={mainTab}
+            onChange={handleTabChange}
+            ariaLabel="Daily Tracker sections"
+            className="self-start"
+          />
 
           <div className="flex items-center gap-2 flex-wrap">
             {/* Prev / Next Date Arrows */}
@@ -564,52 +547,19 @@ export default function DailyTrackerPage({
         {mainTab === 'tasks' && (
           <div className="pt-2 border-t border-border/40 flex flex-wrap items-center justify-between gap-2.5">
             {/* Segmented Mode Switcher */}
-            <div className="inline-flex p-1 bg-surface border border-border/80 rounded-xl shadow-2xs shrink-0 flex-wrap gap-0.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('active');
-                  setPage(1);
-                }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                  mode === 'active'
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'text-text-secondary hover:text-text-primary hover:bg-surface-muted'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Active Today</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('in_progress');
-                  setPage(1);
-                }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                  mode === 'in_progress'
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'text-text-secondary hover:text-text-primary hover:bg-surface-muted'
-                }`}
-              >
-                <Clock className="w-3.5 h-3.5" />
-                <span>Ongoing (In Progress)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('created');
-                  setPage(1);
-                }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  mode === 'created'
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'text-text-secondary hover:text-text-primary hover:bg-surface-muted'
-                }`}
-              >
-                Created Today
-              </button>
-            </div>
+            <Tabs
+              tabs={[
+                { id: 'active', label: 'Active Today', icon: Sparkles },
+                { id: 'in_progress', label: 'Ongoing (In Progress)', icon: Clock },
+                { id: 'created', label: 'Created Today' }
+              ]}
+              activeTab={mode}
+              onChange={(val) => {
+                setMode(val);
+                setPage(1);
+              }}
+              ariaLabel="Task mode"
+            />
 
             {/* Search + Filter Dropdowns */}
             <div className="flex items-center gap-2 flex-wrap flex-1 justify-end min-w-[280px]">

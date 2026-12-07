@@ -30,6 +30,7 @@ const LoginPage = safeLazy(() => import('./pages/LoginPage'), 'LoginPage');
 const RegisterPage = safeLazy(() => import('./pages/RegisterPage'), 'RegisterPage');
 const ForgotPasswordPage = safeLazy(() => import('./pages/ForgotPasswordPage'), 'ForgotPasswordPage');
 const ResetPasswordPage = safeLazy(() => import('./pages/ResetPasswordPage'), 'ResetPasswordPage');
+const ChangePasswordPage = safeLazy(() => import('./pages/ChangePasswordPage'), 'ChangePasswordPage');
 const InviteAcceptPage = safeLazy(() => import('./pages/InviteAcceptPage'), 'InviteAcceptPage');
 const BoardPage = safeLazy(() => import('./pages/BoardPage'), 'BoardPage');
 const AccountPage = safeLazy(() => import('./pages/AccountPage'), 'AccountPage');
@@ -89,6 +90,10 @@ function ProtectedRoute({ children }) {
     return <Navigate to={`/login?next=${nextPath}`} replace />;
   }
 
+  if (user.must_change_password && location.pathname !== '/change-password') {
+    return <Navigate to="/change-password" replace />;
+  }
+
   return children;
 }
 
@@ -101,6 +106,9 @@ function PublicAuthRoute({ children }) {
   }
 
   if (user) {
+    if (user.must_change_password) {
+      return <Navigate to="/change-password" replace />;
+    }
     return <RootRedirect />;
   }
 
@@ -323,6 +331,10 @@ const router = createBrowserRouter([
             <ResetPasswordPage />
           </PublicAuthRoute>
         )
+      },
+      {
+        path: '/change-password',
+        element: <ChangePasswordPage />
       },
       {
         path: '/invite',

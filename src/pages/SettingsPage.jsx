@@ -11,6 +11,7 @@ import {
 import { usePermissions } from '../context/PermissionContext';
 import { useToast } from '../components/ui/Toast';
 import Spinner from '../components/ui/Spinner';
+import { Tabs } from '../components/ui/Tabs';
 import { useUnsavedChanges } from '../lib/useUnsavedChanges';
 import { getTenantItem, setTenantItem } from '../lib/storage';
 
@@ -166,30 +167,14 @@ export default function SettingsPage({
   return (
     <div className="flex-1 flex flex-col h-screen overflow-hidden bg-app select-none">
       {/* Top Horizontal Tabs Navigation Bar */}
-      <nav aria-label="Settings Tabs" className="border-b border-border bg-surface shrink-0">
-        <div className="px-3 sm:px-6 md:px-8">
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5">
-            {allowedTabs.map((t) => {
-              const isActive = t.id === currentTab.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => handleTabChange(t.id)}
-                  className={`group flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                    isActive
-                      ? 'bg-primary-tint text-primary font-bold shadow-2xs'
-                      : 'text-text-secondary hover:text-text-primary hover:bg-surface-muted'
-                  }`}
-                >
-                  <span className={isActive ? 'text-primary' : 'text-text-muted group-hover:text-text-secondary transition-colors'}>
-                    {t.icon}
-                  </span>
-                  <span>{t.label}</span>
-                </button>
-              );
-            })}
-          </div>
+      <nav aria-label="Settings Tabs" className="bg-app shrink-0">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 md:px-8 pt-4 sm:pt-5">
+          <Tabs
+            tabs={allowedTabs}
+            activeTab={currentTab.id}
+            onChange={handleTabChange}
+            ariaLabel="Workspace Settings Sections"
+          />
         </div>
       </nav>
 

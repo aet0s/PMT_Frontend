@@ -36,6 +36,7 @@ import { usePermissions } from '../../context/PermissionContext';
 import { useAuth } from '../../hooks/useAuth';
 import Select from '../ui/Select';
 import Button from '../ui/Button';
+import { Tabs } from '../ui/Tabs';
 import Avatar from '../ui/Avatar';
 import { Modal } from '../ui/Modal';
 import ConfirmDialog from '../ui/ConfirmDialog';
@@ -622,56 +623,17 @@ export default function ArchivePage({
       {/* Main Container */}
       <div className="flex-1 flex flex-col overflow-y-auto no-scrollbar p-3 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto w-full">
         {/* Mode Navigation Tabs */}
-        <div className="flex items-center justify-between gap-2 border-b border-border/80 pb-3 flex-wrap">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setActiveTab('cards')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${activeTab === 'cards'
-                ? 'bg-primary-tint text-primary font-bold shadow-2xs border border-primary/20'
-                : 'bg-surface text-text-secondary hover:text-text-primary border border-border/80 hover:bg-surface-muted'
-                }`}
-            >
-              <CreditCard className="w-4 h-4" />
-              <span>Archived Cards</span>
-              <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${activeTab === 'cards' ? 'bg-primary text-white shadow-2xs' : 'bg-surface-muted text-text-muted border border-border/60'
-                }`}>
-                {pagination.totalCards}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('boards')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${activeTab === 'boards'
-                ? 'bg-primary-tint text-primary font-bold shadow-2xs border border-primary/20'
-                : 'bg-surface text-text-secondary hover:text-text-primary border border-border/80 hover:bg-surface-muted'
-                }`}
-            >
-              <FolderKanban className="w-4 h-4" />
-              <span>Archived Projects</span>
-              <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${activeTab === 'boards' ? 'bg-primary text-white shadow-2xs' : 'bg-surface-muted text-text-muted border border-border/60'
-                }`}>
-                {archivedBoards.length}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('workspaces')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${activeTab === 'workspaces'
-                ? 'bg-primary-tint text-primary font-bold shadow-2xs border border-primary/20'
-                : 'bg-surface text-text-secondary hover:text-text-primary border border-border/80 hover:bg-surface-muted'
-                }`}
-            >
-              <Briefcase className="w-4 h-4" />
-              <span>Archived Workspaces</span>
-              <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${activeTab === 'workspaces' ? 'bg-primary text-white shadow-2xs' : 'bg-surface-muted text-text-muted border border-border/60'
-                }`}>
-                {archivedWorkspaces.length}
-              </span>
-            </button>
-          </div>
+        <div>
+          <Tabs
+            tabs={[
+              { id: 'cards', label: 'Archived Cards', icon: <CreditCard className="w-3.5 h-3.5" />, count: pagination.totalCards },
+              { id: 'boards', label: 'Archived Projects', icon: <FolderKanban className="w-3.5 h-3.5" />, count: archivedBoards.length },
+              { id: 'workspaces', label: 'Archived Workspaces', icon: <Briefcase className="w-3.5 h-3.5" />, count: archivedWorkspaces.length }
+            ]}
+            activeTab={activeTab}
+            onChange={setActiveTab}
+            ariaLabel="Archive sections"
+          />
         </div>
 
         {/* TAB 1: ARCHIVED CARDS (Progressive Selection + Server Pagination + Rich Filters) */}

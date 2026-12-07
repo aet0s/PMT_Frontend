@@ -10,6 +10,7 @@ function cspPlugin(isProd) {
     transformIndexHtml(html) {
       let connectSrc = "'self' blob:";
       let imgSrc = "'self' data: blob:";
+      let mediaSrc = "'self' data: blob:";
       let scriptSrc = '';
 
       const prodApiOrigin = 'https://pmtmgmt.solarman.in';
@@ -22,11 +23,13 @@ function cspPlugin(isProd) {
         // PRODUCTION CSP: Strictly production domains only (no loopback, localhost, or dev endpoints)
         connectSrc += ` ${prodApiOrigin} ${prodWsOrigin}`;
         imgSrc += ` ${prodApiOrigin}`;
+        mediaSrc += ` ${prodApiOrigin}`;
         scriptSrc = "'self' https://www.gstatic.com";
       } else {
         // DEVELOPMENT CSP: Allows local dev backend and Vite HMR
         connectSrc += ` ${devBackendOrigin} ${devWsOrigin} http://localhost:5000 ws://localhost:5000 ws://localhost:5173 ws://127.0.0.1:5173`;
         imgSrc += ` ${devBackendOrigin} http://localhost:5000`;
+        mediaSrc += ` ${devBackendOrigin} http://localhost:5000`;
         scriptSrc = "'self' 'unsafe-inline' https://www.gstatic.com";
       }
 
@@ -36,7 +39,6 @@ function cspPlugin(isProd) {
       const styleSrc = "'self' 'unsafe-inline' https://fonts.googleapis.com";
       const fontSrc = "'self' https://fonts.gstatic.com data:";
       const workerSrc = "'self' blob:";
-      const mediaSrc = "'self'";
       const frameSrc = "'self' blob: data: https://view.officeapps.live.com https://docs.google.com";
       const objectSrc = "'none'";
       const baseUri = "'self'";

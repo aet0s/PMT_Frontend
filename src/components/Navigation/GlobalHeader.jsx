@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import {
   Menu,
+  ArrowLeft,
   Pencil,
   Check,
   ChevronDown,
@@ -22,7 +23,8 @@ import {
   CalendarCheck,
   ShieldCheck,
   CheckSquare,
-  StickyNote
+  StickyNote,
+  Activity
 } from 'lucide-react';
 import NotificationBell from '../Notifications/NotificationBell';
 import UserDropdown from '../ui/UserDropdown';
@@ -151,50 +153,75 @@ export default function GlobalHeader({
 
   // Determine active view context
   const pathParts = subPath ? subPath.split('/') : [];
-  const isProjectRoute = pathParts[0] === 'p' && pathParts[1];
-  const isWorkspaceToolRoute = ['audit', 'home', 'members', 'company-members', 'reports', 'settings', 'archive', 'notifications', 'daily-tracker', 'my-tasks', 'notes'].includes(subPath);
-  const isOnBoard = Boolean(board && (isProjectRoute || !isWorkspaceToolRoute));
-  const cleanSub = subPath ? subPath.split('/')[0] : 'home';
+  const cleanSub = pathParts[0] || 'home';
+  const projectSubView = cleanSub === 'p' ? pathParts[2] || 'board' : null;
+  const isProjectRoute = cleanSub === 'p' && Boolean(pathParts[1]) && projectSubView === 'board';
+  const isWorkspaceToolRoute = [
+    'audit',
+    'home',
+    'members',
+    'company-members',
+    'reports',
+    'settings',
+    'archive',
+    'notifications',
+    'daily-tracker',
+    'my-tasks',
+    'notes',
+    'issues',
+    'list',
+    'calendar',
+    'account',
+    'profile',
+    'activity'
+  ].includes(cleanSub);
+  const isOnBoard = Boolean(board && (isProjectRoute || (!isWorkspaceToolRoute && cleanSub !== 'p')));
 
-  // Page title and icon mapping for non-board pages
+  // Page title and icon mapping for non-board pages (matches sidebar menu names, no extra badges)
+  const effectiveSub = cleanSub === 'p' && projectSubView ? projectSubView : cleanSub;
   const pageMeta = useMemo(() => {
     if (isOnBoard) return null;
-    switch (cleanSub) {
+    if (effectiveSub === 'company-members' && pathParts[1]) {
+      return { title: 'Edit Member', icon: Users };
+    }
+    switch (effectiveSub) {
       case 'home':
-        return { title: workspace?.name || 'Workspace', badge: 'Overview', icon: FolderKanban };
+        return { title: 'Dashboard', icon: LayoutGrid };
       case 'my-tasks':
-        return { title: 'My Tasks', badge: null, icon: CheckSquare };
+        return { title: 'My Tasks', icon: CheckSquare };
       case 'notes':
-        return { title: 'Notes', badge: 'Private', icon: StickyNote };
+        return { title: 'Notes', icon: StickyNote };
       case 'members':
-        return { title: 'Workspace Members', badge: 'Access', icon: Users };
+        return { title: 'Workspace Members', icon: Users };
       case 'company-members':
-        return { title: 'Company Members', badge: 'Directory', icon: Users };
+        return { title: 'Company Members', icon: Users };
       case 'reports':
-        return { title: 'Report', badge: null, icon: BarChart3 };
+        return { title: 'Report', icon: BarChart3 };
       case 'settings':
-        return { title: 'Workspace Settings', badge: 'Admin', icon: Settings };
+        return { title: 'Workspace Settings', icon: Settings };
       case 'account':
-        return { title: 'Account Settings', badge: 'Preferences', icon: Settings };
+        return { title: 'Account Settings', icon: Settings };
       case 'profile':
-        return { title: 'User Profile', badge: 'Account', icon: Users };
+        return { title: 'User Profile', icon: Users };
       case 'archive':
-        return { title: 'Archived Items', badge: 'History', icon: Archive };
+        return { title: 'Archived', icon: Archive };
       case 'notifications':
-        return { title: 'Notifications', badge: 'Inbox', icon: Inbox };
+        return { title: 'Notifications', icon: Inbox };
       case 'daily-tracker':
-        return { title: 'Daily Tracker', badge: 'Daily Tasks', icon: CalendarCheck };
+        return { title: 'Daily Tracker', icon: CalendarCheck };
       case 'audit':
-        return { title: 'Enterprise Audit Log', badge: 'Compliance', icon: ShieldCheck };
+        return { title: 'Audit Log', icon: ShieldCheck };
       case 'calendar':
-        return { title: 'Calendar & Schedule', badge: 'Timeline', icon: Sparkles };
+        return { title: 'Calendar', icon: Sparkles };
+      case 'activity':
+        return { title: 'Activity Feed', icon: Activity };
       case 'list':
       case 'issues':
-        return { title: 'Issues & Tasks', badge: 'Backlog', icon: LayoutGrid };
+        return { title: 'Issues', icon: CheckSquare };
       default:
-        return { title: workspace?.name || 'Workspace', badge: 'Workspace', icon: FolderKanban };
+        return { title: workspace?.name || 'Dashboard', icon: FolderKanban };
     }
-  }, [isOnBoard, subPath, workspace?.name]);
+  }, [isOnBoard, effectiveSub, pathParts, workspace?.name]);
 
   const PageIcon = pageMeta?.icon || LayoutGrid;
 
@@ -215,6 +242,25 @@ export default function GlobalHeader({
           aria-label="Open Menu"
         >
           <Menu className="w-5 h-5" />
+        </button>
+
+        {/* Global Icon-Only Back Button */}
+        <button
+          type="button"
+          onClick={() => {
+            if (window.history.length > 1) {
+              navigate(-1);
+            } else if (workspace?.id) {
+              navigate(`/w/${workspace.id}/home`);
+            } else {
+              navigate('/');
+            }
+          }}
+          className="w-8 h-8 rounded-xl bg-surface hover:bg-surface-muted border border-border/80 text-text-secondary hover:text-text-primary flex items-center justify-center shrink-0 shadow-2xs transition-all cursor-pointer group"
+          title="Go back"
+          aria-label="Go back"
+        >
+          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
         </button>
 
         {isOnBoard ? (
@@ -250,12 +296,9 @@ export default function GlobalHeader({
                 onClick={canEditBoard ? () => setIsEditingTitle(true) : undefined}
                 title={canEditBoard ? 'Click to rename project' : undefined}
               >
-                <h2 className="text-base sm:text-lg lg:text-xl font-black text-text-primary tracking-tight truncate group-hover:text-primary transition-colors flex items-center gap-2">
+                <h1 className="text-base sm:text-lg lg:text-xl font-black text-text-primary tracking-tight truncate group-hover:text-primary transition-colors flex items-center gap-2">
                   <span className="truncate">{board.name}</span>
-                  <span className="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-tint text-primary shrink-0">
-                    Active Sprint
-                  </span>
-                </h2>
+                </h1>
                 {canEditBoard && (
                   <Pencil className="w-3.5 h-3.5 text-text-muted group-hover:text-primary transition-colors opacity-0 group-hover:opacity-100 shrink-0" />
                 )}
@@ -314,63 +357,14 @@ export default function GlobalHeader({
             </div>
           )
         ) : (
-          // --- PAGE TITLE MODE (Non-board pages) ---
-          <div className="flex items-center gap-2 min-w-0">
+          // --- PAGE TITLE MODE (Non-board pages): single clean heading with icon ---
+          <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-xl bg-primary-tint text-primary flex items-center justify-center shrink-0">
               <PageIcon className="w-4 h-4" />
             </div>
-            <div className="flex items-center gap-2 min-w-0">
-              <h2 className="text-base sm:text-lg font-black text-text-primary tracking-tight truncate">
-                {pageMeta?.title}
-              </h2>
-              {pageMeta?.badge && (
-                <span className="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-surface-muted text-text-secondary border border-border/60 shrink-0">
-                  {pageMeta.badge}
-                </span>
-              )}
-            </div>
-
-            {/* Quick Switch to Projects Dropdown from ANY page (except My Tasks & Reports) */}
-            {boards && boards.length > 0 && cleanSub !== 'my-tasks' && cleanSub !== 'reports' && (
-              <div className="relative shrink-0 ml-1" ref={boardSwitcherRef}>
-                <button
-                  type="button"
-                  onClick={() => setIsBoardSwitcherOpen((prev) => !prev)}
-                  className={`px-2.5 py-1 rounded-lg border text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-                    isBoardSwitcherOpen
-                      ? 'bg-primary-tint text-primary border-primary/40'
-                      : 'bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-muted border-border shadow-2xs'
-                  }`}
-                  title="Jump to Project"
-                  aria-label="Jump to Project"
-                >
-                  <span className="hidden md:inline">Projects</span>
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isBoardSwitcherOpen ? 'rotate-180' : ''}`} />
-                </button>
-
-                {isBoardSwitcherOpen && (
-                  <div className="absolute left-0 top-full mt-2 w-64 max-h-80 overflow-y-auto bg-surface border border-border/80 rounded-2xl shadow-xl z-50 p-1.5 space-y-1 animate-sassy-dropdown-left">
-                    <div className="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-text-muted border-b border-border/60 mb-1 flex items-center justify-between">
-                      <span>Select Project</span>
-                      <span>{boards.length}</span>
-                    </div>
-                    {boards.map((b) => (
-                      <button
-                        key={b.id}
-                        type="button"
-                        onClick={() => {
-                          setIsBoardSwitcherOpen(false);
-                          navigate(`/w/${workspace?.id}/p/${b.id}/board`);
-                        }}
-                        className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-left transition-all cursor-pointer text-text-primary hover:bg-surface-muted"
-                      >
-                        <span className="truncate flex-1">{b.name}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
+            <h1 className="text-base sm:text-lg font-black text-text-primary tracking-tight truncate">
+              {pageMeta?.title}
+            </h1>
           </div>
         )}
       </div>

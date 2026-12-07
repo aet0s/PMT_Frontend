@@ -348,46 +348,28 @@ export default function ActivityPage({ workspace }) {
   return (
     <div className="flex-1 flex flex-col h-screen overflow-y-auto bg-app select-none text-left p-4 sm:p-6 md:p-8">
       <div className="max-w-5xl mx-auto w-full space-y-6 pb-12">
-        {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface p-5 sm:p-6 rounded-2xl border border-border shadow-xs">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-xl bg-primary-tint text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-2xs">
-                <Activity className="w-5 h-5 text-primary" />
-              </div>
-              <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-text-primary tracking-tight">
-                  Activity Feed
-                </h1>
-                <p className="text-xs text-text-secondary">
-                  Real-time activity across <strong>{workspace?.name || 'Workspace'}</strong>
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 self-start sm:self-auto">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => loadActivities(page, true)}
-              isLoading={isRefreshing}
-              leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />}
-              title="Refresh activity feed"
-            >
-              Refresh
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleExportCsv}
-              disabled={activities.length === 0}
-              leftIcon={<Download className="w-3.5 h-3.5" />}
-              title="Export current page to CSV"
-            >
-              Export CSV
-            </Button>
-          </div>
+        {/* Actions Toolbar */}
+        <div className="flex items-center justify-end gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => loadActivities(page, true)}
+            isLoading={isRefreshing}
+            leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />}
+            title="Refresh activity feed"
+          >
+            Refresh
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportCsv}
+            disabled={activities.length === 0}
+            leftIcon={<Download className="w-3.5 h-3.5" />}
+            title="Export current page to CSV"
+          >
+            Export CSV
+          </Button>
         </div>
 
         {/* Filter Bar */}

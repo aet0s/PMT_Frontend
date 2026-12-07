@@ -388,21 +388,9 @@ export default function CompanyMembersPage({ workspace, workspaces = [], boards 
   return (
     <div className="flex-1 flex flex-col h-screen overflow-y-auto bg-app select-none text-left p-3.5 sm:p-6 md:p-8">
       <div className="max-w-6xl mx-auto w-full space-y-6">
-        {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-6">
-          <div>
-            <div className="flex items-center gap-3 mb-1">
-              <div className="w-10 h-10 rounded-xl bg-primary-tint text-primary flex items-center justify-center font-bold shadow-2xs">
-                <Users className="w-5 h-5" />
-              </div>
-              <h1 className="text-2xl font-black text-text-primary tracking-tight">
-                Members
-              </h1>
-            </div>
-            <p className="text-sm text-text-muted">
-              Manage all organization users, workspace & board access, roles, and invitations.
-            </p>
-          </div>
+        {/* Tab Selection & Invite Action */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <Tabs tabs={tabsConfig} activeTab={activeTab} onChange={setActiveTab} />
 
           {canInvite && (
             <Button
@@ -410,15 +398,12 @@ export default function CompanyMembersPage({ workspace, workspaces = [], boards 
               size="md"
               onClick={() => setIsInviteModalOpen(true)}
               leftIcon={<UserPlus className="w-4 h-4" />}
-              className="cursor-pointer shadow-xs"
+              className="cursor-pointer shadow-xs shrink-0 self-start sm:self-auto"
             >
               Invite Member
             </Button>
           )}
         </div>
-
-        {/* Tab Selection */}
-        <Tabs tabs={tabsConfig} activeTab={activeTab} onChange={setActiveTab} />
 
         {/* ======================================================== */}
         {/* TAB 1: ALL MEMBERS DIRECTORY                             */}
@@ -575,16 +560,18 @@ export default function CompanyMembersPage({ workspace, workspaces = [], boards 
                                   Edit
                                 </Button>
 
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => handleRemoveMember(member)}
-                                  leftIcon={<Trash2 className="w-3.5 h-3.5" />}
-                                  className="text-xs font-semibold text-danger hover:text-danger hover:bg-danger-tint cursor-pointer"
-                                  title={`Remove ${member.name} from company`}
-                                >
-                                  Remove
-                                </Button>
+                                {isOwner && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleRemoveMember(member)}
+                                    leftIcon={<Trash2 className="w-3.5 h-3.5" />}
+                                    className="text-xs font-semibold text-danger hover:text-danger hover:bg-danger-tint cursor-pointer"
+                                    title={`Remove ${member.name} from company`}
+                                  >
+                                    Remove
+                                  </Button>
+                                )}
                               </div>
                             </td>
                           )}
