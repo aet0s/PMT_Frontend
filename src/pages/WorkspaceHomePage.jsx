@@ -1,5 +1,5 @@
 // client/src/pages/WorkspaceHomePage.jsx
-import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -42,8 +42,6 @@ export default function WorkspaceHomePage({
 
   // 'management' (default for Owner/Admin/PM) or 'personal' (default for Team Member/QA)
   const [viewTab, setViewTab] = useState(null);
-  // 'all_workspaces' | 'current_workspace'
-  const [boardScope, setBoardScope] = useState('all_workspaces');
   const [greeting, setGreeting] = useState(() => getTimeBasedGreeting());
 
   useEffect(() => {
@@ -83,22 +81,6 @@ export default function WorkspaceHomePage({
   const management = dashboard?.management || null;
   const canViewManagement = Boolean(roleContext.can_view_management && management);
   const activeMode = canViewManagement && viewTab === 'management' ? 'management' : 'personal';
-
-  const scopedPersonalBoards = useMemo(() => {
-    const list = personal.top_boards || [];
-    if (boardScope === 'current_workspace') {
-      return list.filter((b) => Number(b.workspace_id) === currentWsId);
-    }
-    return list;
-  }, [personal.top_boards, boardScope, currentWsId]);
-
-  const scopedManagementBoards = useMemo(() => {
-    const list = management?.top_boards || [];
-    if (boardScope === 'current_workspace') {
-      return list.filter((b) => Number(b.workspace_id) === currentWsId);
-    }
-    return list;
-  }, [management?.top_boards, boardScope, currentWsId]);
 
   const handleOpenCard = (card) => {
     const ws = card.workspace_id || currentWsId;
@@ -190,9 +172,7 @@ export default function WorkspaceHomePage({
             <>
               {/* MANAGEMENT: Top Boards Bento */}
               <TopBoardsBento
-                boards={scopedManagementBoards}
-                scope={boardScope}
-                onToggleScope={() => setBoardScope((s) => (s === 'all_workspaces' ? 'current_workspace' : 'all_workspaces'))}
+                boards={management?.top_boards || []}
                 canCreateBoard={Boolean(roleContext.can_create_board)}
                 onCreateBoard={onCreateBoard}
                 isManagement={true}
@@ -207,7 +187,7 @@ export default function WorkspaceHomePage({
                 />
 
                 {/* Daily Tracker Pulse + Attention Queue */}
-                <div className="bg-surface border border-border/80 rounded-2xl p-5 shadow-2xs flex flex-col justify-between space-y-4">
+                <div className="bg-surface border border-border/80 rounded-2xl p-5 shadow-2xs flex flex-col space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <h3 className="text-sm font-bold text-text-primary tracking-tight">Workspace Pulse</h3>
@@ -307,9 +287,7 @@ export default function WorkspaceHomePage({
             <>
               {/* PERSONAL / TEAM MEMBER / QA: Top Boards Bento */}
               <TopBoardsBento
-                boards={scopedPersonalBoards}
-                scope={boardScope}
-                onToggleScope={() => setBoardScope((s) => (s === 'all_workspaces' ? 'current_workspace' : 'all_workspaces'))}
+                boards={personal.top_boards || []}
                 canCreateBoard={Boolean(roleContext.can_create_board)}
                 onCreateBoard={onCreateBoard}
                 isManagement={false}
@@ -324,7 +302,7 @@ export default function WorkspaceHomePage({
                 />
 
                 {/* Priority / Upcoming Tasks */}
-                <div className="bg-surface border border-border/80 rounded-2xl p-5 shadow-2xs flex flex-col justify-between space-y-3">
+                <div className="bg-surface border border-border/80 rounded-2xl p-5 shadow-2xs flex flex-col space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
                       <h3 className="text-sm font-bold text-text-primary tracking-tight">My Tasks</h3>
@@ -403,7 +381,6 @@ export default function WorkspaceHomePage({
             roleContext={roleContext}
             personal={personal}
             workspaceId={currentWsId}
-            onOpenCard={handleOpenCard}
           />
         </div>
       </div>

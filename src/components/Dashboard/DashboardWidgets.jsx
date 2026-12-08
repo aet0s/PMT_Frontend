@@ -1,32 +1,14 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
 import {
-  ChevronLeft,
   ChevronRight,
   Plus,
   CheckCircle2,
-  Clock,
-  AlertCircle,
-  Calendar as CalendarIcon,
   FolderKanban,
   ArrowUpRight,
-  Layers,
-  ShieldCheck,
   Sparkles
 } from 'lucide-react';
-import {
-  format,
-  startOfMonth,
-  endOfMonth,
-  startOfWeek,
-  endOfWeek,
-  eachDayOfInterval,
-  isSameMonth,
-  isSameDay,
-  addMonths,
-  subMonths
-} from 'date-fns';
+import { format } from 'date-fns';
 import Avatar from '../ui/Avatar';
 
 /**
@@ -124,134 +106,10 @@ export function WeeklyBarChart({ title = 'This Week', subtitle = 'Mon–Sun acti
 }
 
 /**
- * Interactive Mini Calendar Card (Sample 2)
- */
-export function MiniCalendarCard({ dueDates = [], onOpenCard }) {
-  const [currentMonth, setCurrentMonth] = useState(() => new Date());
-  const [selectedDay, setSelectedDay] = useState(() => new Date());
-
-  const dueMap = useMemo(() => {
-    const map = new Map();
-    for (const d of dueDates) {
-      map.set(d.date, d);
-    }
-    return map;
-  }, [dueDates]);
-
-  const calendarDays = useMemo(() => {
-    const monthStart = startOfMonth(currentMonth);
-    const monthEnd = endOfMonth(monthStart);
-    const gridStart = startOfWeek(monthStart, { weekStartsOn: 0 });
-    const gridEnd = endOfWeek(monthEnd, { weekStartsOn: 0 });
-    return eachDayOfInterval({ start: gridStart, end: gridEnd });
-  }, [currentMonth]);
-
-  const selectedKey = format(selectedDay, 'yyyy-MM-dd');
-  const selectedDue = dueMap.get(selectedKey);
-  const today = new Date();
-
-  return (
-    <div className="bg-surface border border-border/80 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5">
-      <div className="flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => setCurrentMonth((m) => subMonths(m, 1))}
-          className="p-1.5 rounded-lg hover:bg-surface-muted text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
-          aria-label="Previous month"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
-        <span className="text-xs font-bold text-text-primary tracking-tight">
-          {format(currentMonth, 'MMMM yyyy')}
-        </span>
-        <button
-          type="button"
-          onClick={() => setCurrentMonth((m) => addMonths(m, 1))}
-          className="p-1.5 rounded-lg hover:bg-surface-muted text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
-          aria-label="Next month"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </button>
-      </div>
-
-      <div className="grid grid-cols-7 gap-1 text-center">
-        {['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map((wd) => (
-          <span key={wd} className="text-[9px] font-bold text-text-muted tracking-wider py-1">
-            {wd}
-          </span>
-        ))}
-        {calendarDays.map((day) => {
-          const key = format(day, 'yyyy-MM-dd');
-          const inMonth = isSameMonth(day, currentMonth);
-          const isToday = isSameDay(day, today);
-          const isSelected = isSameDay(day, selectedDay);
-          const dueInfo = dueMap.get(key);
-
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setSelectedDay(day)}
-              className={`relative h-8 rounded-lg text-[11px] font-semibold flex flex-col items-center justify-center transition-colors cursor-pointer ${
-                isToday
-                  ? 'bg-primary text-white font-bold shadow-xs'
-                  : isSelected
-                    ? 'bg-primary-tint text-primary font-bold'
-                    : inMonth
-                      ? 'text-text-primary hover:bg-surface-muted'
-                      : 'text-text-muted/40 hover:bg-surface-muted/40'
-              }`}
-            >
-              <span>{format(day, 'd')}</span>
-              {dueInfo && (
-                <span
-                  className={`w-1 h-1 rounded-full mt-0.5 ${
-                    isToday
-                      ? 'bg-white'
-                      : dueInfo.overdue_count > 0
-                        ? 'bg-rose-500'
-                        : 'bg-primary'
-                  }`}
-                />
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      {selectedDue && selectedDue.tasks?.length > 0 && (
-        <div className="pt-2.5 border-t border-border/60 space-y-1.5">
-          <p className="text-[11px] font-bold text-text-muted uppercase tracking-wider">
-            Due {format(selectedDay, 'MMM d')} ({selectedDue.tasks.length})
-          </p>
-          <div className="space-y-1 max-h-28 overflow-y-auto pr-1">
-            {selectedDue.tasks.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => onOpenCard?.(t)}
-                className="w-full text-left px-2.5 py-1.5 rounded-lg bg-surface-muted/60 hover:bg-surface-muted text-xs font-medium text-text-primary flex items-center justify-between gap-2 cursor-pointer transition-colors"
-              >
-                <span className="truncate">{t.title}</span>
-                <span className={`text-[10px] font-semibold shrink-0 ${t.is_overdue ? 'text-rose-500' : 'text-text-muted'}`}>
-                  {t.board_name}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/**
  * Combined Top Boards Bento Grid (Sample 1 layout + Sample 2 circular % rings)
  */
 export function TopBoardsBento({
   boards = [],
-  scope = 'all_workspaces',
-  onToggleScope,
   canCreateBoard = false,
   onCreateBoard,
   isManagement = false
@@ -260,38 +118,18 @@ export function TopBoardsBento({
 
   return (
     <section className="space-y-3.5">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <h2 className="text-base font-extrabold text-text-primary tracking-tight">
-            {isManagement ? 'Active Boards' : 'Your Top Boards'}
-          </h2>
-          <p className="text-xs text-text-muted">
-            {isManagement
-              ? 'Boards sorted by task volume and delivery progress'
-              : 'Ranked by most tasks assigned to you'}
-          </p>
-        </div>
-
-        {/* Toggle button (All Workspaces <-> Current Workspace), no "View all" link */}
-        <button
-          type="button"
-          onClick={onToggleScope}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface border border-border/80 text-text-secondary hover:text-text-primary hover:bg-surface-muted shadow-2xs transition-colors cursor-pointer"
-        >
-          <Layers className="w-3.5 h-3.5 text-primary" />
-          <span>{scope === 'all_workspaces' ? 'All Workspaces' : 'Current Workspace'}</span>
-        </button>
+      <div>
+        <h2 className="text-base font-extrabold text-text-primary tracking-tight">
+          {isManagement ? 'Active Boards' : 'Your Top Boards'}
+        </h2>
+        <p className="text-xs text-text-muted">
+          {isManagement
+            ? 'Boards sorted by task volume and delivery progress'
+            : 'Ranked by most tasks assigned to you across all workspaces'}
+        </p>
       </div>
 
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={scope}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {displayBoards.length === 0 && !canCreateBoard ? (
+      {displayBoards.length === 0 && !canCreateBoard ? (
             <div className="bg-surface border border-dashed border-border rounded-2xl p-8 text-center">
               <FolderKanban className="w-8 h-8 text-text-muted mx-auto mb-2 opacity-50" />
               <p className="text-xs font-semibold text-text-secondary">No assigned boards yet</p>
@@ -414,8 +252,6 @@ export function TopBoardsBento({
               )}
             </div>
           )}
-        </motion.div>
-      </AnimatePresence>
     </section>
   );
 }
@@ -462,12 +298,12 @@ export function PersonalProgressRail({
   user,
   roleContext,
   personal,
-  workspaceId,
-  onOpenCard
+  workspaceId
 }) {
   const stats = personal?.stats || {};
   const completed = Number(stats.completed || 0);
   const total = Number(stats.total_assigned || 0);
+  const remaining = Math.max(0, total - completed);
   const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
   const completedRecent = personal?.completed_recent || [];
 
@@ -526,7 +362,9 @@ export function PersonalProgressRail({
                 <span className="text-2xl font-black tabular-nums">{completed}</span>
                 <span className="text-sm font-semibold text-white/75">/ {total}</span>
               </div>
-              <p className="text-xs font-medium text-white/85 mt-0.5">My Tasks Done</p>
+              <p className="text-xs font-medium text-white/85 mt-0.5">
+                My Tasks Done · {remaining === 0 ? 'All caught up' : `${remaining} ${remaining === 1 ? 'task' : 'tasks'} remaining`}
+              </p>
             </div>
             <div className="w-10 h-14 rounded-xl bg-white text-primary flex items-center justify-center shadow-xs group-hover:translate-x-0.5 transition-transform">
               <ChevronRight className="w-5 h-5" />
@@ -534,35 +372,38 @@ export function PersonalProgressRail({
           </div>
           <div className="mt-4 h-1.5 w-full rounded-full bg-white/25 overflow-hidden">
             <div
-              className="h-full rounded-full bg-amber-300 transition-all duration-500"
+              className="h-full rounded-full bg-white transition-all duration-500"
               style={{ width: `${pct}%` }}
             />
           </div>
         </Link>
 
-        {/* 2 compact sub-cards (Sample 1) */}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="bg-surface border border-border/80 rounded-2xl p-3.5 shadow-2xs">
+        {/* 3 list-stage sub-cards: To Do, In Progress, In Review */}
+        <div className="grid grid-cols-3 gap-2.5">
+          <div className="bg-surface border border-border/80 rounded-2xl p-3 shadow-2xs">
             <span className="text-base font-extrabold text-text-primary tabular-nums block">
-              {stats.due_this_week || 0} Tasks
+              {stats.todo_count ?? 0}
             </span>
-            <span className="text-[11px] text-text-muted">Due this week</span>
+            <span className="text-[11px] text-text-muted">To Do</span>
           </div>
-          <div className="bg-surface border border-border/80 rounded-2xl p-3.5 shadow-2xs">
+          <div className="bg-surface border border-border/80 rounded-2xl p-3 shadow-2xs">
+            <span className="text-base font-extrabold text-primary tabular-nums block">
+              {stats.in_progress_count ?? 0}
+            </span>
+            <span className="text-[11px] text-text-muted">In Progress</span>
+          </div>
+          <div className="bg-surface border border-border/80 rounded-2xl p-3 shadow-2xs">
             <span className="text-base font-extrabold text-text-primary tabular-nums block">
-              {roleContext?.is_tester ? `${stats.awaiting_verification || 0} QA` : `${stats.in_review || 0} Review`}
+              {roleContext?.is_tester ? (stats.awaiting_verification ?? stats.review_count ?? 0) : (stats.review_count ?? stats.in_review ?? 0)}
             </span>
             <span className="text-[11px] text-text-muted">
-              {roleContext?.is_tester ? 'Awaiting verification' : 'In review stage'}
+              {roleContext?.is_tester ? 'QA Review' : 'In Review'}
             </span>
           </div>
         </div>
       </div>
 
-      {/* 3. Mini Calendar (Sample 2) */}
-      <MiniCalendarCard dueDates={personal?.calendar_due_dates || []} onOpenCard={onOpenCard} />
-
-      {/* 4. Recently Completed (Sample 1) */}
+      {/* 3. Recently Completed (Sample 1) */}
       <div className="bg-surface border border-border/80 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-text-primary tracking-tight">Completed Tasks</h3>
