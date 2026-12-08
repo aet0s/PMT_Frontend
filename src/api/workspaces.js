@@ -406,5 +406,9 @@ export async function getWorkspaceMyTasks(workspaceId = 'all', params = {}) {
   return apiFetch(`/api/workspaces/${targetWs}/my-tasks${qStr}`);
 }
 
+export async function getWorkspaceDashboard(workspaceId) {
+  return apiFetch(`/api/workspaces/${workspaceId}/dashboard`);
+}
+
 
 

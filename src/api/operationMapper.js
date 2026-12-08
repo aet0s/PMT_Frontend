@@ -222,6 +222,9 @@ export function mapUrlToOperation(rawUrl, rawMethod = 'GET', initialData = {}) {
   m = path.match(/^\/workspaces\/([^/]+)\/my-tasks$/);
   if (m) return { operation: 'workspaces.my_tasks', data: { ...mergedData, workspace_id: m[1] } };
 
+  m = path.match(/^\/workspaces\/([^/]+)\/dashboard$/);
+  if (m) return { operation: 'workspaces.dashboard', data: { ...mergedData, workspace_id: m[1] } };
+
   m = path.match(/^\/workspaces\/([^/]+)\/issues$/);
   if (m) return { operation: 'workspaces.issues', data: { ...mergedData, workspace_id: m[1] } };
 

@@ -474,15 +474,14 @@ export default function WorkspaceSidebar({
                       }
                       onMouseLeave={hideTooltip}
                       aria-label={`${ws.name}${ws.assigned_tasks_count > 0 ? ` (${ws.assigned_tasks_count} assigned tasks)` : ''}`}
-                      className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all cursor-pointer overflow-hidden ${
-                        wsIcon
-                          ? isSelected
-                            ? 'bg-white shadow-md ring-2 ring-white'
-                            : 'bg-white shadow-xs ring-2 ring-white/50 hover:ring-white active:scale-95'
-                          : isSelected
-                            ? 'bg-white text-primary shadow-md font-black ring-2 ring-white/60'
-                            : 'bg-white/15 text-white/90 hover:text-white hover:bg-white/25 active:scale-95'
-                      }`}
+                      className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all cursor-pointer overflow-hidden ${wsIcon
+                        ? isSelected
+                          ? 'bg-white shadow-md ring-2 ring-white'
+                          : 'bg-white shadow-xs ring-2 ring-white/50 hover:ring-white active:scale-95'
+                        : isSelected
+                          ? 'bg-white text-primary shadow-md font-black ring-2 ring-white/60'
+                          : 'bg-white/15 text-white/90 hover:text-white hover:bg-white/25 active:scale-95'
+                        }`}
                     >
                       <WorkspaceIcon
                         workspace={ws}
@@ -854,17 +853,15 @@ export default function WorkspaceSidebar({
           <div className="flex-1 overflow-y-auto no-scrollbar p-3 space-y-2">
             <div className="relative h-10 flex items-center justify-between px-2 overflow-hidden">
               <span
-                className={`text-xs font-bold uppercase tracking-wider text-text-muted truncate transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                  isBoardSearchOpen ? 'opacity-0 -translate-x-2 pointer-events-none' : 'opacity-100 translate-x-0'
-                }`}
+                className={`text-xs font-bold uppercase tracking-wider text-text-muted truncate transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${isBoardSearchOpen ? 'opacity-0 -translate-x-2 pointer-events-none' : 'opacity-100 translate-x-0'
+                  }`}
               >
                 Boards &amp; Projects
               </span>
 
               <div
-                className={`flex items-center gap-1 shrink-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                  isBoardSearchOpen ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100'
-                }`}
+                className={`flex items-center gap-1 shrink-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${isBoardSearchOpen ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100'
+                  }`}
               >
                 {boards.length > 0 && (
                   <button
@@ -898,11 +895,10 @@ export default function WorkspaceSidebar({
 
               {/* Slide-open search bar from right to far left */}
               <div
-                className={`absolute inset-0 px-0.5 flex items-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-right ${
-                  isBoardSearchOpen
-                    ? 'translate-x-0 scale-x-100 opacity-100 pointer-events-auto'
-                    : 'translate-x-full scale-x-95 opacity-0 pointer-events-none'
-                }`}
+                className={`absolute inset-0 px-0.5 flex items-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-right ${isBoardSearchOpen
+                  ? 'translate-x-0 scale-x-100 opacity-100 pointer-events-auto'
+                  : 'translate-x-full scale-x-95 opacity-0 pointer-events-none'
+                  }`}
               >
                 <div className="relative flex items-center w-full">
                   <Search className="w-3.5 h-3.5 text-text-muted absolute left-2.5 pointer-events-none" />
@@ -980,11 +976,10 @@ export default function WorkspaceSidebar({
                         onClick={(e) => togglePinBoard(b.id, e)}
                         title={isPinned ? 'Unpin board' : 'Pin board'}
                         aria-label={isPinned ? `Unpin ${b.name}` : `Pin ${b.name}`}
-                        className={`p-1 rounded-md transition-all shrink-0 cursor-pointer ${
-                          isPinned
-                            ? 'text-primary opacity-100 hover:bg-primary/10'
-                            : 'text-text-muted opacity-0 group-hover:opacity-100 hover:text-primary hover:bg-surface'
-                        }`}
+                        className={`p-1 rounded-md transition-all shrink-0 cursor-pointer ${isPinned
+                          ? 'text-primary opacity-100 hover:bg-primary/10'
+                          : 'text-text-muted opacity-0 group-hover:opacity-100 hover:text-primary hover:bg-surface'
+                          }`}
                       >
                         <Pin className={`w-3.5 h-3.5 ${isPinned ? 'fill-current' : ''}`} />
                       </button>
