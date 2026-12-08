@@ -50,16 +50,62 @@ export function CircularRing({ percent = 0, size = 44, strokeWidth = 4 }) {
 }
 
 /**
- * Weekly vertical gradient bar chart (Sample 2: "This Week")
+ * Weekly SVG area/line trend chart ("This Week")
  */
 export function WeeklyBarChart({ title = 'This Week', subtitle = 'Mon–Sun activity', data = [] }) {
   const maxVal = useMemo(() => Math.max(4, ...data.map((d) => Number(d.count || 0))), [data]);
   const totalActions = useMemo(() => data.reduce((acc, d) => acc + Number(d.count || 0), 0), [data]);
   const totalCompleted = useMemo(() => data.reduce((acc, d) => acc + Number(d.completed || 0), 0), [data]);
+  const peakDay = useMemo(() => {
+    if (!data.length) return null;
+    return data.reduce((best, cur) => (Number(cur.count || 0) > Number(best.count || 0) ? cur : best), data[0]);
+  }, [data]);
+  const activeDays = useMemo(() => data.filter((d) => Number(d.count || 0) > 0).length, [data]);
+  const avgPerActiveDay = activeDays > 0 ? Math.round(totalActions / activeDays) : 0;
+
+  // Build smooth SVG coordinates inside a 320x120 viewBox
+  const chart = useMemo(() => {
+    const W = 320;
+    const H = 120;
+    const padL = 28;
+    const padR = 14;
+    const padT = 18;
+    const padB = 10;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const count = Math.max(1, data.length);
+
+    const points = data.map((d, i) => {
+      const val = Number(d.count || 0);
+      const x = count === 1 ? padL + plotW / 2 : padL + (i / (count - 1)) * plotW;
+      const y = padT + plotH - (val / maxVal) * plotH;
+      return { x, y, val, completed: Number(d.completed || 0), day: d.day, date: d.date };
+    });
+
+    if (points.length === 0) {
+      return { points: [], linePath: '', areaPath: '', W, H, padL, padR, padT, padB, plotH };
+    }
+
+    // Smooth cubic bezier path
+    let linePath = `M ${points[0].x} ${points[0].y}`;
+    for (let i = 1; i < points.length; i += 1) {
+      const prev = points[i - 1];
+      const curr = points[i];
+      const cx = (prev.x + curr.x) / 2;
+      linePath += ` C ${cx} ${prev.y}, ${cx} ${curr.y}, ${curr.x} ${curr.y}`;
+    }
+
+    const baseY = padT + plotH;
+    const areaPath = `${linePath} L ${points[points.length - 1].x} ${baseY} L ${points[0].x} ${baseY} Z`;
+
+    return { points, linePath, areaPath, W, H, padL, padR, padT, padB, plotH };
+  }, [data, maxVal]);
+
+  const yTicks = [maxVal, Math.round(maxVal / 2), 0];
 
   return (
     <div className="bg-surface border border-border/80 rounded-2xl p-4 shadow-2xs flex flex-col justify-between h-full min-h-0">
-      <div className="flex items-start justify-between gap-2 mb-2 shrink-0">
+      <div className="flex items-start justify-between gap-2 shrink-0">
         <div>
           <h3 className="text-sm font-bold text-text-primary tracking-tight">{title}</h3>
           <p className="text-[11px] text-text-muted mt-0.5">{subtitle}</p>
@@ -76,29 +122,124 @@ export function WeeklyBarChart({ title = 'This Week', subtitle = 'Mon–Sun acti
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-2 sm:gap-2.5 items-end h-40 my-auto pt-2">
-        {data.map((item) => {
-          const val = Number(item.count || 0);
-          const pct = Math.max(val > 0 ? 14 : 6, Math.round((val / maxVal) * 100));
-          return (
-            <div key={item.date || item.day} className="flex flex-col items-center gap-2 h-full justify-end group">
-              <div className="w-full flex-1 flex items-end justify-center relative">
-                <div
-                  title={`${item.day}: ${val} updates, ${item.completed || 0} completed`}
-                  style={{ height: `${pct}%` }}
-                  className={`w-full max-w-[26px] rounded-t-lg rounded-b-md transition-all duration-300 ${
-                    val > 0
-                      ? 'bg-gradient-to-t from-primary to-sky-400 shadow-xs group-hover:brightness-110'
-                      : 'bg-surface-muted border border-border/50'
-                  }`}
+      {/* Area / Line Trend SVG */}
+      <div className="flex-1 min-h-[120px] flex flex-col justify-center py-2">
+        <svg
+          viewBox={`0 0 ${chart.W} ${chart.H}`}
+          className="w-full h-full max-h-[165px] overflow-visible"
+          role="img"
+          aria-label={title}
+        >
+          <defs>
+            <linearGradient id="weeklyAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="currentColor" stopOpacity="0.24" />
+              <stop offset="100%" stopColor="currentColor" stopOpacity="0.01" />
+            </linearGradient>
+          </defs>
+
+          {/* Horizontal dashed gridlines & Y labels */}
+          {yTicks.map((tickVal, idx) => {
+            const y = chart.padT + (idx / 2) * chart.plotH;
+            return (
+              <g key={tickVal + '-' + idx}>
+                <line
+                  x1={chart.padL}
+                  y1={y}
+                  x2={chart.W - chart.padR}
+                  y2={y}
+                  stroke="currentColor"
+                  strokeOpacity="0.1"
+                  strokeDasharray="3 3"
+                  className="text-text-muted"
                 />
-              </div>
-              <span className="text-[11px] font-semibold text-text-muted group-hover:text-text-primary transition-colors">
-                {item.day}
-              </span>
-            </div>
-          );
-        })}
+                <text
+                  x={chart.padL - 6}
+                  y={y + 3}
+                  textAnchor="end"
+                  fontSize="9"
+                  className="fill-text-muted font-medium"
+                >
+                  {tickVal}
+                </text>
+              </g>
+            );
+          })}
+
+          {chart.areaPath && (
+            <path d={chart.areaPath} fill="url(#weeklyAreaGrad)" className="text-primary" />
+          )}
+
+          {chart.linePath && (
+            <path
+              d={chart.linePath}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="text-primary"
+            />
+          )}
+
+          {chart.points.map((pt) => (
+            <g key={pt.date || pt.day}>
+              <circle
+                cx={pt.x}
+                cy={pt.y}
+                r={pt.val > 0 ? 4 : 2.5}
+                className={pt.val > 0 ? 'fill-primary stroke-surface' : 'fill-surface-muted stroke-border'}
+                strokeWidth="2"
+              >
+                <title>{`${pt.day}: ${pt.val} updates, ${pt.completed} completed`}</title>
+              </circle>
+              {pt.val > 0 && (
+                <text
+                  x={pt.x}
+                  y={pt.y - 8}
+                  textAnchor="middle"
+                  fontSize="9.5"
+                  fontWeight="700"
+                  className="fill-text-primary"
+                >
+                  {pt.val}
+                </text>
+              )}
+            </g>
+          ))}
+        </svg>
+
+        <div className="grid grid-cols-7 pl-6 pr-2 pt-1">
+          {data.map((item) => (
+            <span
+              key={item.date || item.day}
+              className="text-center text-[11px] font-semibold text-text-muted"
+            >
+              {item.day}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Bottom Summary Strip */}
+      <div className="pt-2.5 border-t border-border/60 grid grid-cols-3 gap-2 text-center shrink-0">
+        <div className="rounded-xl bg-surface-muted/50 py-1.5 px-2">
+          <span className="text-[10px] text-text-muted block">Peak Day</span>
+          <span className="text-xs font-extrabold text-text-primary tabular-nums">
+            {peakDay && Number(peakDay.count || 0) > 0 ? `${peakDay.day} · ${peakDay.count}` : '—'}
+          </span>
+        </div>
+        <div className="rounded-xl bg-surface-muted/50 py-1.5 px-2">
+          <span className="text-[10px] text-text-muted block">Active Avg</span>
+          <span className="text-xs font-extrabold text-primary tabular-nums">
+            {avgPerActiveDay} / day
+          </span>
+        </div>
+        <div className="rounded-xl bg-surface-muted/50 py-1.5 px-2">
+          <span className="text-[10px] text-text-muted block">Completed</span>
+          <span className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+            {totalCompleted} done
+          </span>
+        </div>
       </div>
     </div>
   );
@@ -376,7 +517,7 @@ export function PersonalProgressRail({
         {completedRecent.length === 0 ? (
           <p className="text-xs text-text-muted py-2">No completed tasks yet.</p>
         ) : (
-          <div className="space-y-1.5 flex-1 min-h-0 overflow-y-auto overflow-x-hidden pr-1">
+          <div className="space-y-1.5 flex-1 min-h-0 overflow-y-auto [overflow-x:clip] pr-1">
             {completedRecent.map((item) => (
               <Link
                 key={item.id}
