@@ -321,6 +321,13 @@ export async function markOnLeaveToday(workspaceId, reason = 'On leave today') {
   });
 }
 
+export async function submitDailyTrackerDelayReasons(workspaceId, items) {
+  return apiFetch(`/api/workspaces/${workspaceId}/daily-tracker/delay-reasons`, {
+    method: 'POST',
+    body: JSON.stringify({ items })
+  });
+}
+
 export async function reviewDailyUpdate(updateId, { action, note }) {
   return apiFetch(`/api/daily-updates/${updateId}/review`, {
     method: 'POST',

@@ -26,6 +26,7 @@ import {
 import Spinner from '../ui/Spinner';
 import Select from '../ui/Select';
 import { useToast } from '../ui/Toast';
+import DelayReasonsSection from './DelayReasonsSection';
 
 const STATUS_CHIPS = [
   {
@@ -403,6 +404,14 @@ export default function DailyUpdatePanel({
           ))}
         </div>
       )}
+
+      {/* Pending Delay Reasons (Assignee for execution, Assigner for review) */}
+      <DelayReasonsSection
+        workspaceId={effectiveWsId}
+        assigneeCards={data?.pending_delay_reasons?.assignee_cards || []}
+        assignerCards={data?.pending_delay_reasons?.assigner_cards || []}
+        onSubmitted={loadData}
+      />
 
       {/* Active Cards List */}
       <form onSubmit={handleSubmit} className="space-y-3">
