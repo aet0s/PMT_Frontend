@@ -11,6 +11,7 @@ import { safeLazy } from '../lib/safeLazy';
 
 const CardDetailModal = safeLazy(() => import('../components/Card/CardDetailModal'), 'CardDetailModal');
 const TaskCompletionModal = safeLazy(() => import('../components/Card/TaskCompletionModal'), 'TaskCompletionModal');
+const DelayReasonModal = safeLazy(() => import('../components/DailyTracker/DelayReasonModal'), 'DelayReasonModal');
 const CreateBoardModal = safeLazy(() => import('../components/Board/CreateBoardModal'), 'CreateBoardModal');
 const CreateWorkspaceModal = safeLazy(() => import('../components/Sidebar/CreateWorkspaceModal'), 'CreateWorkspaceModal');
 const ArchivePage = safeLazy(() => import('../components/Archive/ArchivePage'), 'ArchivePage');
@@ -105,6 +106,7 @@ export default function BoardPage() {
 
   // Task Completion Outcome Modal state (for tasks open > 2 working days)
   const [completionModalState, setCompletionModalState] = useState(null);
+  const [delayReasonPromptState, setDelayReasonPromptState] = useState(null);
 
   // Keep a ref to activeBoardId to avoid stale closures in event handlers
   const activeBoardIdRef = useRef(urlBoardId);
@@ -1635,6 +1637,9 @@ export default function BoardPage() {
         });
         setSelectedCard((prev) => (prev && prev.id === cardId ? { ...prev, ...serverCard } : prev));
       }
+      if (updatedRes?.delay_reason_prompt?.required) {
+        setDelayReasonPromptState(updatedRes.delay_reason_prompt);
+      }
       loadWorkspaces(true);
     } catch (err) {
       const errCode = err?.code || err?.response?.data?.error?.code;
@@ -1655,7 +1660,7 @@ export default function BoardPage() {
           requireOutcomeNote: isCompletionNoteErr,
           onSubmit: async ({ completion_note, completion_evidence_url, completed_by_user_ids }) => {
             try {
-              await updateCard(cardId, {
+              const retryRes = await updateCard(cardId, {
                 list_id: targetListId,
                 position: newPosition,
                 is_complete: true,
@@ -1666,6 +1671,9 @@ export default function BoardPage() {
               loadActiveBoard(activeBoardIdRef.current);
               setCompletionModalState(null);
               toast.success('Task marked as complete');
+              if (retryRes?.delay_reason_prompt?.required) {
+                setDelayReasonPromptState(retryRes.delay_reason_prompt);
+              }
             } catch (retryErr) {
               const retryCode = retryErr?.code || retryErr?.response?.data?.error?.code;
               if (retryCode === 'ONE_LINE_RESULT_REQUIRED') {
@@ -2903,6 +2911,12 @@ export default function BoardPage() {
               requireCompletedBy={Boolean(completionModalState.requireCompletedBy)}
               requireOutcomeNote={completionModalState.requireOutcomeNote !== false}
               onSubmit={completionModalState.onSubmit}
+            />
+          )}
+          {delayReasonPromptState && (
+            <DelayReasonModal
+              promptState={delayReasonPromptState}
+              onClose={() => setDelayReasonPromptState(null)}
             />
           )}
         </Suspense>
