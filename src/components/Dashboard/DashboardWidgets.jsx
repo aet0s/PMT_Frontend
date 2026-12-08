@@ -127,7 +127,7 @@ export function WeeklyBarChart({ title = 'This Week', subtitle = 'Mon–Sun acti
       </div>
 
       {/* Area / Line Trend SVG */}
-      <div className="relative flex-1 min-h-[120px] flex flex-col justify-center py-2">
+      <div className="relative flex-1 min-h-[100px] flex flex-col justify-center py-1.5">
         {hoveredPoint && (
           <div
             className="pointer-events-none absolute top-0 z-20 -translate-x-1/2 px-2.5 py-1 rounded-lg bg-text-primary text-surface text-[11px] font-bold shadow-md whitespace-nowrap"
@@ -141,7 +141,7 @@ export function WeeklyBarChart({ title = 'This Week', subtitle = 'Mon–Sun acti
 
         <svg
           viewBox={`0 0 ${chart.W} ${chart.H}`}
-          className="w-full h-full max-h-[165px] overflow-visible"
+          className="w-full flex-1 min-h-[90px] max-h-[240px] overflow-visible"
           role="img"
           aria-label={title}
         >
@@ -290,10 +290,10 @@ export function TopBoardsBento({
         : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4';
 
   return (
-    <section className="space-y-3 shrink-0">
+    <section className="space-y-2.5 2xl:space-y-3 shrink-0">
       <div className="flex items-baseline justify-between gap-2">
         <div>
-          <h2 className="text-lg font-extrabold text-text-primary tracking-tight">
+          <h2 className="text-base 2xl:text-lg font-extrabold text-text-primary tracking-tight">
             {isManagement ? 'Active Boards' : 'Your Top Boards'}
           </h2>
           <p className="text-xs text-text-muted">
@@ -311,7 +311,7 @@ export function TopBoardsBento({
           <p className="text-[11px] text-text-muted mt-0.5">Boards with tasks assigned to you will appear here.</p>
         </div>
       ) : (
-        <div className={`grid ${gridColsClass} gap-3.5`}>
+        <div className={`grid ${gridColsClass} gap-3 2xl:gap-3.5`}>
           {displayBoards.map((b, idx) => {
             const isHero = idx === 0;
             const linkTo = `/w/${b.workspace_id}/p/${b.id}/board`;
@@ -325,15 +325,15 @@ export function TopBoardsBento({
                   key={b.id}
                   to={linkTo}
                   style={boardStyle}
-                  className={`sm:col-span-2 group relative overflow-hidden ${boardBgClass} border border-border/80 hover:border-primary/50 rounded-2xl p-5 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between min-h-[192px]`}
+                  className={`sm:col-span-2 group relative overflow-hidden ${boardBgClass} border border-border/80 hover:border-primary/50 rounded-2xl p-4 2xl:p-5 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between min-h-[142px] 2xl:min-h-[192px]`}
                 >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0 space-y-2">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-1.5 2xl:space-y-2">
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-surface/80 text-text-secondary border border-border/60">
                         <span className={`w-2 h-2 rounded-full ${dotClass}`} />
                         <span className="truncate">{b.workspace_name}</span>
                       </span>
-                      <h3 className="text-xl sm:text-2xl font-black text-text-primary group-hover:text-primary transition-colors truncate">
+                      <h3 className="text-lg sm:text-xl 2xl:text-2xl font-black text-text-primary group-hover:text-primary transition-colors truncate">
                         {b.name}
                       </h3>
                       <p className="text-xs sm:text-sm text-text-secondary font-medium">
@@ -342,10 +342,10 @@ export function TopBoardsBento({
                           : `${b.my_assigned} assigned to you · ${b.my_open} open`}
                       </p>
                     </div>
-                    <CircularRing percent={b.completion_pct} size={54} strokeWidth={4.5} />
+                    <CircularRing percent={b.completion_pct} size={46} strokeWidth={4.5} />
                   </div>
 
-                  <div className="flex items-center justify-between gap-3 pt-4 mt-2 border-t border-border/50">
+                  <div className="flex items-center justify-between gap-3 pt-3 2xl:pt-4 mt-2 border-t border-border/50">
                     <div className="flex items-center -space-x-2">
                       {(b.members || []).slice(0, 4).map((m) => (
                         <Avatar
@@ -371,22 +371,22 @@ export function TopBoardsBento({
                 key={b.id}
                 to={linkTo}
                 style={boardStyle}
-                className={`group relative overflow-hidden ${boardBgClass} border border-border/80 hover:border-primary/50 rounded-2xl p-5 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between min-h-[186px]`}
+                className={`group relative overflow-hidden ${boardBgClass} border border-border/80 hover:border-primary/50 rounded-2xl p-3.5 2xl:p-5 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between min-h-[136px] 2xl:min-h-[186px]`}
               >
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-text-muted max-w-full">
+                    <span className="inline-flex items-center gap-1.5 text-[10px] 2xl:text-[11px] font-bold uppercase tracking-wider text-text-muted max-w-full">
                       <span className={`w-2 h-2 rounded-full shrink-0 ${dotClass}`} />
                       <span className="truncate">{b.workspace_name}</span>
                     </span>
-                    <h3 className="text-lg font-extrabold text-text-primary group-hover:text-primary transition-colors truncate mt-1">
+                    <h3 className="text-[15px] 2xl:text-lg font-extrabold text-text-primary group-hover:text-primary transition-colors truncate mt-1">
                       {b.name}
                     </h3>
                   </div>
-                  <CircularRing percent={b.completion_pct} size={46} strokeWidth={4} />
+                  <CircularRing percent={b.completion_pct} size={36} strokeWidth={3.5} />
                 </div>
 
-                <div className="space-y-3 pt-3">
+                <div className="space-y-2 2xl:space-y-3 pt-2 2xl:pt-3">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-text-secondary font-medium truncate">
                       {isManagement ? `${b.completed_cards} of ${b.total_cards} done` : `${b.my_assigned} assigned`}
@@ -419,10 +419,10 @@ export function TopBoardsBento({
             <button
               type="button"
               onClick={onCreateBoard}
-              className="group bg-surface-muted/40 hover:bg-primary-tint/40 border-2 border-dashed border-border hover:border-primary/50 rounded-2xl p-5 min-h-[186px] flex flex-col items-center justify-center gap-2 text-text-secondary hover:text-primary transition-all cursor-pointer"
+              className="group bg-surface-muted/40 hover:bg-primary-tint/40 border-2 border-dashed border-border hover:border-primary/50 rounded-2xl p-3.5 2xl:p-5 min-h-[136px] 2xl:min-h-[186px] flex flex-col items-center justify-center gap-2 text-text-secondary hover:text-primary transition-all cursor-pointer"
             >
-              <div className="w-10 h-10 rounded-full bg-surface border border-border group-hover:border-primary/40 flex items-center justify-center shadow-2xs">
-                <Plus className="w-5 h-5" />
+              <div className="w-9 h-9 2xl:w-10 2xl:h-10 rounded-full bg-surface border border-border group-hover:border-primary/40 flex items-center justify-center shadow-2xs">
+                <Plus className="w-4 h-4 2xl:w-5 2xl:h-5" />
               </div>
               <span className="text-xs font-bold">Create Board</span>
             </button>
@@ -494,9 +494,9 @@ export function PersonalProgressRail({
   const accentColors = ['bg-primary', 'bg-amber-400', 'bg-sky-400'];
 
   return (
-    <aside className="h-full flex flex-col gap-3 min-h-0">
+    <aside className="h-full flex flex-col gap-2.5 2xl:gap-3 min-h-0">
       {/* 1. User Profile Card — details left, larger avatar right, date & time */}
-      <div className="bg-surface border border-border/80 rounded-2xl p-4 shadow-2xs flex items-center justify-between gap-4 shrink-0">
+      <div className="bg-surface border border-border/80 rounded-2xl p-3.5 2xl:p-4 shadow-2xs flex items-center justify-between gap-3 shrink-0">
         <div className="min-w-0 space-y-1.5">
           <div className="flex items-center gap-1.5 flex-wrap">
             <h3 className="text-base font-extrabold text-text-primary truncate">{user?.name}</h3>
@@ -525,10 +525,10 @@ export function PersonalProgressRail({
       </div>
 
       {/* 2. Cobalt Hero Progress Card (Sample 1) */}
-      <div className="space-y-2.5 shrink-0">
+      <div className="space-y-2 2xl:space-y-2.5 shrink-0">
         <Link
           to={`/w/${workspaceId}/my-tasks`}
-          className="block bg-primary hover:bg-primary-hover text-white rounded-2xl p-4 shadow-md transition-all group"
+          className="block bg-primary hover:bg-primary-hover text-white rounded-2xl p-3.5 2xl:p-4 shadow-md transition-all group"
         >
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -588,7 +588,7 @@ export function PersonalProgressRail({
           <p className="text-xs text-text-muted py-1">No completed tasks yet.</p>
         ) : (
           <div className="space-y-1 flex-1 min-h-0 overflow-hidden">
-            {completedRecent.slice(0, 3).map((item) => (
+            {completedRecent.slice(0, 4).map((item) => (
               <Link
                 key={item.id}
                 to={`/w/${item.workspace_id}/p/${item.board_id}/board?card=${item.id}`}

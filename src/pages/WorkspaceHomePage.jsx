@@ -123,19 +123,19 @@ export default function WorkspaceHomePage({
   const mgmtStats = management?.stats || {};
 
   return (
-    <div className="flex-1 h-full overflow-y-auto lg:overflow-hidden bg-app select-none text-left p-3 sm:p-4 lg:p-5 flex flex-col">
-      <div className="max-w-[1440px] w-full mx-auto flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+    <div className="flex-1 h-full overflow-y-auto [@media(min-height:760px)]:lg:overflow-hidden bg-app select-none text-left p-3 sm:p-4 2xl:p-5 flex flex-col">
+      <div className="max-w-[1440px] w-full mx-auto flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3.5 2xl:gap-4 items-stretch">
         {/* ============================================================ */}
         {/* LEFT / CENTER BENTO AREA                                     */}
         {/* ============================================================ */}
-        <div className="lg:col-span-8 flex flex-col gap-3.5 min-w-0 min-h-0">
+        <div className="lg:col-span-8 flex flex-col gap-3 2xl:gap-3.5 min-w-0 min-h-0">
           {/* Greeting + Role View Toggle (for PM / Admin / Owner) */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 shrink-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
             <div>
-              <h2 className="text-3xl sm:text-4xl font-black text-text-primary tracking-tight leading-tight">
+              <h2 className="text-2xl xl:text-3xl 2xl:text-4xl font-black text-text-primary tracking-tight leading-tight">
                 {greeting}, <span className="text-primary">{firstName}</span>
               </h2>
-              <p className="text-sm text-text-muted mt-1">
+              <p className="text-xs xl:text-sm text-text-muted mt-0.5">
                 {activeMode === 'management'
                   ? `Workspace overview for ${workspace?.name || 'this workspace'}.`
                   : `Your boards and personal task progress in ${workspace?.name || 'this workspace'}.`}
@@ -228,7 +228,7 @@ export default function WorkspaceHomePage({
                       <p className="text-xs text-text-muted py-2">No overdue or blocked review items right now.</p>
                     ) : (
                       <div className="space-y-1.5 flex-1 min-h-0 overflow-hidden">
-                        {attentionTasks.slice(0, 3).map((t) => (
+                        {attentionTasks.slice(0, 5).map((t) => (
                           <button
                             key={t.id}
                             type="button"
