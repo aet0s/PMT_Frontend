@@ -614,32 +614,56 @@ export function PersonalProgressRail({
         )}
       </div>
 
-      {/* 4. Recent Activities (Vertical view under Completed Tasks, capped with zero scrollbars) */}
+      {/* 4. Recent Activities (Vertical continuous marquee under Completed Tasks) */}
       <div className="bg-surface border border-border/80 rounded-2xl p-3.5 shadow-2xs flex flex-col flex-1 min-h-0 min-w-0 overflow-hidden space-y-2">
         <div className="flex items-center justify-between shrink-0">
           <h3 className="text-sm font-bold text-text-primary tracking-tight">Recent Activities</h3>
+          {recentActivities.length > 1 && (
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-text-muted">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Live
+            </span>
+          )}
         </div>
 
         {recentActivities.length === 0 ? (
           <p className="text-xs text-text-muted py-1">No recent activity yet.</p>
         ) : (
-          <div className="space-y-1.5 flex-1 min-h-0 overflow-hidden">
-            {recentActivities.slice(0, 3).map((act, idx) => (
-              <button
-                key={act.id}
-                type="button"
-                onClick={() => onOpenActivity?.(act)}
-                className="w-full max-w-full min-w-0 overflow-hidden text-left px-2 py-1.5 rounded-xl hover:bg-surface-muted transition-colors flex items-start gap-2.5 cursor-pointer group"
-              >
-                <span className={`w-1 h-7 rounded-full shrink-0 mt-0.5 ${accentColors[idx % accentColors.length]}`} />
-                <div className="flex-1 min-w-0 overflow-hidden">
-                  <p className="text-xs font-bold text-text-primary truncate group-hover:text-primary transition-colors">
-                    {act.actor_name}
-                  </p>
-                  <p className="text-[11px] text-text-secondary truncate mt-0.5">{act.description}</p>
+          <div className="relative flex-1 min-h-0 overflow-hidden group/marquee">
+            {recentActivities.length > 1 && (
+              <>
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-3 bg-gradient-to-b from-surface to-transparent z-10" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-4 bg-gradient-to-t from-surface to-transparent z-10" />
+              </>
+            )}
+
+            <div
+              className={recentActivities.length > 1 ? 'meridian-marquee-track flex flex-col' : 'flex flex-col'}
+              style={{
+                '--marquee-duration': `${Math.max(12, Math.min(recentActivities.length, 6) * 4)}s`
+              }}
+            >
+              {(recentActivities.length > 1
+                ? [...recentActivities.slice(0, 6), ...recentActivities.slice(0, 6)]
+                : recentActivities.slice(0, 1)
+              ).map((act, idx) => (
+                <div key={`${act.id}-${idx}`} className="pb-1.5">
+                  <button
+                    type="button"
+                    onClick={() => onOpenActivity?.(act)}
+                    className="w-full max-w-full min-w-0 overflow-hidden text-left px-2 py-1.5 rounded-xl hover:bg-surface-muted transition-colors flex items-start gap-2.5 cursor-pointer group"
+                  >
+                    <span className={`w-1 h-7 rounded-full shrink-0 mt-0.5 ${accentColors[idx % accentColors.length]}`} />
+                    <div className="flex-1 min-w-0 overflow-hidden">
+                      <p className="text-xs font-bold text-text-primary truncate group-hover:text-primary transition-colors">
+                        {act.actor_name}
+                      </p>
+                      <p className="text-[11px] text-text-secondary truncate mt-0.5">{act.description}</p>
+                    </div>
+                  </button>
                 </div>
-              </button>
-            ))}
+              ))}
+            </div>
           </div>
         )}
       </div>

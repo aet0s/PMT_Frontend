@@ -2560,7 +2560,7 @@ export default function BoardPage() {
                       const next = new URLSearchParams(prev);
                       next.set('card', String(c.id));
                       return next;
-                    });
+                    }, { replace: true });
                   }}
                 />
               </Suspense>
@@ -2659,7 +2659,7 @@ export default function BoardPage() {
                           const next = new URLSearchParams(prev);
                           next.set('card', String(c.id));
                           return next;
-                        });
+                        }, { replace: true });
                       }}
                     />
                   </Suspense>
@@ -2674,7 +2674,7 @@ export default function BoardPage() {
                           const next = new URLSearchParams(prev);
                           next.set('card', String(c.id));
                           return next;
-                        });
+                        }, { replace: true });
                       }}
                     />
                   </Suspense>
@@ -2701,7 +2701,7 @@ export default function BoardPage() {
                         const next = new URLSearchParams(prev);
                         next.set('card', String(c.id));
                         return next;
-                      });
+                      }, { replace: true });
                     }}
                     onCreateCard={handleCreateCard}
                     onUpdateCard={handleUpdateCard}
@@ -2768,7 +2768,7 @@ export default function BoardPage() {
                   next.delete('comment');
                   next.delete('modal');
                   return next;
-                });
+                }, { replace: true });
               }}
               highlightCommentId={searchParams.get('comment')}
               onCommentCountChange={handleCommentCountChange}

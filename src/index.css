@@ -1198,3 +1198,27 @@ html.reduce-motion .landing-marquee-track-right,
     0 28px 64px rgba(37, 99, 235, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
+
+@keyframes meridian-marquee-y {
+  0% {
+    transform: translateY(0%);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+.meridian-marquee-track {
+  animation: meridian-marquee-y var(--marquee-duration, 18s) linear infinite;
+  will-change: transform;
+}
+
+.group\/marquee:hover .meridian-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meridian-marquee-track {
+    animation: none;
+  }
+}

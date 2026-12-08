@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import NotificationBell from '../Notifications/NotificationBell';
 import UserDropdown from '../ui/UserDropdown';
-import { PALETTES } from '../../lib/palettes';
+import { PALETTES, getThemeDotClass } from '../../lib/palettes';
 import { usePermissions } from '../../context/PermissionContext';
 
 export default function GlobalHeader({
@@ -53,6 +53,49 @@ export default function GlobalHeader({
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  // Multi-level route pathname history (ignores ?card= / ?search= query changes)
+  const routeStackRef = useRef([]);
+  const isBackNavRef = useRef(false);
+  const [canStepBack, setCanStepBack] = useState(false);
+
+  useEffect(() => {
+    const path = location.pathname;
+    if (isBackNavRef.current) {
+      isBackNavRef.current = false;
+      setCanStepBack(routeStackRef.current.length > 1 || window.history.length > 1);
+      return;
+    }
+    const stack = routeStackRef.current;
+    if (stack[stack.length - 1] !== path) {
+      stack.push(path);
+      if (stack.length > 30) stack.shift();
+    }
+    setCanStepBack(stack.length > 1 || window.history.length > 1);
+  }, [location.pathname]);
+
+  const handleGlobalBack = () => {
+    const stack = routeStackRef.current;
+    if (stack.length > 1) {
+      stack.pop();
+      const prevPath = stack[stack.length - 1];
+      isBackNavRef.current = true;
+      setCanStepBack(stack.length > 1 || window.history.length > 1);
+      navigate(prevPath);
+      return;
+    }
+    if (workspace?.id && location.pathname !== `/w/${workspace.id}/home`) {
+      navigate(`/w/${workspace.id}/home`);
+      return;
+    }
+    if (window.history.length > 1) {
+      navigate(-1);
+      return;
+    }
+    navigate('/');
+  };
+
+  const [boardSwitcherQuery, setBoardSwitcherQuery] = useState('');
   const { hasPermission, userRole } = usePermissions();
   const userRank = Number(userRole?.rank || 0);
   const roleName = String(userRole?.name || '').toLowerCase();
@@ -244,19 +287,12 @@ export default function GlobalHeader({
           <Menu className="w-5 h-5" />
         </button>
 
-        {/* Global Icon-Only Back Button */}
+        {/* Global Icon-Only Back Button (multi-level route history, skips closed card modals) */}
         <button
           type="button"
-          onClick={() => {
-            if (window.history.length > 1) {
-              navigate(-1);
-            } else if (workspace?.id) {
-              navigate(`/w/${workspace.id}/home`);
-            } else {
-              navigate('/');
-            }
-          }}
-          className="w-8 h-8 rounded-xl bg-surface hover:bg-surface-muted border border-border/80 text-text-secondary hover:text-text-primary flex items-center justify-center shrink-0 shadow-2xs transition-all cursor-pointer group"
+          onClick={handleGlobalBack}
+          disabled={!canStepBack && location.pathname === `/w/${workspace?.id}/home`}
+          className="w-8 h-8 rounded-xl bg-surface hover:bg-surface-muted border border-border/80 text-text-secondary hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center shrink-0 shadow-2xs transition-all cursor-pointer group"
           title="Go back"
           aria-label="Go back"
         >
@@ -309,11 +345,16 @@ export default function GlobalHeader({
                 <div className="relative shrink-0" ref={boardSwitcherRef}>
                   <button
                     type="button"
-                    onClick={() => setIsBoardSwitcherOpen((prev) => !prev)}
-                    className={`p-1.5 rounded-lg border transition-all cursor-pointer flex items-center justify-center ${
+                    onClick={() => {
+                      setIsBoardSwitcherOpen((prev) => {
+                        if (prev) setBoardSwitcherQuery('');
+                        return !prev;
+                      });
+                    }}
+                    className={`h-7 px-2 rounded-lg border transition-all cursor-pointer inline-flex items-center gap-1 ${
                       isBoardSwitcherOpen
-                        ? 'bg-primary-tint text-primary border-primary/40'
-                        : 'bg-surface text-text-muted hover:text-text-primary hover:bg-surface-muted border-border shadow-2xs'
+                        ? 'bg-primary-tint text-primary border-primary/40 shadow-2xs'
+                        : 'bg-surface text-text-muted hover:text-text-primary hover:bg-surface-muted border-border/80 shadow-2xs'
                     }`}
                     title="Switch Project"
                     aria-label="Switch Project"
@@ -322,34 +363,61 @@ export default function GlobalHeader({
                   </button>
 
                   {isBoardSwitcherOpen && (
-                    <div className="absolute left-0 top-full mt-2 w-64 max-h-80 overflow-y-auto bg-surface border border-border/80 rounded-2xl shadow-xl z-50 p-1.5 space-y-1 animate-sassy-dropdown-left">
-                      <div className="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-text-muted border-b border-border/60 mb-1 flex items-center justify-between">
-                        <span>Projects & Boards</span>
-                        <span>{boards.length}</span>
+                    <div className="absolute left-0 top-full mt-2 w-72 bg-surface border border-border/90 rounded-2xl shadow-xl z-50 overflow-hidden animate-sassy-dropdown-left">
+                      <div className="px-3.5 py-2.5 bg-surface-muted/40 border-b border-border/60 flex items-center justify-between">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+                          Projects &amp; Boards
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded-md bg-surface border border-border/70 text-[10px] font-bold text-text-secondary tabular-nums">
+                          {boards.length}
+                        </span>
                       </div>
-                      {boards.map((b) => {
-                        const isCurrent = Number(b.id) === Number(board.id);
-                        return (
-                          <button
-                            key={b.id}
-                            type="button"
-                            onClick={() => {
-                              setIsBoardSwitcherOpen(false);
-                              if (!isCurrent) {
-                                navigate(`/w/${workspace?.id}/p/${b.id}/board`);
-                              }
-                            }}
-                            className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-left transition-all cursor-pointer ${
-                              isCurrent
-                                ? 'bg-primary-tint text-primary font-bold'
-                                : 'text-text-primary hover:bg-surface-muted'
-                            }`}
-                          >
-                            <span className="truncate flex-1">{b.name}</span>
-                            {isCurrent && <Check className="w-3.5 h-3.5 text-primary shrink-0 ml-1.5" />}
-                          </button>
-                        );
-                      })}
+
+                      {boards.length >= 6 && (
+                        <div className="px-2.5 pt-2">
+                          <div className="relative">
+                            <Search className="w-3.5 h-3.5 text-text-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <input
+                              type="text"
+                              value={boardSwitcherQuery}
+                              onChange={(e) => setBoardSwitcherQuery(e.target.value)}
+                              placeholder="Filter boards..."
+                              className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-surface-muted/50 border border-border/70 rounded-xl text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary/50"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="max-h-64 overflow-y-auto p-1.5 space-y-0.5">
+                        {boards
+                          .filter((b) => !boardSwitcherQuery.trim() || b.name.toLowerCase().includes(boardSwitcherQuery.trim().toLowerCase()))
+                          .map((b) => {
+                            const isCurrent = Number(b.id) === Number(board.id);
+                            const dotColor = getThemeDotClass(b.background_color);
+                            return (
+                              <button
+                                key={b.id}
+                                type="button"
+                                onClick={() => {
+                                  setIsBoardSwitcherOpen(false);
+                                  setBoardSwitcherQuery('');
+                                  if (!isCurrent) {
+                                    navigate(`/w/${workspace?.id}/p/${b.id}/board`);
+                                  }
+                                }}
+                                className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-left transition-colors cursor-pointer ${
+                                  isCurrent
+                                    ? 'bg-primary-tint text-primary font-bold'
+                                    : 'text-text-primary hover:bg-surface-muted'
+                                }`}
+                              >
+                                <span className={`w-2.5 h-2.5 rounded-full shrink-0 border border-border-strong ${dotColor}`} />
+                                <span className="truncate flex-1">{b.name}</span>
+                                {isCurrent && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
+                              </button>
+                            );
+                          })}
+                      </div>
                     </div>
                   )}
                 </div>
