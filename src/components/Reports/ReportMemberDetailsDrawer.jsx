@@ -6,8 +6,7 @@ import {
   ExternalLink,
   Calendar,
   FolderKanban,
-  ListTodo,
-  Clock
+  ListTodo
 } from 'lucide-react';
 import Avatar from '../ui/Avatar';
 import Badge from '../ui/Badge';
@@ -395,21 +394,6 @@ export default function ReportMemberDetailsDrawer({
                           <span className={`flex items-center gap-1 ${task.is_overdue ? 'text-rose-500 font-medium' : ''}`}>
                             <Calendar className="w-3 h-3" />
                             {formatDate(task.due_date)}
-                          </span>
-                        </>
-                      )}
-                      {task.is_done && task.cycle_days != null && (
-                        <>
-                          <span>·</span>
-                          <span
-                            className={`inline-flex items-center gap-1 font-medium ${
-                              task.is_slow || task.completed_late
-                                ? 'text-amber-600 dark:text-amber-400'
-                                : 'text-text-muted'
-                            }`}
-                          >
-                            <Clock className="w-3 h-3" />
-                            Took {task.cycle_days}d{task.completed_late ? ' (Late)' : ''}
                           </span>
                         </>
                       )}

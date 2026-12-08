@@ -328,14 +328,13 @@ export default function ReportsTeamWorkload({
               <p className="font-semibold text-text-primary">Delivery team</p>
               <p className="text-text-secondary"><strong>Assigned / Completed:</strong> Non-archived cards assigned to the member in the period (multi-assignee completions credit the person in card_completed_by).</p>
               <p className="text-text-secondary"><strong>Open / Overdue:</strong> Non-archived, non-done cards currently assigned to them.</p>
-              <p className="text-text-secondary"><strong>Turnaround (Start &rarr; Done):</strong> Measured from when assigned (<code>first_moved_or_assigned_at</code>) to completion (<code>completed_at</code>). Slow threshold is the greater of 5 days or 1.5&times; the workspace average.</p>
               <p className="text-text-secondary"><strong>Completion %:</strong> Shown when at least 3 items are in the period (otherwise n/a).</p>
             </div>
             <div className="space-y-1">
               <p className="font-semibold text-text-primary">QA / Testers</p>
               <p className="text-text-secondary"><strong>Raised for others:</strong> Distinct non-archived cards created or assigned to at least one other teammate in the period (self-only cards excluded).</p>
               <p className="text-text-secondary"><strong>Verified / Awaiting / Overdue:</strong> Raised cards that reached Done, are waiting in Review, or are open past due date.</p>
-              <p className="text-text-secondary"><strong>Status chip:</strong> On track (0 overdue &amp; normal turnaround), Needs attention (1–2 overdue &le; 30% of open, slow turnaround, or completed late), At risk (3+ overdue, &gt; 30% open overdue, avg &gt; max(10d, 2&times; team avg), or &gt; 50% slow/late), No work in period (neutral).</p>
+              <p className="text-text-secondary"><strong>Status chip:</strong> On track (0 overdue), Needs attention (1–2 overdue &le; 30% of open), At risk (3+ overdue or &gt; 30% of open), No work in period (neutral).</p>
             </div>
           </div>
         )}
