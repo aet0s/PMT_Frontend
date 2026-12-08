@@ -8,9 +8,7 @@ import {
   CheckSquare,
   AlertCircle,
   Clock,
-  Users,
   CalendarCheck,
-  ShieldCheck,
   RefreshCw,
   ArrowUpRight
 } from 'lucide-react';
@@ -23,7 +21,6 @@ import DashboardSkeleton from '../components/Dashboard/DashboardSkeleton';
 import {
   TopBoardsBento,
   WeeklyBarChart,
-  RecentActivitiesStrip,
   PersonalProgressRail
 } from '../components/Dashboard/DashboardWidgets';
 
@@ -50,7 +47,7 @@ export default function WorkspaceHomePage({
       .then((g) => {
         if (g) setGreeting(g);
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const loadDashboard = useCallback(async () => {
@@ -133,12 +130,12 @@ export default function WorkspaceHomePage({
         {/* ============================================================ */}
         <div className="lg:col-span-8 flex flex-col gap-3.5 min-w-0 min-h-0">
           {/* Greeting + Role View Toggle (for PM / Admin / Owner) */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 shrink-0">
             <div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-text-primary tracking-tight">
+              <h2 className="text-3xl sm:text-4xl font-black text-text-primary tracking-tight leading-tight">
                 {greeting}, <span className="text-primary">{firstName}</span>
               </h2>
-              <p className="text-xs sm:text-sm text-text-muted mt-0.5">
+              <p className="text-sm text-text-muted mt-1">
                 {activeMode === 'management'
                   ? `Workspace overview for ${workspace?.name || 'this workspace'}.`
                   : `Your boards and personal task progress in ${workspace?.name || 'this workspace'}.`}
@@ -230,8 +227,8 @@ export default function WorkspaceHomePage({
                     {attentionTasks.length === 0 ? (
                       <p className="text-xs text-text-muted py-2">No overdue or blocked review items right now.</p>
                     ) : (
-                      <div className="space-y-1.5 flex-1 min-h-0 overflow-y-auto overflow-x-hidden pr-1" style={{ overflowX: 'hidden' }}>
-                        {attentionTasks.slice(0, 4).map((t) => (
+                      <div className="space-y-1.5 flex-1 min-h-0 overflow-hidden">
+                        {attentionTasks.slice(0, 3).map((t) => (
                           <button
                             key={t.id}
                             type="button"
@@ -247,11 +244,10 @@ export default function WorkspaceHomePage({
                               </p>
                             </div>
                             <span
-                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                                t.is_overdue
-                                  ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
-                                  : 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
-                              }`}
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${t.is_overdue
+                                ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                                : 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
+                                }`}
                             >
                               {t.is_overdue ? 'Overdue' : 'Review'}
                             </span>
@@ -260,26 +256,8 @@ export default function WorkspaceHomePage({
                       </div>
                     )}
                   </div>
-
-                  {(roleContext.is_owner || roleContext.is_admin) && (
-                    <div className="pt-2 border-t border-border/60 flex items-center justify-between text-[11px] text-text-muted">
-                      <span className="inline-flex items-center gap-1">
-                        <Users className="w-3.5 h-3.5 text-primary" />
-                        {mgmtStats.total_members || 0} active members
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <ShieldCheck className="w-3.5 h-3.5 text-primary" />
-                        {mgmtStats.pending_invites || 0} pending invites
-                      </span>
-                    </div>
-                  )}
                 </div>
               </div>
-
-              <RecentActivitiesStrip
-                activities={management?.recent_activities || []}
-                onOpenActivity={handleOpenActivity}
-              />
             </>
           ) : (
             <>
@@ -345,11 +323,10 @@ export default function WorkspaceHomePage({
                           </div>
                           {t.due_date && (
                             <span
-                              className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                                t.is_overdue
-                                  ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
-                                  : 'bg-surface border border-border text-text-secondary'
-                              }`}
+                              className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${t.is_overdue
+                                ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                                : 'bg-surface border border-border text-text-secondary'
+                                }`}
                             >
                               <Calendar className="w-3 h-3" />
                               {format(new Date(t.due_date), 'MMM d')}
@@ -361,11 +338,6 @@ export default function WorkspaceHomePage({
                   )}
                 </div>
               </div>
-
-              <RecentActivitiesStrip
-                activities={personal.recent_activities || []}
-                onOpenActivity={handleOpenActivity}
-              />
             </>
           )}
         </div>
@@ -379,6 +351,8 @@ export default function WorkspaceHomePage({
             roleContext={roleContext}
             personal={personal}
             workspaceId={currentWsId}
+            recentActivities={activeMode === 'management' ? (management?.recent_activities || []) : (personal.recent_activities || [])}
+            onOpenActivity={handleOpenActivity}
           />
         </div>
       </div>
