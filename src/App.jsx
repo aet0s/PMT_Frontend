@@ -123,7 +123,7 @@ function RootLandingRoute() {
 
   useEffect(() => {
     if (isApiHost && typeof window !== 'undefined') {
-      window.location.replace(`https://pmt.solarman.in${window.location.pathname}${window.location.search}${window.location.hash}`);
+      window.location.replace(`https://meridian.solarman.in${window.location.pathname}${window.location.search}${window.location.hash}`);
     }
   }, [isApiHost]);
 

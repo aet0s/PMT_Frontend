@@ -758,7 +758,7 @@ function OfficeOnlineIframe({ url, directFileUrl, title }) {
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
             <span>
-              <strong>Localhost Notice:</strong> Microsoft Office Online connects over the public internet. On your live server (<strong>https://pmt.solarman.in</strong>), this loads directly from Microsoft. On localhost, Microsoft cannot reach private URLs (http://localhost:5000).
+              <strong>Localhost Notice:</strong> Microsoft Office Online connects over the public internet. On your live server (<strong>https://meridian.solarman.in</strong>), this loads directly from Microsoft. On localhost, Microsoft cannot reach private URLs (http://localhost:5000).
             </span>
           </div>
           {directFileUrl && (

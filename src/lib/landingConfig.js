@@ -4,7 +4,7 @@
 
 export const LANDING_SITE_CONFIG = {
   brandName: 'Meridian',
-  domain: 'https://pmt.solarman.in',
+  domain: 'https://meridian.solarman.in',
   // To be confirmed by owner before production launch:
   companyName: 'Solarman Engineering Project Pvt. Ltd.',
   contactEmail: 'support@solarman.in',

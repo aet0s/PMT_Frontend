@@ -9,4 +9,4 @@ Disallow: /profile
 Disallow: /invite/
 Disallow: /api/
 
-Sitemap: https://pmt.solarman.in/sitemap.xml
+Sitemap: https://meridian.solarman.in/sitemap.xml
