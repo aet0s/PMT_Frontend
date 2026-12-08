@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ChevronRight,
@@ -53,6 +53,7 @@ export function CircularRing({ percent = 0, size = 44, strokeWidth = 4 }) {
  * Weekly SVG area/line trend chart ("This Week")
  */
 export function WeeklyBarChart({ title = 'This Week', subtitle = 'Mon–Sun activity', data = [] }) {
+  const [hoveredIdx, setHoveredIdx] = useState(null);
   const maxVal = useMemo(() => Math.max(4, ...data.map((d) => Number(d.count || 0))), [data]);
   const totalActions = useMemo(() => data.reduce((acc, d) => acc + Number(d.count || 0), 0), [data]);
   const totalCompleted = useMemo(() => data.reduce((acc, d) => acc + Number(d.completed || 0), 0), [data]);
@@ -67,9 +68,9 @@ export function WeeklyBarChart({ title = 'This Week', subtitle = 'Mon–Sun acti
   const chart = useMemo(() => {
     const W = 320;
     const H = 120;
-    const padL = 28;
+    const padL = 34;
     const padR = 14;
-    const padT = 18;
+    const padT = 16;
     const padB = 10;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
@@ -102,9 +103,10 @@ export function WeeklyBarChart({ title = 'This Week', subtitle = 'Mon–Sun acti
   }, [data, maxVal]);
 
   const yTicks = [maxVal, Math.round(maxVal / 2), 0];
+  const hoveredPoint = hoveredIdx !== null ? chart.points[hoveredIdx] : null;
 
   return (
-    <div className="bg-surface border border-border/80 rounded-2xl p-4 shadow-2xs flex flex-col justify-between h-full min-h-0">
+    <div className="bg-surface border border-border/80 rounded-2xl p-4 shadow-2xs flex flex-col justify-between h-full min-h-0 min-w-0 overflow-hidden">
       <div className="flex items-start justify-between gap-2 shrink-0">
         <div>
           <h3 className="text-sm font-bold text-text-primary tracking-tight">{title}</h3>
@@ -123,7 +125,18 @@ export function WeeklyBarChart({ title = 'This Week', subtitle = 'Mon–Sun acti
       </div>
 
       {/* Area / Line Trend SVG */}
-      <div className="flex-1 min-h-[120px] flex flex-col justify-center py-2">
+      <div className="relative flex-1 min-h-[120px] flex flex-col justify-center py-2">
+        {hoveredPoint && (
+          <div
+            className="pointer-events-none absolute top-0 z-20 -translate-x-1/2 px-2.5 py-1 rounded-lg bg-text-primary text-surface text-[11px] font-bold shadow-md whitespace-nowrap"
+            style={{
+              left: `${Math.min(84, Math.max(18, (hoveredPoint.x / chart.W) * 100))}%`
+            }}
+          >
+            {hoveredPoint.day}: {hoveredPoint.val} updates · {hoveredPoint.completed} done
+          </div>
+        )}
+
         <svg
           viewBox={`0 0 ${chart.W} ${chart.H}`}
           className="w-full h-full max-h-[165px] overflow-visible"
@@ -153,7 +166,7 @@ export function WeeklyBarChart({ title = 'This Week', subtitle = 'Mon–Sun acti
                   className="text-text-muted"
                 />
                 <text
-                  x={chart.padL - 6}
+                  x={chart.padL - 8}
                   y={y + 3}
                   textAnchor="end"
                   fontSize="9"
@@ -181,34 +194,41 @@ export function WeeklyBarChart({ title = 'This Week', subtitle = 'Mon–Sun acti
             />
           )}
 
-          {chart.points.map((pt) => (
-            <g key={pt.date || pt.day}>
-              <circle
-                cx={pt.x}
-                cy={pt.y}
-                r={pt.val > 0 ? 4 : 2.5}
-                className={pt.val > 0 ? 'fill-primary stroke-surface' : 'fill-surface-muted stroke-border'}
-                strokeWidth="2"
+          {chart.points.map((pt, idx) => {
+            const isHovered = hoveredIdx === idx;
+            return (
+              <g
+                key={pt.date || pt.day}
+                onMouseEnter={() => setHoveredIdx(idx)}
+                onMouseLeave={() => setHoveredIdx(null)}
+                className="cursor-pointer"
               >
-                <title>{`${pt.day}: ${pt.val} updates, ${pt.completed} completed`}</title>
-              </circle>
-              {pt.val > 0 && (
-                <text
-                  x={pt.x}
-                  y={pt.y - 8}
-                  textAnchor="middle"
-                  fontSize="9.5"
-                  fontWeight="700"
-                  className="fill-text-primary"
-                >
-                  {pt.val}
-                </text>
-              )}
-            </g>
-          ))}
+                {isHovered && (
+                  <line
+                    x1={pt.x}
+                    y1={chart.padT}
+                    x2={pt.x}
+                    y2={chart.padT + chart.plotH}
+                    stroke="currentColor"
+                    strokeOpacity="0.25"
+                    strokeDasharray="2 2"
+                    className="text-primary"
+                  />
+                )}
+                <circle
+                  cx={pt.x}
+                  cy={pt.y}
+                  r={isHovered ? 6 : pt.val > 0 ? 4.5 : 3}
+                  className={isHovered || pt.val > 0 ? 'fill-primary stroke-surface transition-all' : 'fill-surface-muted stroke-border transition-all'}
+                  strokeWidth="2"
+                />
+                <circle cx={pt.x} cy={pt.y} r="14" fill="transparent" />
+              </g>
+            );
+          })}
         </svg>
 
-        <div className="grid grid-cols-7 pl-6 pr-2 pt-1">
+        <div className="grid grid-cols-7 pl-7 pr-2 pt-1">
           {data.map((item) => (
             <span
               key={item.date || item.day}
@@ -274,7 +294,7 @@ export function TopBoardsBento({
           <p className="text-xs text-text-muted">
             {isManagement
               ? 'Boards sorted by task volume and delivery progress'
-              : 'Ranked by most tasks assigned to you across all workspaces'}
+              : 'Ranked by most tasks assigned to you in this workspace'}
           </p>
         </div>
       </div>
@@ -508,7 +528,7 @@ export function PersonalProgressRail({
       </div>
 
       {/* 3. Recently Completed (fills remaining rail height cleanly) */}
-      <div className="bg-surface border border-border/80 rounded-2xl p-4 shadow-2xs flex flex-col flex-1 min-h-0 space-y-2.5">
+      <div className="bg-surface border border-border/80 rounded-2xl p-4 shadow-2xs flex flex-col flex-1 min-h-0 min-w-0 overflow-hidden space-y-2.5">
         <div className="flex items-center justify-between shrink-0">
           <h3 className="text-sm font-bold text-text-primary tracking-tight">Completed Tasks</h3>
           <CheckCircle2 className="w-4 h-4 text-emerald-500" />

@@ -140,10 +140,8 @@ export default function WorkspaceHomePage({
               </h2>
               <p className="text-xs sm:text-sm text-text-muted mt-0.5">
                 {activeMode === 'management'
-                  ? roleContext.is_owner || roleContext.is_admin
-                    ? `Organization overview across ${workspace?.name || 'your workspaces'}.`
-                    : `Delivery & team overview for ${workspace?.name || 'this workspace'}.`
-                  : 'Your top boards and personal task progress across workspaces.'}
+                  ? `Workspace overview for ${workspace?.name || 'this workspace'}.`
+                  : `Your boards and personal task progress in ${workspace?.name || 'this workspace'}.`}
               </p>
             </div>
 
@@ -182,12 +180,12 @@ export default function WorkspaceHomePage({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 flex-1 min-h-0">
                 <WeeklyBarChart
                   title="This Week — Team Activity"
-                  subtitle={management?.scope === 'organization' ? 'Organization-wide daily updates' : 'Workspace daily updates'}
+                  subtitle="Workspace daily updates"
                   data={management?.weekly_velocity || []}
                 />
 
                 {/* Daily Tracker Pulse + Attention Queue */}
-                <div className="bg-surface border border-border/80 rounded-2xl p-4 shadow-2xs flex flex-col space-y-3 h-full min-h-0">
+                <div className="bg-surface border border-border/80 rounded-2xl p-4 shadow-2xs flex flex-col space-y-3 h-full min-h-0 min-w-0 overflow-hidden">
                   <div className="flex items-center justify-between gap-2 shrink-0">
                     <div>
                       <h3 className="text-sm font-bold text-text-primary tracking-tight">Workspace Pulse</h3>
@@ -225,22 +223,22 @@ export default function WorkspaceHomePage({
                   </div>
 
                   {/* Attention Cards */}
-                  <div className="flex flex-col flex-1 min-h-0 space-y-1.5">
+                  <div className="flex flex-col flex-1 min-h-0 min-w-0 space-y-1.5">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-text-muted shrink-0">
                       Needs Attention ({attentionTasks.length})
                     </p>
                     {attentionTasks.length === 0 ? (
                       <p className="text-xs text-text-muted py-2">No overdue or blocked review items right now.</p>
                     ) : (
-                      <div className="space-y-1.5 flex-1 min-h-0 overflow-y-auto [overflow-x:clip] pr-1">
+                      <div className="space-y-1.5 flex-1 min-h-0 overflow-y-auto overflow-x-hidden pr-1" style={{ overflowX: 'hidden' }}>
                         {attentionTasks.slice(0, 4).map((t) => (
                           <button
                             key={t.id}
                             type="button"
                             onClick={() => handleOpenCard(t)}
-                            className="w-full min-w-0 overflow-hidden text-left px-3 py-2 rounded-xl bg-surface-muted/50 hover:bg-surface-muted border border-border/50 flex items-center justify-between gap-2 transition-colors cursor-pointer group"
+                            className="w-full max-w-full min-w-0 overflow-hidden text-left px-3 py-2 rounded-xl bg-surface-muted/50 hover:bg-surface-muted border border-border/50 flex items-center justify-between gap-2 transition-colors cursor-pointer group"
                           >
-                            <div className="flex-1 min-w-0">
+                            <div className="flex-1 min-w-0 overflow-hidden">
                               <p className="text-xs font-semibold text-text-primary truncate group-hover:text-primary">
                                 {t.title}
                               </p>
@@ -302,7 +300,7 @@ export default function WorkspaceHomePage({
                 />
 
                 {/* Priority / Upcoming Tasks */}
-                <div className="bg-surface border border-border/80 rounded-2xl p-4 shadow-2xs flex flex-col space-y-3 h-full min-h-0">
+                <div className="bg-surface border border-border/80 rounded-2xl p-4 shadow-2xs flex flex-col space-y-3 h-full min-h-0 min-w-0 overflow-hidden">
                   <div className="flex items-center justify-between shrink-0">
                     <div>
                       <h3 className="text-sm font-bold text-text-primary tracking-tight">My Tasks</h3>
@@ -324,7 +322,7 @@ export default function WorkspaceHomePage({
                       <p className="text-[11px] text-text-muted">No open tasks assigned to you right now.</p>
                     </div>
                   ) : (
-                    <div className="space-y-2 flex-1 min-h-0 overflow-y-auto [overflow-x:clip] pr-1">
+                    <div className="space-y-2 flex-1 min-h-0 overflow-y-auto overflow-x-hidden pr-1" style={{ overflowX: 'hidden' }}>
                       {priorityTasks.slice(0, 5).map((t) => (
                         <button
                           key={t.id}
