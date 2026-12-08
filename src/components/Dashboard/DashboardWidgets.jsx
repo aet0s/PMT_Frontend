@@ -5,8 +5,7 @@ import {
   Plus,
   CheckCircle2,
   FolderKanban,
-  ArrowUpRight,
-  Sparkles
+  ArrowUpRight
 } from 'lucide-react';
 import { format } from 'date-fns';
 import Avatar from '../ui/Avatar';
@@ -59,13 +58,13 @@ export function WeeklyBarChart({ title = 'This Week', subtitle = 'Mon–Sun acti
   const totalCompleted = useMemo(() => data.reduce((acc, d) => acc + Number(d.completed || 0), 0), [data]);
 
   return (
-    <div className="bg-surface border border-border/80 rounded-2xl p-5 shadow-2xs flex flex-col justify-between">
-      <div className="flex items-start justify-between gap-2 mb-4">
+    <div className="bg-surface border border-border/80 rounded-2xl p-4 shadow-2xs flex flex-col justify-between h-full min-h-0">
+      <div className="flex items-start justify-between gap-2 mb-2 shrink-0">
         <div>
           <h3 className="text-sm font-bold text-text-primary tracking-tight">{title}</h3>
           <p className="text-[11px] text-text-muted mt-0.5">{subtitle}</p>
         </div>
-        <div className="flex items-center gap-2 text-[11px] font-semibold">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold shrink-0">
           <span className="px-2 py-0.5 rounded-full bg-primary-tint text-primary">
             {totalActions} updates
           </span>
@@ -77,7 +76,7 @@ export function WeeklyBarChart({ title = 'This Week', subtitle = 'Mon–Sun acti
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-2 sm:gap-3 items-end h-36 pt-2">
+      <div className="grid grid-cols-7 gap-2 sm:gap-2.5 items-end flex-1 min-h-[100px] pt-1">
         {data.map((item) => {
           const val = Number(item.count || 0);
           const pct = Math.max(val > 0 ? 14 : 6, Math.round((val / maxVal) * 100));
@@ -114,108 +113,72 @@ export function TopBoardsBento({
   onCreateBoard,
   isManagement = false
 }) {
-  const displayBoards = boards.slice(0, canCreateBoard ? 4 : 5);
+  const showCreate = Boolean(canCreateBoard && onCreateBoard);
+  const displayBoards = boards.slice(0, showCreate ? 3 : 4);
+  const totalSlots = displayBoards.length + (showCreate ? 1 : 0);
+  const gridColsClass =
+    totalSlots <= 2
+      ? 'grid-cols-1 sm:grid-cols-2'
+      : totalSlots === 3
+        ? 'grid-cols-1 sm:grid-cols-3'
+        : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4';
 
   return (
-    <section className="space-y-3.5">
-      <div>
-        <h2 className="text-base font-extrabold text-text-primary tracking-tight">
-          {isManagement ? 'Active Boards' : 'Your Top Boards'}
-        </h2>
-        <p className="text-xs text-text-muted">
-          {isManagement
-            ? 'Boards sorted by task volume and delivery progress'
-            : 'Ranked by most tasks assigned to you across all workspaces'}
-        </p>
+    <section className="space-y-3 shrink-0">
+      <div className="flex items-baseline justify-between gap-2">
+        <div>
+          <h2 className="text-base font-extrabold text-text-primary tracking-tight">
+            {isManagement ? 'Active Boards' : 'Your Top Boards'}
+          </h2>
+          <p className="text-xs text-text-muted">
+            {isManagement
+              ? 'Boards sorted by task volume and delivery progress'
+              : 'Ranked by most tasks assigned to you across all workspaces'}
+          </p>
+        </div>
       </div>
 
-      {displayBoards.length === 0 && !canCreateBoard ? (
-            <div className="bg-surface border border-dashed border-border rounded-2xl p-8 text-center">
-              <FolderKanban className="w-8 h-8 text-text-muted mx-auto mb-2 opacity-50" />
+      {displayBoards.length === 0 && !showCreate ? (
+            <div className="bg-surface border border-dashed border-border rounded-2xl p-6 text-center">
+              <FolderKanban className="w-7 h-7 text-text-muted mx-auto mb-1.5 opacity-50" />
               <p className="text-xs font-semibold text-text-secondary">No assigned boards yet</p>
               <p className="text-[11px] text-text-muted mt-0.5">Boards with tasks assigned to you will appear here.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className={`grid ${gridColsClass} gap-3.5`}>
               {displayBoards.map((b, idx) => {
                 const isHero = idx === 0;
                 const linkTo = `/w/${b.workspace_id}/p/${b.id}/board`;
-
-                if (isHero) {
-                  return (
-                    <Link
-                      key={b.id}
-                      to={linkTo}
-                      className="sm:col-span-2 group relative overflow-hidden bg-surface border border-border/80 hover:border-primary/40 rounded-2xl p-5 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between min-h-[164px]"
-                    >
-                      {/* Subtle geometric cobalt accent (Sample 1 + Meridian) */}
-                      <div className="pointer-events-none absolute -right-10 -top-10 w-44 h-44 rounded-full bg-primary/10 group-hover:bg-primary/15 transition-colors" />
-                      <div className="pointer-events-none absolute right-6 top-6 w-20 h-20 rounded-full bg-sky-400/15" />
-
-                      <div className="relative z-10 flex items-start justify-between gap-4">
-                        <div className="min-w-0 space-y-1.5">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-tint text-primary border border-primary/20">
-                            <Sparkles className="w-3 h-3" />
-                            <span>{b.workspace_name}</span>
-                          </span>
-                          <h3 className="text-lg font-extrabold text-text-primary group-hover:text-primary transition-colors truncate">
-                            {b.name}
-                          </h3>
-                          <p className="text-xs text-text-secondary">
-                            {isManagement
-                              ? `${b.completed_cards} of ${b.total_cards} tasks completed`
-                              : `${b.my_assigned} assigned to you · ${b.my_open} open`}
-                          </p>
-                        </div>
-                        <CircularRing percent={b.completion_pct} size={50} strokeWidth={4.5} />
-                      </div>
-
-                      <div className="relative z-10 flex items-center justify-between gap-3 pt-4 mt-2 border-t border-border/50">
-                        <div className="flex items-center -space-x-2">
-                          {(b.members || []).map((m) => (
-                            <Avatar
-                              key={m.id}
-                              name={m.name}
-                              src={m.avatar_url}
-                              size="xs"
-                              className="ring-2 ring-surface"
-                            />
-                          ))}
-                        </div>
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-primary">
-                          <span>Open board</span>
-                          <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                        </span>
-                      </div>
-                    </Link>
-                  );
-                }
 
                 return (
                   <Link
                     key={b.id}
                     to={linkTo}
-                    className="group bg-surface border border-border/80 hover:border-primary/40 rounded-2xl p-4 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between min-h-[164px]"
+                    className="group relative overflow-hidden bg-surface border border-border/80 hover:border-primary/40 rounded-2xl p-4 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between min-h-[132px]"
                   >
-                    <div className="flex items-start justify-between gap-2">
+                    {isHero && (
+                      <div className="pointer-events-none absolute -right-8 -top-8 w-32 h-32 rounded-full bg-primary/10 group-hover:bg-primary/15 transition-colors" />
+                    )}
+
+                    <div className="relative z-10 flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted block truncate">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block truncate">
                           {b.workspace_name}
                         </span>
-                        <h3 className="text-sm font-extrabold text-text-primary group-hover:text-primary transition-colors truncate mt-0.5">
+                        <h3 className="text-[15px] font-extrabold text-text-primary group-hover:text-primary transition-colors truncate mt-0.5">
                           {b.name}
                         </h3>
                       </div>
-                      <CircularRing percent={b.completion_pct} size={40} strokeWidth={4} />
+                      <CircularRing percent={b.completion_pct} size={42} strokeWidth={4} />
                     </div>
 
-                    <div className="space-y-3 pt-3">
+                    <div className="relative z-10 space-y-2.5 pt-2.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="text-text-secondary font-medium">
-                          {isManagement ? `${b.total_cards} tasks` : `${b.my_assigned} assigned`}
+                        <span className="text-text-secondary font-medium truncate">
+                          {isManagement ? `${b.completed_cards} of ${b.total_cards} done` : `${b.my_assigned} assigned`}
                         </span>
                         {b.my_overdue > 0 && !isManagement && (
-                          <span className="text-[11px] font-bold text-rose-500">{b.my_overdue} overdue</span>
+                          <span className="text-[11px] font-bold text-rose-500 shrink-0">{b.my_overdue} overdue</span>
                         )}
                       </div>
 
@@ -238,14 +201,14 @@ export function TopBoardsBento({
                 );
               })}
 
-              {canCreateBoard && onCreateBoard && (
+              {showCreate && (
                 <button
                   type="button"
                   onClick={onCreateBoard}
-                  className="group bg-surface-muted/40 hover:bg-primary-tint/40 border-2 border-dashed border-border hover:border-primary/50 rounded-2xl p-4 min-h-[164px] flex flex-col items-center justify-center gap-2 text-text-secondary hover:text-primary transition-all cursor-pointer"
+                  className="group bg-surface-muted/40 hover:bg-primary-tint/40 border-2 border-dashed border-border hover:border-primary/50 rounded-2xl p-4 min-h-[132px] flex flex-col items-center justify-center gap-2 text-text-secondary hover:text-primary transition-all cursor-pointer"
                 >
-                  <div className="w-10 h-10 rounded-full bg-surface border border-border group-hover:border-primary/40 flex items-center justify-center shadow-2xs">
-                    <Plus className="w-5 h-5" />
+                  <div className="w-9 h-9 rounded-full bg-surface border border-border group-hover:border-primary/40 flex items-center justify-center shadow-2xs">
+                    <Plus className="w-4 h-4" />
                   </div>
                   <span className="text-xs font-bold">Create Board</span>
                 </button>
@@ -265,19 +228,19 @@ export function RecentActivitiesStrip({ activities = [], onOpenActivity }) {
   const accentColors = ['bg-primary', 'bg-amber-400', 'bg-sky-400'];
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-2 shrink-0">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-extrabold text-text-primary tracking-tight">Recent Activities</h2>
+        <h2 className="text-xs font-extrabold uppercase tracking-wider text-text-muted">Recent Activities</h2>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
         {activities.slice(0, 3).map((act, idx) => (
           <button
             key={act.id}
             type="button"
             onClick={() => onOpenActivity?.(act)}
-            className="text-left bg-surface border border-border/80 hover:border-primary/40 rounded-xl p-3.5 shadow-2xs transition-all flex items-start gap-3 cursor-pointer group"
+            className="text-left bg-surface border border-border/80 hover:border-primary/40 rounded-xl p-2.5 shadow-2xs transition-all flex items-start gap-2.5 cursor-pointer group"
           >
-            <span className={`w-1 h-9 rounded-full shrink-0 mt-0.5 ${accentColors[idx % accentColors.length]}`} />
+            <span className={`w-1 h-7 rounded-full shrink-0 mt-0.5 ${accentColors[idx % accentColors.length]}`} />
             <div className="min-w-0">
               <p className="text-xs font-bold text-text-primary truncate group-hover:text-primary transition-colors">
                 {act.actor_name}
@@ -308,19 +271,19 @@ export function PersonalProgressRail({
   const completedRecent = personal?.completed_recent || [];
 
   return (
-    <aside className="space-y-5">
+    <aside className="h-full flex flex-col gap-3 min-h-0">
       {/* 1. User Profile Card (Sample 2) */}
-      <div className="bg-surface border border-border/80 rounded-2xl p-5 shadow-2xs text-center space-y-4">
+      <div className="bg-surface border border-border/80 rounded-2xl p-4 shadow-2xs text-center space-y-3 shrink-0">
         <div className="flex flex-col items-center">
           <Avatar
             name={user?.name}
             src={user?.avatar_url || user?.avatar}
             user={user}
-            size="lg"
+            size="md"
             className="ring-4 ring-primary/10"
           />
-          <h3 className="text-sm font-extrabold text-text-primary mt-2.5">{user?.name}</h3>
-          <div className="flex items-center gap-1.5 mt-1">
+          <h3 className="text-sm font-extrabold text-text-primary mt-2">{user?.name}</h3>
+          <div className="flex items-center gap-1.5 mt-0.5">
             <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-tint text-primary">
               {roleContext?.role_name || 'Team Member'}
             </span>
@@ -332,18 +295,18 @@ export function PersonalProgressRail({
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 pt-3 border-t border-border/60">
+        <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-border/60">
           <div>
             <span className="text-[11px] text-text-muted block">In Progress</span>
-            <span className="text-base font-extrabold text-text-primary tabular-nums">{stats.in_progress || 0}</span>
+            <span className="text-sm font-extrabold text-text-primary tabular-nums">{stats.in_progress || 0}</span>
           </div>
           <div>
             <span className="text-[11px] text-text-muted block">Completed</span>
-            <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">{completed}</span>
+            <span className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">{completed}</span>
           </div>
           <div>
             <span className="text-[11px] text-text-muted block">Overdue</span>
-            <span className={`text-base font-extrabold tabular-nums ${(stats.overdue || 0) > 0 ? 'text-rose-500' : 'text-text-primary'}`}>
+            <span className={`text-sm font-extrabold tabular-nums ${(stats.overdue || 0) > 0 ? 'text-rose-500' : 'text-text-primary'}`}>
               {stats.overdue || 0}
             </span>
           </div>
@@ -351,10 +314,10 @@ export function PersonalProgressRail({
       </div>
 
       {/* 2. Cobalt Hero Progress Card (Sample 1) */}
-      <div className="space-y-3">
+      <div className="space-y-2.5 shrink-0">
         <Link
           to={`/w/${workspaceId}/my-tasks`}
-          className="block bg-primary hover:bg-primary-hover text-white rounded-2xl p-5 shadow-md transition-all group"
+          className="block bg-primary hover:bg-primary-hover text-white rounded-2xl p-4 shadow-md transition-all group"
         >
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -366,11 +329,11 @@ export function PersonalProgressRail({
                 My Tasks Done · {remaining === 0 ? 'All caught up' : `${remaining} ${remaining === 1 ? 'task' : 'tasks'} remaining`}
               </p>
             </div>
-            <div className="w-10 h-14 rounded-xl bg-white text-primary flex items-center justify-center shadow-xs group-hover:translate-x-0.5 transition-transform">
-              <ChevronRight className="w-5 h-5" />
+            <div className="w-9 h-12 rounded-xl bg-white text-primary flex items-center justify-center shadow-xs group-hover:translate-x-0.5 transition-transform">
+              <ChevronRight className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-4 h-1.5 w-full rounded-full bg-white/25 overflow-hidden">
+          <div className="mt-3 h-1.5 w-full rounded-full bg-white/25 overflow-hidden">
             <div
               className="h-full rounded-full bg-white transition-all duration-500"
               style={{ width: `${pct}%` }}
@@ -380,20 +343,20 @@ export function PersonalProgressRail({
 
         {/* 3 list-stage sub-cards: To Do, In Progress, In Review */}
         <div className="grid grid-cols-3 gap-2.5">
-          <div className="bg-surface border border-border/80 rounded-2xl p-3 shadow-2xs">
-            <span className="text-base font-extrabold text-text-primary tabular-nums block">
+          <div className="bg-surface border border-border/80 rounded-2xl p-2.5 shadow-2xs">
+            <span className="text-sm font-extrabold text-text-primary tabular-nums block">
               {stats.todo_count ?? 0}
             </span>
             <span className="text-[11px] text-text-muted">To Do</span>
           </div>
-          <div className="bg-surface border border-border/80 rounded-2xl p-3 shadow-2xs">
-            <span className="text-base font-extrabold text-primary tabular-nums block">
+          <div className="bg-surface border border-border/80 rounded-2xl p-2.5 shadow-2xs">
+            <span className="text-sm font-extrabold text-primary tabular-nums block">
               {stats.in_progress_count ?? 0}
             </span>
             <span className="text-[11px] text-text-muted">In Progress</span>
           </div>
-          <div className="bg-surface border border-border/80 rounded-2xl p-3 shadow-2xs">
-            <span className="text-base font-extrabold text-text-primary tabular-nums block">
+          <div className="bg-surface border border-border/80 rounded-2xl p-2.5 shadow-2xs">
+            <span className="text-sm font-extrabold text-text-primary tabular-nums block">
               {roleContext?.is_tester ? (stats.awaiting_verification ?? stats.review_count ?? 0) : (stats.review_count ?? stats.in_review ?? 0)}
             </span>
             <span className="text-[11px] text-text-muted">
@@ -403,9 +366,9 @@ export function PersonalProgressRail({
         </div>
       </div>
 
-      {/* 3. Recently Completed (Sample 1) */}
-      <div className="bg-surface border border-border/80 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
-        <div className="flex items-center justify-between">
+      {/* 3. Recently Completed (fills remaining rail height cleanly) */}
+      <div className="bg-surface border border-border/80 rounded-2xl p-4 shadow-2xs flex flex-col flex-1 min-h-0 space-y-2.5">
+        <div className="flex items-center justify-between shrink-0">
           <h3 className="text-sm font-bold text-text-primary tracking-tight">Completed Tasks</h3>
           <CheckCircle2 className="w-4 h-4 text-emerald-500" />
         </div>
@@ -413,22 +376,22 @@ export function PersonalProgressRail({
         {completedRecent.length === 0 ? (
           <p className="text-xs text-text-muted py-2">No completed tasks yet.</p>
         ) : (
-          <div className="space-y-2.5">
+          <div className="space-y-1.5 flex-1 min-h-0 overflow-y-auto pr-1">
             {completedRecent.map((item) => (
               <Link
                 key={item.id}
                 to={`/w/${item.workspace_id}/p/${item.board_id}/board?card=${item.id}`}
-                className="flex items-center justify-between gap-3 p-2 -mx-2 rounded-xl hover:bg-surface-muted transition-colors group"
+                className="flex items-center justify-between gap-2.5 p-1.5 -mx-1.5 rounded-xl hover:bg-surface-muted transition-colors group"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-xl bg-primary-tint text-primary flex items-center justify-center shrink-0">
-                    <CheckCircle2 className="w-4 h-4" />
+                  <div className="w-7 h-7 rounded-lg bg-primary-tint text-primary flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-text-primary truncate group-hover:text-primary transition-colors">
                       {item.title}
                     </p>
-                    <p className="text-[11px] text-text-muted truncate">{item.board_name}</p>
+                    <p className="text-[10px] text-text-muted truncate">{item.board_name}</p>
                   </div>
                 </div>
                 <span className="text-[10px] font-medium text-text-muted shrink-0">

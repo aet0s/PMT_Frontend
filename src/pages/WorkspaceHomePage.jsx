@@ -126,14 +126,14 @@ export default function WorkspaceHomePage({
   const mgmtStats = management?.stats || {};
 
   return (
-    <div className="flex-1 h-full overflow-y-auto bg-app select-none text-left p-4 sm:p-6 lg:p-8">
-      <div className="max-w-[1440px] mx-auto grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+    <div className="flex-1 h-full overflow-y-auto lg:overflow-hidden bg-app select-none text-left p-3 sm:p-4 lg:p-5 flex flex-col">
+      <div className="max-w-[1440px] w-full mx-auto flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* ============================================================ */}
         {/* LEFT / CENTER BENTO AREA                                     */}
         {/* ============================================================ */}
-        <div className="xl:col-span-8 space-y-6 min-w-0">
+        <div className="lg:col-span-8 flex flex-col gap-3.5 min-w-0 min-h-0">
           {/* Greeting + Role View Toggle (for PM / Admin / Owner) */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
             <div>
               <h2 className="text-xl sm:text-2xl font-extrabold text-text-primary tracking-tight">
                 {greeting}, <span className="text-primary">{firstName}</span>
@@ -179,7 +179,7 @@ export default function WorkspaceHomePage({
               />
 
               {/* MANAGEMENT: Weekly Velocity + Daily Tracker & Attention Queue */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 flex-1 min-h-0">
                 <WeeklyBarChart
                   title="This Week — Team Activity"
                   subtitle={management?.scope === 'organization' ? 'Organization-wide daily updates' : 'Workspace daily updates'}
@@ -187,8 +187,8 @@ export default function WorkspaceHomePage({
                 />
 
                 {/* Daily Tracker Pulse + Attention Queue */}
-                <div className="bg-surface border border-border/80 rounded-2xl p-5 shadow-2xs flex flex-col space-y-4">
-                  <div className="flex items-center justify-between gap-2">
+                <div className="bg-surface border border-border/80 rounded-2xl p-4 shadow-2xs flex flex-col space-y-3 h-full min-h-0">
+                  <div className="flex items-center justify-between gap-2 shrink-0">
                     <div>
                       <h3 className="text-sm font-bold text-text-primary tracking-tight">Workspace Pulse</h3>
                       <p className="text-[11px] text-text-muted mt-0.5">Daily check-ins &amp; items needing attention</p>
@@ -225,14 +225,14 @@ export default function WorkspaceHomePage({
                   </div>
 
                   {/* Attention Cards */}
-                  <div className="space-y-1.5">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+                  <div className="flex flex-col flex-1 min-h-0 space-y-1.5">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-text-muted shrink-0">
                       Needs Attention ({attentionTasks.length})
                     </p>
                     {attentionTasks.length === 0 ? (
                       <p className="text-xs text-text-muted py-2">No overdue or blocked review items right now.</p>
                     ) : (
-                      <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+                      <div className="space-y-1.5 flex-1 min-h-0 overflow-y-auto pr-1">
                         {attentionTasks.slice(0, 4).map((t) => (
                           <button
                             key={t.id}
@@ -294,7 +294,7 @@ export default function WorkspaceHomePage({
               />
 
               {/* PERSONAL: This Week Chart + Priority Tasks */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 flex-1 min-h-0">
                 <WeeklyBarChart
                   title="This Week"
                   subtitle="Your Mon–Sun task updates & completions"
@@ -302,8 +302,8 @@ export default function WorkspaceHomePage({
                 />
 
                 {/* Priority / Upcoming Tasks */}
-                <div className="bg-surface border border-border/80 rounded-2xl p-5 shadow-2xs flex flex-col space-y-3">
-                  <div className="flex items-center justify-between">
+                <div className="bg-surface border border-border/80 rounded-2xl p-4 shadow-2xs flex flex-col space-y-3 h-full min-h-0">
+                  <div className="flex items-center justify-between shrink-0">
                     <div>
                       <h3 className="text-sm font-bold text-text-primary tracking-tight">My Tasks</h3>
                       <p className="text-[11px] text-text-muted mt-0.5">Upcoming &amp; overdue assigned cards</p>
@@ -324,7 +324,7 @@ export default function WorkspaceHomePage({
                       <p className="text-[11px] text-text-muted">No open tasks assigned to you right now.</p>
                     </div>
                   ) : (
-                    <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    <div className="space-y-2 flex-1 min-h-0 overflow-y-auto pr-1">
                       {priorityTasks.slice(0, 5).map((t) => (
                         <button
                           key={t.id}
@@ -375,7 +375,7 @@ export default function WorkspaceHomePage({
         {/* ============================================================ */}
         {/* RIGHT RAIL: ALWAYS PERSONAL PROGRESS                         */}
         {/* ============================================================ */}
-        <div className="xl:col-span-4 min-w-0">
+        <div className="lg:col-span-4 min-w-0 min-h-0 h-full">
           <PersonalProgressRail
             user={user}
             roleContext={roleContext}
