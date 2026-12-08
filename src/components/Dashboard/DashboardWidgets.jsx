@@ -76,7 +76,7 @@ export function WeeklyBarChart({ title = 'This Week', subtitle = 'Mon–Sun acti
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-2 sm:gap-2.5 items-end flex-1 min-h-[100px] pt-1">
+      <div className="grid grid-cols-7 gap-2 sm:gap-2.5 items-end h-40 my-auto pt-2">
         {data.map((item) => {
           const val = Number(item.count || 0);
           const pct = Math.max(val > 0 ? 14 : 6, Math.round((val / maxVal) * 100));
@@ -376,12 +376,12 @@ export function PersonalProgressRail({
         {completedRecent.length === 0 ? (
           <p className="text-xs text-text-muted py-2">No completed tasks yet.</p>
         ) : (
-          <div className="space-y-1.5 flex-1 min-h-0 overflow-y-auto pr-1">
+          <div className="space-y-1.5 flex-1 min-h-0 overflow-y-auto overflow-x-hidden pr-1">
             {completedRecent.map((item) => (
               <Link
                 key={item.id}
                 to={`/w/${item.workspace_id}/p/${item.board_id}/board?card=${item.id}`}
-                className="flex items-center justify-between gap-2.5 p-1.5 -mx-1.5 rounded-xl hover:bg-surface-muted transition-colors group"
+                className="flex items-center justify-between gap-2.5 px-2 py-1.5 rounded-xl hover:bg-surface-muted transition-colors group min-w-0"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-7 h-7 rounded-lg bg-primary-tint text-primary flex items-center justify-center shrink-0">

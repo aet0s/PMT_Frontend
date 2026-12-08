@@ -232,13 +232,13 @@ export default function WorkspaceHomePage({
                     {attentionTasks.length === 0 ? (
                       <p className="text-xs text-text-muted py-2">No overdue or blocked review items right now.</p>
                     ) : (
-                      <div className="space-y-1.5 flex-1 min-h-0 overflow-y-auto pr-1">
+                      <div className="space-y-1.5 flex-1 min-h-0 overflow-y-auto overflow-x-hidden pr-1">
                         {attentionTasks.slice(0, 4).map((t) => (
                           <button
                             key={t.id}
                             type="button"
                             onClick={() => handleOpenCard(t)}
-                            className="w-full text-left px-3 py-2 rounded-xl bg-surface-muted/50 hover:bg-surface-muted border border-border/50 flex items-center justify-between gap-2 transition-colors cursor-pointer group"
+                            className="w-full min-w-0 text-left px-3 py-2 rounded-xl bg-surface-muted/50 hover:bg-surface-muted border border-border/50 flex items-center justify-between gap-2 transition-colors cursor-pointer group"
                           >
                             <div className="min-w-0">
                               <p className="text-xs font-semibold text-text-primary truncate group-hover:text-primary">
@@ -324,7 +324,7 @@ export default function WorkspaceHomePage({
                       <p className="text-[11px] text-text-muted">No open tasks assigned to you right now.</p>
                     </div>
                   ) : (
-                    <div className="space-y-2 flex-1 min-h-0 overflow-y-auto pr-1">
+                    <div className="space-y-2 flex-1 min-h-0 overflow-y-auto overflow-x-hidden pr-1">
                       {priorityTasks.slice(0, 5).map((t) => (
                         <button
                           key={t.id}
