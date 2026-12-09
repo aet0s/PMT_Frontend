@@ -145,6 +145,37 @@ export default function CardDetailModal({
   const canCompleteCard = isTopLevel || isAssigner;
   const canManageAssigners = isTopLevel || isAssigner || isCreator;
 
+  const resolveRoleRank = (name, explicitRank = 30) => {
+    let rank = Number(explicitRank || 30);
+    const norm = String(name || '').toLowerCase().trim();
+    if (norm === 'owner' || norm === 'super admin') rank = 100;
+    else if (norm === 'admin') rank = Math.max(rank, 80);
+    else if (norm === 'project manager' || norm === 'project lead' || norm === 'pm') rank = Math.max(rank, 60);
+    else if (norm === 'team lead' || norm === 'team leader' || norm === 'tl' || norm === 'lead') rank = Math.max(rank, 50);
+    return rank;
+  };
+  const callerEffectiveRank = isOwnerUser ? 100 : resolveRoleRank(roleName, userRank);
+  const hasExplicitAssigners = (card.assigners || []).length > 0;
+  const isEffectiveAssigner = isAssigner || (!hasExplicitAssigners && isCreator);
+  const canEditDescription = (() => {
+    if (isOwnerUser || isEffectiveAssigner) return true;
+    const referenceIds = hasExplicitAssigners
+      ? (card.assigners || []).map((a) => Number(a.id))
+      : (card.created_by ? [Number(card.created_by)] : []);
+    if (!assignerCandidates) {
+      return isTopLevel && !isAssignee;
+    }
+    let maxAssignerRank = 30;
+    for (const refId of referenceIds) {
+      const member = assignerCandidates.find((m) => Number(m.id) === refId);
+      if (member) {
+        const r = resolveRoleRank(member.workspace_role || member.role_name, member.role_rank || member.rank);
+        if (r > maxAssignerRank) maxAssignerRank = r;
+      }
+    }
+    return callerEffectiveRank > maxAssignerRank;
+  })();
+
   const handleOpenDates = (anchorRef) => {
     setActiveAnchorRef(anchorRef);
     setActivePopover('dates');
@@ -435,7 +466,7 @@ export default function CardDetailModal({
               cardTitle={card.title}
               initialValue={card.description}
               onSave={(description) => onUpdateCard(card.id, { description })}
-              canModify={canModifyCard}
+              canModify={canEditDescription}
             />
 
             {/* Attachments Section */}

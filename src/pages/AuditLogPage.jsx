@@ -119,10 +119,27 @@ export function buildReadableSentence(event) {
     case 'card.created':
       return `${actor} created card '${title}'`;
     case 'card.moved': {
-      const fromList = meta.from_list_name || 'list';
-      const toList = meta.to_list_name || 'list';
+      const fromList = meta.from_list_name || meta.fromList || meta.from || 'list';
+      const toList = meta.to_list_name || meta.toList || meta.to || 'list';
       return `${actor} moved card '${title}' from ${fromList} to ${toList}`;
     }
+    case 'card.renamed':
+      return `${actor} renamed card '${title}'`;
+    case 'card.description_updated':
+    case 'system.card_description_updated': {
+      const changeType = meta.change_type || 'updated';
+      return `${actor} ${changeType} description on card '${title}'`;
+    }
+    case 'card.due_date_changed':
+      return `${actor} updated due date on card '${title}'`;
+    case 'card.start_date_changed':
+      return `${actor} updated start date on card '${title}'`;
+    case 'card.cover_updated':
+      return `${actor} updated cover on card '${title}'`;
+    case 'card.label_added':
+      return `${actor} added label '${meta.label_name || 'label'}' to card '${title}'`;
+    case 'card.label_removed':
+      return `${actor} removed label '${meta.label_name || 'label'}' from card '${title}'`;
     case 'card.completed':
       return `${actor} completed card '${title}'`;
     case 'card.reopened':
@@ -157,10 +174,30 @@ export function buildReadableSentence(event) {
       return `${actor} created board '${title}'`;
     case 'comment.created':
       return `${actor} commented on card '${title}'`;
+    case 'comment.updated':
+      return `${actor} edited a comment on card '${title}'`;
+    case 'comment.deleted':
+      return `${actor} deleted a comment on card '${title}'`;
+    case 'attachment.created':
     case 'attachment.uploaded':
       return `${actor} attached '${meta.file_name || 'file'}' to card '${title}'`;
+    case 'attachment.linked':
+      return `${actor} linked '${meta.file_name || 'resource'}' to card '${title}'`;
+    case 'attachment.deleted':
+      return `${actor} removed attachment '${meta.file_name || 'file'}' from card '${title}'`;
+    case 'checklist.created':
+      return `${actor} added checklist '${meta.checklist_title || 'Checklist'}' to card '${title}'`;
+    case 'checklist.deleted':
+      return `${actor} deleted checklist '${meta.checklist_title || 'Checklist'}' from card '${title}'`;
+    case 'checklist_item.created':
+      return `${actor} added checklist item '${meta.title || meta.item_title || ''}' on card '${title}'`;
+    case 'checklist_item.updated':
+      return `${actor} updated checklist item on card '${title}'`;
+    case 'checklist_item.toggled':
     case 'checklist.item_toggled':
-      return `${actor} toggled checklist item on card '${title}'`;
+      return `${actor} ${meta.is_checked ? 'checked' : meta.is_checked === false ? 'unchecked' : 'toggled'} checklist item on card '${title}'`;
+    case 'checklist_item.deleted':
+      return `${actor} deleted checklist item '${meta.title || meta.item_title || ''}' from card '${title}'`;
     case 'auth.login_failed':
       return `${actor} login failed (${meta.reason || 'invalid credentials'})`;
     case 'auth.login':

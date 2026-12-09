@@ -1,6 +1,6 @@
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import { usePermissions } from '../../context/PermissionContext';
-import { AlignLeft, Loader2, FileEdit, Maximize2 } from 'lucide-react';
+import { AlignLeft, Loader2, FileEdit, Maximize2, ChevronDown } from 'lucide-react';
 import { getDraft, setDraft, clearDraft } from '../../lib/storage';
 import Modal from '../shared/Modal';
 import { safeLazy } from '../../lib/safeLazy';
@@ -15,6 +15,31 @@ export default function DescriptionEditor({ cardId, cardTitle = '', initialValue
   const [currentValue, setCurrentValue] = useState(initialValue);
   const [isDraftRestored, setIsDraftRestored] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+  const [isAtBottom, setIsAtBottom] = useState(false);
+  const descBoxRef = useRef(null);
+
+  const checkOverflow = useCallback(() => {
+    const el = descBoxRef.current;
+    if (!el) {
+      setIsOverflowing(false);
+      setIsAtBottom(false);
+      return;
+    }
+    const overflowing = el.scrollHeight > el.clientHeight + 4;
+    setIsOverflowing(overflowing);
+    setIsAtBottom(!overflowing || el.scrollTop + el.clientHeight >= el.scrollHeight - 8);
+  }, []);
+
+  useEffect(() => {
+    if (isEditing) return;
+    checkOverflow();
+    const el = descBoxRef.current;
+    if (!el || typeof window === 'undefined' || !window.ResizeObserver) return;
+    const ro = new window.ResizeObserver(() => checkOverflow());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [currentValue, isEditing, checkOverflow]);
 
   useEffect(() => {
     if (cardId) {
@@ -105,27 +130,47 @@ export default function DescriptionEditor({ cardId, cardTitle = '', initialValue
         </Suspense>
       ) : (
         <div className="space-y-1.5">
-          <div
-            onClick={() => canEditCard && setIsEditing(true)}
-            className={`p-4 bg-surface border border-border rounded-lg min-h-[90px] max-h-[360px] overflow-y-auto transition-colors ${
-              canEditCard ? 'hover:bg-surface-muted/50 cursor-pointer' : 'cursor-default'
-            }`}
-          >
-            {hasContent ? (
-              <div
-                className="prose prose-sm max-w-none text-text-primary"
-                dangerouslySetInnerHTML={{ __html: currentValue }}
-              />
-            ) : (
-              <p className="text-sm text-text-secondary italic">
-                {canEditCard ? 'Add a more detailed description...' : 'No description provided.'}
-              </p>
+          <div className="relative">
+            <div
+              ref={descBoxRef}
+              onScroll={checkOverflow}
+              onClick={() => canEditCard && setIsEditing(true)}
+              className={`p-4 bg-surface border border-border rounded-lg min-h-[90px] max-h-[360px] overflow-y-auto transition-colors ${
+                canEditCard ? 'hover:bg-surface-muted/50 cursor-pointer' : 'cursor-default'
+              } ${hasContent && isOverflowing && !isAtBottom ? 'pb-10' : ''}`}
+            >
+              {hasContent ? (
+                <div
+                  className="prose prose-sm max-w-none text-text-primary"
+                  dangerouslySetInnerHTML={{ __html: currentValue }}
+                />
+              ) : (
+                <p className="text-sm text-text-secondary italic">
+                  {canEditCard ? 'Add a more detailed description...' : 'No description provided.'}
+                </p>
+              )}
+            </div>
+
+            {hasContent && isOverflowing && !isAtBottom && (
+              <div className="pointer-events-none absolute inset-x-[1px] bottom-[1px] h-14 rounded-b-lg bg-gradient-to-t from-surface via-surface/90 to-transparent flex items-end justify-center pb-2">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsPreviewOpen(true);
+                  }}
+                  className="pointer-events-auto inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-surface-muted/95 text-primary border border-border shadow-2xs hover:bg-border transition-colors cursor-pointer"
+                >
+                  <ChevronDown className="w-3 h-3" />
+                  <span>More content below · Scroll or open preview</span>
+                </button>
+              </div>
             )}
           </div>
 
           {hasContent && (
             <div className="flex items-center justify-between px-2 text-[11px] text-text-muted">
-              <span>{canEditCard ? 'Click above to edit' : 'Description preview'}</span>
+              <span>{canEditCard ? 'Click above to edit' : 'View only · Only assigners or higher roles can edit'}</span>
               <button
                 type="button"
                 onClick={(e) => {

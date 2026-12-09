@@ -495,7 +495,7 @@ export function PersonalProgressRail({
 
   return (
     <aside className="h-full flex flex-col gap-2.5 2xl:gap-3 min-h-0">
-      {/* 1. User Profile Card — details left, larger avatar right, date & time */}
+      {/* 1. User Summary Card — greeting, role & live clock left, compact date tile right (avoids duplicating top-right navbar avatar) */}
       <div className="bg-surface border border-border/80 rounded-2xl p-3.5 2xl:p-4 shadow-2xs flex items-center justify-between gap-3 shrink-0">
         <div className="min-w-0 space-y-1.5">
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -511,17 +511,21 @@ export function PersonalProgressRail({
           </div>
           <div className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted">
             <Clock className="w-3.5 h-3.5 text-primary shrink-0" />
-            <span>{format(now, 'EEE, MMM d · h:mm a')}</span>
+            <span>{format(now, 'EEEE · h:mm a')}</span>
           </div>
         </div>
 
-        <Avatar
-          name={user?.name}
-          src={user?.avatar_url || user?.avatar}
-          user={user}
-          size="xl"
-          className="ring-4 ring-primary/10 shrink-0"
-        />
+        <div
+          className="w-12 h-12 rounded-xl bg-primary-tint/70 border border-primary/15 flex flex-col items-center justify-center shrink-0 select-none"
+          aria-label={format(now, 'MMMM d, yyyy')}
+        >
+          <span className="text-[10px] font-bold uppercase tracking-wider text-primary leading-none">
+            {format(now, 'MMM')}
+          </span>
+          <span className="text-lg font-black text-text-primary leading-tight tabular-nums">
+            {format(now, 'd')}
+          </span>
+        </div>
       </div>
 
       {/* 2. Cobalt Hero Progress Card (Sample 1) */}
