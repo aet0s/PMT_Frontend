@@ -24,17 +24,18 @@ function cspPlugin(isProd) {
         connectSrc += ` ${prodApiOrigin} ${prodWsOrigin}`;
         imgSrc += ` ${prodApiOrigin}`;
         mediaSrc += ` ${prodApiOrigin}`;
-        scriptSrc = "'self' https://www.gstatic.com";
+        scriptSrc = "'self' https://www.gstatic.com https://www.googletagmanager.com";
       } else {
         // DEVELOPMENT CSP: Allows local dev backend and Vite HMR
         connectSrc += ` ${devBackendOrigin} ${devWsOrigin} http://localhost:5000 ws://localhost:5000 ws://localhost:5173 ws://127.0.0.1:5173`;
         imgSrc += ` ${devBackendOrigin} http://localhost:5000`;
         mediaSrc += ` ${devBackendOrigin} http://localhost:5000`;
-        scriptSrc = "'self' 'unsafe-inline' https://www.gstatic.com";
+        scriptSrc = "'self' 'unsafe-inline' https://www.gstatic.com https://www.googletagmanager.com";
       }
 
-      // Strictly allowed Firebase / FCM endpoints (no broad wildcard https: or wss:)
-      connectSrc += ' https://fcm.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com';
+      // Strictly allowed Firebase / FCM & Google Tag Manager endpoints (no broad wildcard https: or wss:)
+      connectSrc += ' https://fcm.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googletagmanager.com https://www.google-analytics.com https://analytics.google.com https://*.google-analytics.com https://*.googletagmanager.com';
+      imgSrc += ' https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com';
 
       const styleSrc = "'self' 'unsafe-inline' https://fonts.googleapis.com";
       const fontSrc = "'self' https://fonts.gstatic.com data:";
